@@ -2,7 +2,7 @@
 
 Dijalankan dengan:
 
-    bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_api
+    bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_api
 
 Record uji dibuat di dalam transaksi kelas dan di-rollback oleh
 ``IntegrationTestCase`` sehingga data operasional tidak berubah.
@@ -116,7 +116,7 @@ class TestGisLayers(IntegrationTestCase):
 
 	def setUp(self):
 		frappe.set_user("Administrator")
-		from agriculture_management.geotag_das.api import gis
+		from agriculture_management.field_api.api import gis
 
 		self.gis = gis
 
@@ -166,7 +166,7 @@ class TestGisLayers(IntegrationTestCase):
 		assert devices["DEV-NOTRACK"]["latitude"] is None
 
 	def test_public_share_returns_farm_plot_layer(self):
-		from agriculture_management.geotag_das.api import share
+		from agriculture_management.field_api.api import share
 
 		if not frappe.db.exists("Share WebGIS", {"token": "test-token-1"}):
 			frappe.get_doc(
@@ -185,7 +185,7 @@ class TestGisLayers(IntegrationTestCase):
 		assert "PLOT-UJI" in names
 
 	def test_export_job_fields_use_farm(self):
-		from agriculture_management.geotag_das.api import report
+		from agriculture_management.field_api.api import report
 
 		assert "farm" in report.EXPORT_FIELDS
 		assert "sk_rehab_das" not in report.EXPORT_FIELDS

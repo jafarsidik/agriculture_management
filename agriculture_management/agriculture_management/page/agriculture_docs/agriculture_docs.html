@@ -16,7 +16,7 @@
     <a href="#demo" data-target="demo">13. Data Demo</a>
     <a href="#peran" data-target="peran">14. Peran &amp; Izin</a>
     <a href="#alur" data-target="alur">15. Alur End-to-End</a>
-    <a href="#api" data-target="api">16. Endpoint API</a>
+    <a href="#api" data-target="api">16. API Mobile &amp; Pihak Ketiga</a>
   </nav>
 
   <div class="docs-content">
@@ -171,14 +171,15 @@
     <h4>Lapangan</h4>
     <p><b>Surveyor</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b>, <b>Sesi Surveyor</b>, <b>Titik Track</b> (jejak &amp; posisi live).</p>
 
-    <h2 id="mobile">12. Aplikasi Mobile Surveyor</h2>
-    <ol>
-      <li>Install aplikasi, isi <b>URL server</b>.</li>
-      <li>Login (username/password) → daftarkan <b>device id</b>.</li>
-      <li>Setujui device bila diperlukan (dokumen Device).</li>
-      <li>Ambil foto tanaman (watermark) → antrean lokal → sinkron → titik muncul di layer <b>Titik Tanam</b>.</li>
-      <li>Idempoten per <code>client_uuid</code>; upload foto resumable.</li>
-    </ol>
+    <h2 id="mobile">12. Aplikasi Mobile Lapangan (Surveyor &amp; Petani)</h2>
+    <p>Satu aplikasi Expo dipakai di HP masing-masing orang lapangan; beranda berbeda per peran.</p>
+    <ul>
+      <li><b>Setup pertama</b>: isi <b>URL server</b> (tersimpan di secure storage, bisa diubah dari layar Login).</li>
+      <li><b>Login</b> (username/password) mendaftarkan <b>device id</b>. Device surveyor menunggu persetujuan admin; device petani langsung disetujui.</li>
+      <li><b>Surveyor</b>: peta + penugasan, tangkap geotag tanaman (watermark) → antrean lokal → sinkron → titik muncul di layer <b>Titik Tanam</b>.</li>
+      <li><b>Petani</b>: “Kebun Saya” (kebun/plot/musim miliknya), catat aktivitas &amp; panen offline, lalu sinkron.</li>
+      <li>Idempoten per <code>client_uuid</code>; upload foto per potongan (resumable).</li>
+    </ul>
 
     <h2 id="demo">13. Data Demo &amp; Seeder</h2>
     <ul>
@@ -206,12 +207,52 @@
       <li><b>Peta</b>: capture lapangan via mobile → validasi di WebGIS → Share publik.</li>
     </ol>
 
-    <h2 id="api">16. Endpoint API (ringkas)</h2>
+    <h2 id="api">16. Akses API untuk Mobile &amp; Device Pihak Ketiga</h2>
+    <p>Implementasi API lapangan berada di modul <code>agriculture_management.field_api.api.*</code>.
+      Nama publik yang disarankan untuk integrasi baru adalah <b><code>field_api.api.*</code></b>;
+      nama lama <b><code>geotag_das.api.*</code></b> tetap dialias agar klien yang sudah terpasang tidak putus.
+      Semua method dipanggil sebagai <code>POST /api/method/&lt;nama&gt;</code>.</p>
+
+    <h3>Autentikasi</h3>
     <ul>
-      <li><code>geotag_das.api.gis.get_features</code>, <code>get_feature_detail</code>, <code>review_validation</code>, <code>get_devices</code></li>
-      <li><code>geotag_das.api.mobile.get_bundle</code>, <code>sync_batch</code>, <code>upload_photo</code>, <code>auth.login_device</code></li>
-      <li><code>geotag_das.api.share.get_public_view</code>, <code>get_public_features</code></li>
-      <li><code>geotag_das.api.report.export_status</code></li>
+      <li><code>field_api.api.auth.login_device</code> — body <code>username</code>, <code>password</code>,
+        <code>device_id</code>, <code>device_info</code>. Balasan: <code>token</code> (Bearer),
+        <code>user</code>, <code>role</code> (<code>Surveyor</code>/<code>Petani</code>), <code>device</code>.</li>
+      <li>Semua panggilan berikutnya: header <code>Authorization: Bearer &lt;token&gt;</code>.</li>
     </ul>
+
+    <h3>Data &amp; sinkronisasi</h3>
+    <ul>
+      <li><code>field_api.api.mobile.get_bundle</code> — bundel offline.
+        <code>role:"surveyor"</code> → penugasan + plot + crop; <code>role:"petani"</code> →
+        <code>farms</code>/<code>plots</code>/<code>seasons</code> + master (<code>crops</code>, <code>activity_types</code>, <code>inputs</code>).</li>
+      <li><code>field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>.
+        Doctype didukung: <code>Plant Geotag</code>, <code>Farm Activity</code>, <code>Harvest Record</code>.
+        Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
+      <li><code>field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code>
+        (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
+    </ul>
+
+    <h3>Kunci payload</h3>
+    <ul>
+      <li><b>Plant Geotag</b>: <code>farm_plot_id</code>, <code>crop_id</code>, <code>lat</code>, <code>lon</code>,
+        <code>accuracy_m</code>, <code>photo_sha256</code>, <code>device_id</code>, <code>captured_wall_time</code>, <code>distance_confirmed_m</code>.</li>
+      <li><b>Farm Activity</b>: <code>farm</code>, <code>farm_plot</code>, <code>activity_type</code>, <code>activity_date</code>, <code>status</code>, <code>notes</code>, <code>attachment</code>.</li>
+      <li><b>Harvest Record</b>: <code>farm</code>, <code>farm_plot</code>, <code>crop</code>, <code>season</code>,
+        <code>planting_record</code>, <code>harvest_date</code>, <code>yield_unit</code>, <code>net_weight</code>.</li>
+    </ul>
+
+    <h3>Alasan tolak (contoh)</h3>
+    <p><code>unsupported_doctype</code>, <code>invalid_client_uuid</code>, <code>farm_not_owned</code>,
+      <code>plot_not_found</code>, <code>outside_plot</code>, <code>plant_type_not_in_plot</code>,
+      <code>missing_required_link</code>, <code>device_not_approved</code>.</p>
+
+    <h3>API WebGIS, share &amp; laporan (Desk)</h3>
+    <ul>
+      <li><code>field_api.api.gis.get_features</code>, <code>get_feature_detail</code>, <code>review_validation</code>, <code>get_devices</code></li>
+      <li><code>field_api.api.share.get_public_view</code>, <code>get_public_features</code></li>
+      <li><code>field_api.api.report.export_status</code></li>
+    </ul>
+    <p>Nama lama yang setara: ganti prefiks <code>field_api.api.</code> menjadi <code>geotag_das.api.</code>.</p>
   </div>
 </div>

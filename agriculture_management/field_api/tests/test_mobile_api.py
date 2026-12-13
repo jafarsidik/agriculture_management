@@ -2,7 +2,7 @@
 
 Dijalankan dengan:
 
-    bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api
+    bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api
 """
 
 import hashlib
@@ -13,8 +13,8 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from werkzeug.test import EnvironBuilder
 
-from agriculture_management.geotag_das.api import _mobile, gis, mobile
-from agriculture_management.geotag_das.api._utils import haversine_m, point_in_polygon
+from agriculture_management.field_api.api import _mobile, gis, mobile
+from agriculture_management.field_api.api._utils import haversine_m, point_in_polygon
 
 SQUARE = {
 	"type": "Polygon",
@@ -430,14 +430,22 @@ class TestMobileHooks(IntegrationTestCase):
 	def test_public_names_are_overridden(self):
 		overrides = frappe.get_hooks("override_whitelisted_methods")
 		expected = {
-			"geotag_das.api.auth.login_device": "agriculture_management.geotag_das.api.mobile.login_device",
-			"geotag_das.api.mobile.get_bundle": "agriculture_management.geotag_das.api.mobile.get_bundle",
-			"geotag_das.api.mobile.sync_batch": "agriculture_management.geotag_das.api.mobile.sync_batch",
-			"geotag_das.api.mobile.upload_photo": "agriculture_management.geotag_das.api.mobile.upload_photo",
+			"geotag_das.api.auth.login_device": "agriculture_management.field_api.api.mobile.login_device",
+			"geotag_das.api.mobile.get_bundle": "agriculture_management.field_api.api.mobile.get_bundle",
+			"geotag_das.api.mobile.sync_batch": "agriculture_management.field_api.api.mobile.sync_batch",
+			"geotag_das.api.mobile.upload_photo": "agriculture_management.field_api.api.mobile.upload_photo",
 		}
 		for public, target in expected.items():
 			self.assertIn(target, overrides.get(public) or [])
 			self.assertTrue(callable(frappe.get_attr(target)), target)
+
+	def test_new_field_api_names_are_aliased(self):
+		overrides = frappe.get_hooks("override_whitelisted_methods")
+		for name in ("mobile.get_bundle", "mobile.sync_batch", "auth.login_device"):
+			new_public = f"field_api.api.{name}"
+			old_public = f"geotag_das.api.{name}"
+			self.assertTrue(overrides.get(new_public), new_public)
+			self.assertEqual(overrides.get(new_public), overrides.get(old_public))
 
 
 class TestSyncableClientUuid(IntegrationTestCase):

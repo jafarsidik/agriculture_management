@@ -267,27 +267,37 @@ website_route_rules = [
 
 # Geotag DAS API
 # --------------
-# Frontend memanggil namespace `geotag_das.api.*`. Implementasinya berada di
-# app `hse_qita` (aplikasi yang benar-benar terpasang di site) agar Frappe mau
-# memuatnya; nama method publik dipertahankan lewat override berikut.
+# API lapangan untuk klien pihak ketiga (app mobile, device GPS). Modul aslinya
+# `agriculture_management.field_api.api.*`. Nama publik baru `field_api.api.*`
+# (ditambahkan di bawah) dan nama lama `geotag_das.api.*` tetap dialias agar klien
+# yang sudah terpasang tidak putus.
 override_whitelisted_methods = {
-	"geotag_das.api.gis.get_features": "agriculture_management.geotag_das.api.gis.get_features",
-	"geotag_das.api.gis.get_feature_detail": "agriculture_management.geotag_das.api.gis.get_feature_detail",
-	"geotag_das.api.gis.get_devices": "agriculture_management.geotag_das.api.gis.get_devices",
-	"geotag_das.api.gis.review_validation": "agriculture_management.geotag_das.api.gis.review_validation",
-	"geotag_das.api.gis.get_surveyor_live": "agriculture_management.geotag_das.api.gis.get_surveyor_live",
-	"geotag_das.api.gis.get_surveyor_route": "agriculture_management.geotag_das.api.gis.get_surveyor_route",
-	"geotag_das.api.gis.get_surveyor_sessions": "agriculture_management.geotag_das.api.gis.get_surveyor_sessions",
-	"geotag_das.api.gis.import_boundary": "agriculture_management.geotag_das.api.gis.import_boundary",
-	"geotag_das.api.gis.import_status": "agriculture_management.geotag_das.api.gis.import_status",
-	"geotag_das.api.dashboard.get_progress": "agriculture_management.geotag_das.api.dashboard.get_progress",
-	"geotag_das.api.dashboard.get_overview": "agriculture_management.geotag_das.api.dashboard.get_overview",
-	"geotag_das.api.surveyor.decide_device": "agriculture_management.geotag_das.api.surveyor.decide_device",
-	"geotag_das.api.report.export_status": "agriculture_management.geotag_das.api.report.export_status",
-	"geotag_das.api.share.get_public_view": "agriculture_management.geotag_das.api.share.get_public_view",
-	"geotag_das.api.share.get_public_features": "agriculture_management.geotag_das.api.share.get_public_features",
-	"geotag_das.api.auth.login_device": "agriculture_management.geotag_das.api.mobile.login_device",
-	"geotag_das.api.mobile.get_bundle": "agriculture_management.geotag_das.api.mobile.get_bundle",
-	"geotag_das.api.mobile.sync_batch": "agriculture_management.geotag_das.api.mobile.sync_batch",
-	"geotag_das.api.mobile.upload_photo": "agriculture_management.geotag_das.api.mobile.upload_photo",
+	"geotag_das.api.gis.get_features": "agriculture_management.field_api.api.gis.get_features",
+	"geotag_das.api.gis.get_feature_detail": "agriculture_management.field_api.api.gis.get_feature_detail",
+	"geotag_das.api.gis.get_devices": "agriculture_management.field_api.api.gis.get_devices",
+	"geotag_das.api.gis.review_validation": "agriculture_management.field_api.api.gis.review_validation",
+	"geotag_das.api.gis.get_surveyor_live": "agriculture_management.field_api.api.gis.get_surveyor_live",
+	"geotag_das.api.gis.get_surveyor_route": "agriculture_management.field_api.api.gis.get_surveyor_route",
+	"geotag_das.api.gis.get_surveyor_sessions": "agriculture_management.field_api.api.gis.get_surveyor_sessions",
+	"geotag_das.api.gis.import_boundary": "agriculture_management.field_api.api.gis.import_boundary",
+	"geotag_das.api.gis.import_status": "agriculture_management.field_api.api.gis.import_status",
+	"geotag_das.api.dashboard.get_progress": "agriculture_management.field_api.api.dashboard.get_progress",
+	"geotag_das.api.dashboard.get_overview": "agriculture_management.field_api.api.dashboard.get_overview",
+	"geotag_das.api.surveyor.decide_device": "agriculture_management.field_api.api.surveyor.decide_device",
+	"geotag_das.api.report.export_status": "agriculture_management.field_api.api.report.export_status",
+	"geotag_das.api.share.get_public_view": "agriculture_management.field_api.api.share.get_public_view",
+	"geotag_das.api.share.get_public_features": "agriculture_management.field_api.api.share.get_public_features",
+	"geotag_das.api.auth.login_device": "agriculture_management.field_api.api.mobile.login_device",
+	"geotag_das.api.mobile.get_bundle": "agriculture_management.field_api.api.mobile.get_bundle",
+	"geotag_das.api.mobile.sync_batch": "agriculture_management.field_api.api.mobile.sync_batch",
+	"geotag_das.api.mobile.upload_photo": "agriculture_management.field_api.api.mobile.upload_photo",
 }
+
+# Alias publik baru untuk pihak ketiga; `geotag_das.api.*` dipertahankan sebagai alias.
+override_whitelisted_methods.update(
+	{
+		key.replace("geotag_das.api.", "field_api.api."): value
+		for key, value in list(override_whitelisted_methods.items())
+		if key.startswith("geotag_das.api.")
+	}
+)
