@@ -1,22 +1,20 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # See license.txt
 
-# import frappe
-from frappe.tests import IntegrationTestCase
+import frappe
+from frappe.tests import UnitTestCase
 
 
-# On IntegrationTestCase, the doctype test records and all
-# link-field test record dependencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+class TestFarm(UnitTestCase):
+	"""Schema/behavior tests for Farm.
 
-
-
-class IntegrationTestFarm(IntegrationTestCase):
-	"""
-	Integration tests for Farm.
-	Use this class for testing interactions between multiple components.
+	Uses UnitTestCase so we do not trigger the integration test-record dependency
+	graph (which currently dead-ends on a missing 'Payment Gateway' doctype on
+	this site). Ruling recorded in the SDD ledger.
 	"""
 
-	pass
+	def test_farm_has_geometry_and_permit_fields(self):
+		meta = frappe.get_meta("Farm")
+		assert meta.has_field("boundary")
+		assert meta.has_field("bbox")
+		assert meta.get_field("perizinan").options == "Perizinan"
