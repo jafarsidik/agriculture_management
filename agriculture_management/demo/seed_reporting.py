@@ -26,6 +26,28 @@ REPORTS = [
 	("Labor Cost Recap", "Labor Attendance"),
 	("Farm Activity Cost", "Farm Activity"),
 	("Farm Expense Recap", "Farm Expense"),
+	("Farm Management Summary", "Farm"),
+	("Cost Breakdown Analysis", "Farm Cost Sheet"),
+	("Crop Season Progress", "Crop Season"),
+	("Budget vs Actual", "Crop Season"),
+	("Cost per Ha Kg Trend", "Farm Cost Sheet"),
+	("Planting Register", "Planting Record"),
+	("Harvest Grade Quality", "Harvest Record"),
+	("Land Utilization", "Farm Plot"),
+	("Procurement Register", "Farm Purchase Order"),
+	("Input Usage and Cost", "Farm Activity"),
+	("Sales by Customer Crop", "Farm Sales Order"),
+	("AR Payment Status", "Farm Sales Order"),
+	("Worker Productivity", "Farm Activity"),
+	("Stock Movement Ledger", "Input Stock Record"),
+	("Input Consumption vs Stock", "Input Stock Balance"),
+	("Equipment Utilization", "Farm Equipment"),
+	("Equipment Maintenance History", "Equipment Maintenance"),
+	("Irrigation Summary", "Irrigation Log"),
+	("Plant Geotag Validation", "Plant Geotag"),
+	("Surveyor Productivity", "Sesi Surveyor"),
+	("Farm and Plot Master", "Farm Plot"),
+	("Perizinan Register", "Perizinan"),
 ]
 
 CHARTS = [
@@ -143,10 +165,15 @@ def _section(label, icon):
 def _ensure_sidebar():
 	items = [_link("Home", "Workspace", WORKSPACE, indent=0)]
 	groups = {
-		"Produksi": ["Harvest Summary Report", "Crop Yield Analysis", "Farm Activity Cost"],
-		"Keuangan": ["Sales Revenue Report", "Farm Profitability", "Farm Expense Recap"],
-		"Tenaga Kerja": ["Labor Cost Recap"],
-		"Inventori": ["Input Stock Balance Report"],
+		"Eksekutif": ["Farm Management Summary", "Cost Breakdown Analysis", "Budget vs Actual", "Cost per Ha Kg Trend", "Farm Profitability"],
+		"Produksi": ["Harvest Summary Report", "Crop Yield Analysis", "Planting Register", "Harvest Grade Quality", "Land Utilization", "Crop Season Progress"],
+		"Keuangan": ["Sales Revenue Report", "Sales by Customer Crop", "AR Payment Status", "Farm Expense Recap", "Procurement Register"],
+		"Tenaga Kerja": ["Labor Cost Recap", "Worker Productivity"],
+		"Inventori": ["Input Stock Balance Report", "Stock Movement Ledger", "Input Consumption vs Stock", "Input Usage and Cost"],
+		"Alat": ["Equipment Utilization", "Equipment Maintenance History"],
+		"Lapangan": ["Farm Activity Cost", "Irrigation Summary"],
+		"WebGIS": ["Plant Geotag Validation", "Surveyor Productivity"],
+		"Master": ["Farm and Plot Master", "Perizinan Register"],
 	}
 	for label, reports in groups.items():
 		items.append(_section(label, "chart"))
