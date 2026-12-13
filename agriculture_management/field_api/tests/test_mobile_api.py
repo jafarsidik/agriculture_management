@@ -291,6 +291,13 @@ class TestGetBundle(MobileTestBase):
 		self.assertEqual(bundle["rkp_summary"]["planted"], 1)
 		self.assertEqual(bundle["rkp_summary"]["remaining"], 14)
 
+	def test_bundle_maps_crops_to_plot(self):
+		bundle = mobile.get_bundle()
+		plots = {row["id"]: row for row in bundle["plots"]}
+		# The Planting Record from setUpClass links the plot to a crop.
+		assert self.crop.name in plots[self.plot.name]["crop_ids"]
+		assert plots[self.plot.name]["crop_id"] == self.crop.name
+
 	def test_existing_plants_exclude_rejected(self):
 		self._plant("PG-BDL-3", self.plot.name)
 		self._plant("PG-BDL-4", self.plot.name, status="Ditolak")
