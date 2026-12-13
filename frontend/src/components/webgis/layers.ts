@@ -22,12 +22,12 @@ export interface LayerDef {
   colorField: string | null
   /** Warna garis tepi poligon; bawaan abu-abu gelap. */
   outlineColor?: string
-  /** `false` = poligon tanpa fill (mis. Petak: garis di atas Blok). */
+  /** `false` = poligon tanpa fill (mis. Farm Plot: garis di atas Farm). */
   fill?: boolean
   legend: LayerLegendItem[]
-  /** Filter parent berdasarkan SK terpilih; `null` = tanpa filter. */
-  filters(sk: string | null): ListFilter[]
-  /** Field yang boleh difilter lewat dropdown (mis. kondisi tanaman). */
+  /** Filter parent berdasarkan Farm/Plot terpilih; `null` = tanpa filter. */
+  filters(parent: string | null): ListFilter[]
+  /** Field yang boleh difilter lewat dropdown. */
   filterFields: string[]
 }
 
@@ -62,59 +62,61 @@ function constantColor(color: string, label: string): ColorScale {
   }
 }
 
-const BLOK_COLORS = colorScale('status', [
-  ['Belum Ditanam', '#f59e0b'],
-  ['Sedang Ditanam', '#3b82f6'],
-  ['Selesai', '#16a34a'],
+const FARM_COLORS = colorScale('status', [
+  ['Active', '#16a34a'],
+  ['Inactive', '#6b7280'],
+  ['Fallow', '#f59e0b'],
 ])
 
-const TANAMAN_COLORS = colorScale('kondisi', [
+const PLANT_COLORS = colorScale('kondisi', [
   ['Baik', '#16a34a'],
   ['Tumbuh', '#84cc16'],
   ['Sedang', '#f59e0b'],
   ['Mati', '#dc2626'],
 ])
 
-const PETAK_COLORS = constantColor('#0ea5e9', 'Batas petak')
+const PLOT_COLORS = constantColor('#0ea5e9', 'Batas plot')
 
 const WAYPOINT_COLORS = constantColor('#7c3aed', 'Waypoint')
 
-/** Definisi keempat layer, urut sesuai tampilan di panel. */
+const DEVICE_COLORS = constantColor('#ef4444', 'Perangkat')
+
+/** Definisi kelima layer, urut sesuai tampilan di panel. */
 export const LAYER_DEFS: LayerDef[] = [
   {
-    id: 'blok',
-    label: 'Blok',
-    doctype: 'Blok',
+    id: 'farm',
+    label: 'Farm',
+    doctype: 'Farm',
     geometry: 'polygon',
-    color: BLOK_COLORS.colorFor,
+    color: FARM_COLORS.colorFor,
     colorField: 'status',
-    legend: BLOK_COLORS.legend,
-    filters: (sk) => (sk ? [['sk_rehab_das', '=', sk]] : []),
-    filterFields: ['status', 'pelaksana'],
+    legend: FARM_COLORS.legend,
+    filters: () => [],
+    filterFields: ['status'],
   },
   {
-    id: 'petak',
-    label: 'Petak',
-    doctype: 'Petak',
+    id: 'farm_plot',
+    label: 'Farm Plot',
+    doctype: 'Farm Plot',
     geometry: 'polygon',
-    color: PETAK_COLORS.colorFor,
+    color: PLOT_COLORS.colorFor,
     colorField: null,
     fill: false,
-    outlineColor: PETAK_COLORS.legend[0].color,
-    legend: PETAK_COLORS.legend,
-    filters: (sk) => (sk ? [['blok', 'like', `${sk}%`]] : []),
-    filterFields: ['jenis_tanaman'],
+    outlineColor: PLOT_COLORS.legend[0].color,
+    legend: PLOT_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: [],
   },
   {
-    id: 'tanaman',
+    id: 'plant_geotag',
     label: 'Tanaman',
-    doctype: 'Tanaman',
+    doctype: 'Plant Geotag',
     geometry: 'point',
-    color: TANAMAN_COLORS.colorFor,
+    color: PLANT_COLORS.colorFor,
     colorField: 'kondisi',
-    legend: TANAMAN_COLORS.legend,
-    filters: (sk) => (sk ? [['sk_rehab_das', '=', sk]] : []),
-    filterFields: ['kondisi', 'status_validasi', 'jenis_tanaman'],
+    legend: PLANT_COLORS.legend,
+    filters: (parent) => (parent ? [['farm_plot', '=', parent]] : []),
+    filterFields: ['kondisi', 'status_validasi', 'crop'],
   },
   {
     id: 'waypoint',
@@ -124,6 +126,17 @@ export const LAYER_DEFS: LayerDef[] = [
     color: WAYPOINT_COLORS.colorFor,
     colorField: null,
     legend: WAYPOINT_COLORS.legend,
+    filters: () => [],
+    filterFields: [],
+  },
+  {
+    id: 'device',
+    label: 'Perangkat',
+    doctype: 'Device',
+    geometry: 'point',
+    color: DEVICE_COLORS.colorFor,
+    colorField: null,
+    legend: DEVICE_COLORS.legend,
     filters: () => [],
     filterFields: [],
   },

@@ -2,8 +2,14 @@ import { describe, it, expect } from 'vitest'
 import { LAYER_DEFS, layerDef } from './layers'
 
 describe('webgis/layers', () => {
-  it('empat layer dengan legenda', () => {
-    expect(LAYER_DEFS.map((d) => d.id)).toEqual(['blok', 'petak', 'tanaman', 'waypoint'])
+  it('lima layer agriculture dengan legenda', () => {
+    expect(LAYER_DEFS.map((d) => d.id)).toEqual([
+      'farm',
+      'farm_plot',
+      'plant_geotag',
+      'waypoint',
+      'device',
+    ])
     for (const def of LAYER_DEFS) {
       expect(def.label.length).toBeGreaterThan(0)
       expect(def.legend.length).toBeGreaterThan(0)
@@ -11,25 +17,29 @@ describe('webgis/layers', () => {
     }
   })
 
-  it('filter parent sesuai aturan Fase 2', () => {
-    expect(layerDef('blok').filters('SK-1')).toEqual([['sk_rehab_das', '=', 'SK-1']])
-    expect(layerDef('petak').filters('SK-1')).toEqual([['blok', 'like', 'SK-1%']])
-    expect(layerDef('tanaman').filters('SK-1')).toEqual([['sk_rehab_das', '=', 'SK-1']])
-    expect(layerDef('waypoint').filters('SK-1')).toEqual([])
+  it('plant_geotag diwarnai oleh kondisi', () => {
+    expect(layerDef('plant_geotag').colorField).toBe('kondisi')
+  })
+
+  it('filter parent: plot mengikuti farm', () => {
+    expect(layerDef('farm_plot').filters('FARM-1')).toEqual([['farm', '=', 'FARM-1']])
+    expect(layerDef('plant_geotag').filters('PLOT-1')).toEqual([['farm_plot', '=', 'PLOT-1']])
+    expect(layerDef('farm').filters('X')).toEqual([])
+    expect(layerDef('waypoint').filters('X')).toEqual([])
+    expect(layerDef('device').filters('X')).toEqual([])
     for (const def of LAYER_DEFS) expect(def.filters(null)).toEqual([])
   })
 
-  it('filterFields hanya pada layer yang punya field itu', () => {
-    expect(layerDef('tanaman').filterFields).toEqual(['kondisi', 'status_validasi', 'jenis_tanaman'])
-    expect(layerDef('blok').filterFields).toEqual(['status', 'pelaksana'])
-    expect(layerDef('petak').filterFields).toEqual(['jenis_tanaman'])
+  it('filterFields pada layer yang punya field itu', () => {
+    expect(layerDef('plant_geotag').filterFields).toEqual(['kondisi', 'status_validasi', 'crop'])
+    expect(layerDef('farm').filterFields).toEqual(['status'])
     expect(layerDef('waypoint').filterFields).toEqual([])
   })
 
   it('warna berbeda per status/kondisi', () => {
-    const blok = layerDef('blok')
-    expect(blok.color({ status: 'Belum Ditanam' })).not.toBe(blok.color({ status: 'Selesai' }))
-    const tanaman = layerDef('tanaman')
-    expect(tanaman.color({ kondisi: 'Mati' })).not.toBe(tanaman.color({ kondisi: 'Baik' }))
+    const farm = layerDef('farm')
+    expect(farm.color({ status: 'Active' })).not.toBe(farm.color({ status: 'Fallow' }))
+    const plant = layerDef('plant_geotag')
+    expect(plant.color({ kondisi: 'Mati' })).not.toBe(plant.color({ kondisi: 'Baik' }))
   })
 })

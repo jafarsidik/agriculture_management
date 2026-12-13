@@ -37,7 +37,7 @@ export async function importStatus(jobId: string): Promise<ImportJob> {
 }
 
 /** Layer data yang bisa ditampilkan di peta. */
-export type MapLayerId = 'blok' | 'petak' | 'tanaman' | 'waypoint'
+export type MapLayerId = 'farm' | 'farm_plot' | 'plant_geotag' | 'waypoint' | 'device'
 
 /** Fitur peta (GeoJSON) dengan geometri Point, LineString, Polygon, atau MultiPolygon (EPSG:4326). */
 export interface MapFeature {
