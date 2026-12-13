@@ -1,7 +1,7 @@
 {
  "app": "agriculture_management",
  "charts": [],
- "content": "[{\"id\":\"K-gjbgk0yG\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Welcome to the Agriculture Management workspace</span>\",\"col\":12}},{\"id\":\"MJ6f8XxSvJ\",\"type\":\"paragraph\",\"data\":{\"text\":\" FARM OVERVIEW DASHBOARD\",\"col\":12}},{\"id\":\"0bUZfJaH5c\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Lahan Aktif (Ha)\",\"col\":3}},{\"id\":\"roEUK118Tj\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Jumlah Petak Ditanam\",\"col\":3}},{\"id\":\"69emv5eSiJ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Jumlah Penanaman Aktif\",\"col\":3}},{\"id\":\"_I_ofIg-UX\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Panen Bulan Ini (Kg)\",\"col\":3}},{\"id\":\"BSlGlQg6N-\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"QvucBq6Jyc\",\"type\":\"paragraph\",\"data\":{\"text\":\"<b>Reporting</b>\",\"col\":12}},{\"id\":\"hKGVEu-c7c\",\"type\":\"card\",\"data\":{\"card_name\":\"Production\",\"col\":3}},{\"id\":\"gLT0MVXu5m\",\"type\":\"card\",\"data\":{\"card_name\":\"Financial\",\"col\":3}}]",
+ "content": "[{\"id\":\"K-gjbgk0yG\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Welcome to the Agriculture Management workspace</span>\",\"col\":12}},{\"id\":\"MJ6f8XxSvJ\",\"type\":\"paragraph\",\"data\":{\"text\":\" FARM OVERVIEW DASHBOARD\",\"col\":12}},{\"id\":\"0bUZfJaH5c\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Lahan Aktif (Ha)\",\"col\":3}},{\"id\":\"roEUK118Tj\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Jumlah Petak Ditanam\",\"col\":3}},{\"id\":\"69emv5eSiJ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Jumlah Penanaman Aktif\",\"col\":3}},{\"id\":\"_I_ofIg-UX\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Panen Bulan Ini (Kg)\",\"col\":3}},{\"id\":\"BSlGlQg6N-\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"QvucBq6Jyc\",\"type\":\"paragraph\",\"data\":{\"text\":\"<b>Reporting</b>\",\"col\":12}},{\"id\":\"hKGVEu-c7c\",\"type\":\"card\",\"data\":{\"card_name\":\"Production\",\"col\":3}},{\"id\":\"gLT0MVXu5m\",\"type\":\"card\",\"data\":{\"card_name\":\"Financial\",\"col\":3}},{\"id\":\"qjIJ5Cyw\",\"type\":\"card\",\"data\":{\"card_name\":\"Peta & Wilayah\",\"col\":4}},{\"id\":\"CFSfliv9\",\"type\":\"card\",\"data\":{\"card_name\":\"Lapangan\",\"col\":4}},{\"id\":\"2aWSNsKQ\",\"type\":\"card\",\"data\":{\"card_name\":\"WebGIS & Legalitas\",\"col\":4}}]",
  "creation": "2026-04-22 14:27:09.389910",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,6 +13,143 @@
  "label": "Agriculture Management",
  "link_type": "DocType",
  "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Peta & Wilayah",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm",
+   "link_count": 0,
+   "link_to": "Farm",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Plot",
+   "link_count": 0,
+   "link_to": "Farm Plot",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Plant Geotag",
+   "link_count": 0,
+   "link_to": "Plant Geotag",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Waypoint",
+   "link_count": 0,
+   "link_to": "Waypoint",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Lapangan",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Surveyor",
+   "link_count": 0,
+   "link_to": "Surveyor",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Device",
+   "link_count": 0,
+   "link_to": "Device",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Penugasan",
+   "link_count": 0,
+   "link_to": "Penugasan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sesi Surveyor",
+   "link_count": 0,
+   "link_to": "Sesi Surveyor",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "WebGIS & Legalitas",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Share WebGIS",
+   "link_count": 0,
+   "link_to": "Share WebGIS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Export Job",
+   "link_count": 0,
+   "link_to": "Export Job",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Perizinan",
+   "link_count": 0,
+   "link_to": "Perizinan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
   {
    "hidden": 0,
    "is_query_report": 0,
