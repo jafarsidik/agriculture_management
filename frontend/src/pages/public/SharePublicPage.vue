@@ -101,7 +101,7 @@ watch(token, () => {
       <div class="min-w-0">
         <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Peta Publik</p>
         <h1 class="truncate text-xl font-semibold text-gray-900">
-          {{ view?.judul ?? 'Geotag DAS' }}
+          {{ view?.judul ?? 'TaniMap' }}
         </h1>
       </div>
       <span

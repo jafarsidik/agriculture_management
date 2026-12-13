@@ -21,5 +21,5 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error) => {
-  console.error('Gagal memulai Geotag DAS:', error)
+  console.error('Gagal memulai TaniMap:', error)
 })
