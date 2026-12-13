@@ -18,10 +18,14 @@ WORKSPACE = "Reporting"
 SIDEBAR = "Reporting"
 
 REPORTS = [
-	"Sales Revenue Report",
-	"Crop Yield Analysis",
-	"Harvest Summary Report",
-	"Farm Profitability",
+	("Sales Revenue Report", "Farm Sales Order"),
+	("Crop Yield Analysis", "Harvest Record"),
+	("Harvest Summary Report", "Harvest Record"),
+	("Farm Profitability", "Farm Cost Sheet"),
+	("Input Stock Balance Report", "Input Stock Balance"),
+	("Labor Cost Recap", "Labor Attendance"),
+	("Farm Activity Cost", "Farm Activity"),
+	("Farm Expense Recap", "Farm Expense"),
 ]
 
 CHARTS = [
@@ -36,6 +40,7 @@ CHARTS = [
 
 def run():
 	_ensure_module()
+	_ensure_reports()
 	_ensure_charts()
 	_ensure_workspace()
 	_ensure_sidebar()
@@ -51,6 +56,28 @@ def _ensure_module():
 				"module_name": MODULE,
 				"app_name": "agriculture_management",
 				"custom": 0,
+			}
+		).insert(ignore_permissions=True)
+
+
+def _ensure_reports():
+	for title, ref_doctype in REPORTS:
+		if frappe.db.exists("Report", title):
+			continue
+		frappe.get_doc(
+			{
+				"doctype": "Report",
+				"name": title,
+				"report_name": title,
+				"ref_doctype": ref_doctype,
+				"report_type": "Script Report",
+				"is_standard": "Yes",
+				"module": "Agriculture Management",
+				"roles": [
+					{"role": "System Manager"},
+					{"role": "Master Admin"},
+					{"role": "Admin"},
+				],
 			}
 		).insert(ignore_permissions=True)
 
@@ -116,8 +143,10 @@ def _section(label, icon):
 def _ensure_sidebar():
 	items = [_link("Home", "Workspace", WORKSPACE, indent=0)]
 	groups = {
-		"Produksi": ["Harvest Summary Report", "Crop Yield Analysis"],
-		"Keuangan": ["Sales Revenue Report", "Farm Profitability"],
+		"Produksi": ["Harvest Summary Report", "Crop Yield Analysis", "Farm Activity Cost"],
+		"Keuangan": ["Sales Revenue Report", "Farm Profitability", "Farm Expense Recap"],
+		"Tenaga Kerja": ["Labor Cost Recap"],
+		"Inventori": ["Input Stock Balance Report"],
 	}
 	for label, reports in groups.items():
 		items.append(_section(label, "chart"))
@@ -143,7 +172,7 @@ def _ensure_sidebar():
 def _ensure_workspace():
 	chart_rows = [{"chart_name": name, "label": name} for name, *_ in CHARTS]
 	links = [{"hidden": 0, "is_query_report": 0, "label": "Laporan", "link_count": len(REPORTS), "link_type": "DocType", "onboard": 0, "type": "Card Break"}]
-	for report in REPORTS:
+	for report, _ref in REPORTS:
 		links.append(
 			{
 				"hidden": 0,
