@@ -1,6 +1,6 @@
 import { markRaw, ref, type Ref } from 'vue'
-import { getFeatures } from '@/api/gis'
-import type { FeatureQuery, MapFeatureCollection, MapLayerId } from '@/api/gis'
+import { getDevices, getFeatures } from '@/api/gis'
+import type { DevicePoint, FeatureQuery, MapFeatureCollection, MapLayerId } from '@/api/gis'
 import type { ListFilter } from '@/api/types'
 import { BboxCache, bboxCacheKey } from '@/utils/bboxCache'
 import { friendlyError } from '@/utils/errors'
@@ -19,6 +19,8 @@ export interface UseMapDataOptions {
   defs?: LayerDef[]
   cache?: BboxCache<MapFeatureCollection>
   loader?: (query: FeatureQuery) => FeatureResource
+  /** Loader khusus layer Device (posisi perangkat), terpisah dari getFeatures. */
+  deviceLoader?: () => FeatureResource
 }
 
 export interface UseMapData {
@@ -47,6 +49,33 @@ function isAbortError(err: unknown): boolean {
   return typeof err === 'object' && err !== null && (err as { name?: string }).name === 'AbortError'
 }
 
+/** Loader default layer Device: posisi perangkat, baris tanpa koordinat dilewati. */
+function defaultDeviceLoader(): FeatureResource {
+  const resource = getDevices()
+  return {
+    abort: () => resource.abort(),
+    submit: async () => {
+      const rows = ((await resource.submit()) as DevicePoint[] | null) ?? []
+      const features = rows
+        .filter((row) => row.latitude !== null && row.longitude !== null)
+        .map((row) => ({
+          type: 'Feature' as const,
+          properties: {
+            device_id: row.device_id,
+            surveyor: row.surveyor,
+            status: row.status,
+            last_seen: row.last_seen,
+          },
+          geometry: {
+            type: 'Point' as const,
+            coordinates: [row.longitude as number, row.latitude as number] as [number, number],
+          },
+        }))
+      return { type: 'FeatureCollection' as const, features }
+    },
+  }
+}
+
 /**
  * Sisi halaman untuk data peta: memuat GeoJSON per layer dari `gis.getFeatures`
  * dengan pembatalan permintaan lama, cache bbox, dan filter parent per SK.
@@ -56,6 +85,7 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
   const defs = options.defs ?? LAYER_DEFS
   const cache = options.cache ?? new BboxCache<MapFeatureCollection>()
   const loader = options.loader ?? getFeatures
+  const deviceLoader = options.deviceLoader ?? defaultDeviceLoader
 
   const layers = ref<MapLayerState[]>(
     defs.map((def) => ({
@@ -137,7 +167,8 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
       }
 
       pending.get(def.id)?.abort()
-      const resource = loader({ layer: def.id, bbox, zoom, filters })
+      const resource =
+        def.id === 'device' ? deviceLoader() : loader({ layer: def.id, bbox, zoom, filters })
       pending.set(def.id, resource)
       const myToken = (tokens.get(def.id) ?? 0) + 1
       tokens.set(def.id, myToken)

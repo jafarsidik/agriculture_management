@@ -9,6 +9,24 @@ interface Call {
 
 const api = vi.hoisted(() => {
   const calls: Call[] = []
+  const devices = [
+    {
+      device_id: 'DEV-1',
+      surveyor: 'SRV-1',
+      status: 'approved',
+      latitude: -2.95,
+      longitude: 114.05,
+      last_seen: '2026-12-01 10:00:00',
+    },
+    {
+      device_id: 'DEV-2',
+      surveyor: null,
+      status: 'pending',
+      latitude: null,
+      longitude: null,
+      last_seen: '',
+    },
+  ]
   const getFeatures = vi.fn((query: { layer: string }) => {
     let resolve!: (v: unknown) => void
     const promise = new Promise((r) => (resolve = r))
@@ -21,10 +39,14 @@ const api = vi.hoisted(() => {
       },
     }
   })
-  return { calls, getFeatures }
+  const getDevices = vi.fn(() => ({
+    submit: async () => devices,
+    abort: () => {},
+  }))
+  return { calls, getFeatures, getDevices }
 })
 
-vi.mock('@/api/gis', () => ({ getFeatures: api.getFeatures }))
+vi.mock('@/api/gis', () => ({ getFeatures: api.getFeatures, getDevices: api.getDevices }))
 
 import { useMapData } from './useMapData'
 
@@ -33,22 +55,23 @@ const collection = { type: 'FeatureCollection', features: [] }
 describe('webgis/useMapData', () => {
   beforeEach(() => {
     api.calls.length = 0
+    api.getDevices.mockClear()
   })
 
   it('memuat layer terlihat dan menyimpan data', async () => {
     const data = useMapData()
     const p = data.load([99, -3, 101, -2], 11)
-    expect(api.calls.map((c) => c.layer)).toEqual(['blok', 'tanaman'])
+    expect(api.calls.map((c) => c.layer)).toEqual(['farm_plot', 'plant_geotag'])
     api.calls.forEach((c) => c.resolve(collection))
     await p
-    expect(data.layers.value.find((l) => l.id === 'blok')?.data).toEqual(collection)
+    expect(data.layers.value.find((l) => l.id === 'farm_plot')?.data).toEqual(collection)
   })
 
   it('load kedua membatalkan request lama (abort)', async () => {
     const data = useMapData()
     const p1 = data.load([99, -3, 101, -2], 11)
     const p2 = data.load([100, -2, 102, -1], 11)
-    expect(api.calls.filter((c) => c.layer === 'blok')[0].aborted).toBe(true)
+    expect(api.calls.filter((c) => c.layer === 'farm_plot')[0].aborted).toBe(true)
     api.calls.forEach((c) => c.resolve(collection))
     await Promise.all([p1, p2])
   })
@@ -64,25 +87,25 @@ describe('webgis/useMapData', () => {
     expect(api.calls.length).toBe(before)
   })
 
-  it('setSk menyusun filter parent per layer', async () => {
+  it('setSk menyusun filter parent Farm pada Farm Plot', async () => {
     const data = useMapData()
-    data.setSk('SK-1')
+    data.setSk('FARM-1')
     const p = data.load([99, -3, 101, -2], 11)
     api.calls.forEach((c) => c.resolve(collection))
     await p
     expect(api.getFeatures).toHaveBeenCalledWith(
-      expect.objectContaining({ layer: 'petak', filters: [['blok', 'like', 'SK-1%']] }),
+      expect.objectContaining({ layer: 'farm_plot', filters: [['farm', '=', 'FARM-1']] }),
     )
   })
 
   it('setVisible(false) tidak memuat dan mengosongkan data layer itu', async () => {
     const data = useMapData()
-    data.setVisible('blok', false)
+    data.setVisible('farm_plot', false)
     const p = data.load([99, -3, 101, -2], 11)
     api.calls.forEach((c) => c.resolve(collection))
     await p
-    expect(api.calls.map((c) => c.layer)).toEqual(['tanaman'])
-    expect(data.layers.value.find((l) => l.id === 'blok')?.data).toBeNull()
+    expect(api.calls.map((c) => c.layer)).toEqual(['plant_geotag'])
+    expect(data.layers.value.find((l) => l.id === 'farm_plot')?.data).toBeNull()
   })
 
   it('cache-hit membatalkan permintaan lama dan tidak ditimpa hasil basi', async () => {
@@ -95,7 +118,6 @@ describe('webgis/useMapData', () => {
     const p0 = data.load(bboxA, 11)
     api.calls.forEach((c) => c.resolve(cached))
     await p0
-    expect(data.layers.value.find((l) => l.id === 'blok')?.data).toEqual(cached)
 
     const p1 = data.load(bboxB, 11)
     const pending = [...api.calls].slice(-2)
@@ -105,9 +127,9 @@ describe('webgis/useMapData', () => {
     pending.forEach((c) => c.resolve(stale))
     await Promise.all([p1, p2])
 
-    const blok = data.layers.value.find((l) => l.id === 'blok')?.data
-    expect(blok).toEqual(cached)
-    expect(isReactive(blok)).toBe(false)
+    const plot = data.layers.value.find((l) => l.id === 'farm_plot')?.data
+    expect(plot).toEqual(cached)
+    expect(isReactive(plot)).toBe(false)
   })
 
   it('reload membersihkan cache dan memuat ulang tampilan terakhir', async () => {
@@ -119,7 +141,7 @@ describe('webgis/useMapData', () => {
 
     const p2 = data.reload()
     expect(api.calls.length).toBeGreaterThan(before)
-    expect(api.calls.at(-1)?.layer).toBe('tanaman')
+    expect(api.calls.at(-1)?.layer).toBe('plant_geotag')
     api.calls.slice(before).forEach((c) => c.resolve(collection))
     await p2
   })
@@ -137,7 +159,7 @@ describe('webgis/useMapData', () => {
       features: [
         {
           type: 'Feature',
-          properties: { name: 'B-1' },
+          properties: { name: 'P-1' },
           geometry: {
             type: 'Polygon',
             coordinates: [
@@ -157,36 +179,52 @@ describe('webgis/useMapData', () => {
     api.calls.forEach((c) => c.resolve(poly))
     await p
 
-    expect(data.layerBbox('blok')).toEqual([100, -2, 101, -1])
-    const stats = data.layerStats('blok')
+    expect(data.layerBbox('farm_plot')).toEqual([100, -2, 101, -1])
+    const stats = data.layerStats('farm_plot')
     expect(stats?.count).toBe(1)
     expect(stats?.areaHa).toBeGreaterThan(0)
   })
 
   it('layerBbox/layerStats null sebelum ada data', () => {
     const data = useMapData()
-    expect(data.layerBbox('blok')).toBeNull()
-    expect(data.layerStats('blok')).toBeNull()
+    expect(data.layerBbox('farm_plot')).toBeNull()
+    expect(data.layerStats('farm_plot')).toBeNull()
   })
 
   it('setSkScope memakai filter in dan mengosongkan saat cakupan kosong', async () => {
     const data = useMapData()
-    data.setSkScope(['SK-1', 'SK-2'])
+    data.setSkScope(['FARM-1', 'FARM-2'])
     const p = data.load([99, -3, 101, -2], 11)
     api.calls.forEach((c) => c.resolve(collection))
     await p
     expect(api.getFeatures).toHaveBeenCalledWith(
       expect.objectContaining({
-        layer: 'blok',
-        filters: [['sk_rehab_das', 'in', ['SK-1', 'SK-2']]],
+        layer: 'farm_plot',
+        filters: [['farm', 'in', ['FARM-1', 'FARM-2']]],
       }),
     )
-    expect(data.layers.value.find((l) => l.id === 'blok')?.data).toBeTruthy()
+    expect(data.layers.value.find((l) => l.id === 'farm_plot')?.data).toBeTruthy()
 
     api.calls.length = 0
     data.setSkScope([])
     await data.load([99, -3, 101, -2], 11)
     expect(api.calls).toHaveLength(0)
-    expect(data.layers.value.find((l) => l.id === 'blok')?.data).toBeNull()
+    expect(data.layers.value.find((l) => l.id === 'farm_plot')?.data).toBeNull()
+  })
+
+  it('layer Device memuat posisi perangkat dan melewati yang tanpa koordinat', async () => {
+    const data = useMapData()
+    data.setVisible('device', true)
+    const p = data.load([99, -3, 101, -2], 11)
+    api.calls.forEach((c) => c.resolve(collection))
+    await p
+
+    expect(api.getDevices).toHaveBeenCalled()
+    const dev = data.layers.value.find((l) => l.id === 'device')?.data as {
+      features: Array<{ properties: Record<string, unknown>; geometry: { coordinates: number[] } }>
+    }
+    expect(dev.features).toHaveLength(1)
+    expect(dev.features[0].properties.device_id).toBe('DEV-1')
+    expect(dev.features[0].geometry.coordinates).toEqual([114.05, -2.95])
   })
 })

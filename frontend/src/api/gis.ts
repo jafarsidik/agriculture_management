@@ -97,6 +97,21 @@ export async function getFeatureDetail(doctype: string, name: string): Promise<F
   })).submit()
   return data as FeatureDetail
 }
+
+/** Satu perangkat lapangan + posisi terakhirnya (dari gis.get_devices). */
+export interface DevicePoint {
+  device_id: string
+  surveyor: string | null
+  status: string
+  latitude: number | null
+  longitude: number | null
+  last_seen: string
+}
+
+/** Resource posisi perangkat (layer Device). */
+export function getDevices(): ReturnType<typeof methodResource> {
+  return methodResource(apiMethod('gis', 'get_devices'))
+}
 /** Keputusan review validasi geotag. */
 export type ReviewDecision = 'setujui' | 'tolak'
 
