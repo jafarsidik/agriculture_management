@@ -22,9 +22,9 @@ describe('webgis/layerCatalog', () => {
 
   it('grup rehabilitasi memuat layer data nyata', () => {
     const ids = LAYER_GROUPS.find((g) => g.id === 'rehabilitasi')!.entries.map((e) => e.layer)
-    expect(ids).toContain('blok')
-    expect(ids).toContain('petak')
-    expect(ids).toContain('tanaman')
+    expect(ids).toContain('farm')
+    expect(ids).toContain('farm_plot')
+    expect(ids).toContain('plant_geotag')
   })
 
   it('setiap entri tanpa sumber nyata wajib punya alasan tidak tersedia', () => {
@@ -41,7 +41,7 @@ describe('webgis/layerCatalog', () => {
   })
 
   it('isCatalogAvailable memisahkan nyata dan belum tersedia', () => {
-    expect(isCatalogAvailable(findCatalogEntry('rehab-blok')!)).toBe(true)
+    expect(isCatalogAvailable(findCatalogEntry('rehab-farm')!)).toBe(true)
     expect(isCatalogAvailable(findCatalogEntry('rs-ndvi')!)).toBe(false)
   })
 

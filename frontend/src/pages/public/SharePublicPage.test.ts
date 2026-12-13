@@ -36,7 +36,7 @@ const ACTIVE_VIEW = {
   judul: 'Progres DAS Barito',
   aktif: true,
   kedaluwarsa: '2099-12-31',
-  layer_aktif: ['blok', 'tanaman'],
+  layer_aktif: ['farm', 'plant_geotag'],
   bbox: [114.2, -3.3, 115, -2.5] as [number, number, number, number],
 }
 
@@ -65,7 +65,7 @@ describe('pages/public/SharePublicPage', () => {
       .filter((layer) => layer.visible)
       .map((layer) => layer.id)
       .sort()
-    expect(visible).toEqual(['blok', 'tanaman'])
+    expect(visible).toEqual(['farm', 'plant_geotag'])
   })
 
   it('memuat fitur layer aktif pada bbox tautan', async () => {
@@ -74,11 +74,11 @@ describe('pages/public/SharePublicPage', () => {
 
     expect(mocks.getPublicFeatures).toHaveBeenCalledWith(
       'pub-1',
-      expect.objectContaining({ layer: 'blok', bbox: [114.2, -3.3, 115, -2.5] }),
+      expect.objectContaining({ layer: 'farm', bbox: [114.2, -3.3, 115, -2.5] }),
     )
     expect(mocks.getPublicFeatures).not.toHaveBeenCalledWith(
       'pub-1',
-      expect.objectContaining({ layer: 'petak' }),
+      expect.objectContaining({ layer: 'farm_plot' }),
     )
   })
 
@@ -121,7 +121,7 @@ describe('pages/public/SharePublicPage', () => {
 
     expect(mocks.getPublicFeatures).toHaveBeenCalledWith(
       'pub-1',
-      expect.objectContaining({ layer: 'blok', bbox: [114, -3, 115, -2], zoom: 11 }),
+      expect.objectContaining({ layer: 'farm', bbox: [114, -3, 115, -2], zoom: 11 }),
     )
   })
 })

@@ -83,7 +83,7 @@ const GLYPHS_URL = 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf'
 const LAYER_IDS = LAYER_DEFS.map((def) => def.id)
 /** Sub-layer Maplibre milik data (bukan basemap), mis. `blok-fill`. */
 const DATA_LAYER_PATTERN =
-  /^(blok|petak|tanaman|waypoint)-(fill|outline|circle|cluster|cluster-count|label)$/
+  /^(farm|farm_plot|plant_geotag|waypoint|device)-(fill|outline|circle|cluster|cluster-count|label)$/
 
 const container = ref<HTMLElement | null>(null)
 const mapError = ref<string | null>(null)

@@ -48,7 +48,7 @@ const activeLayers = computed(() =>
 )
 
 function applyLayers(ids: MapLayerId[]) {
-  const wanted: MapLayerId[] = ids.length ? ids : ['blok']
+  const wanted: MapLayerId[] = ids.length ? ids : ['farm_plot']
   for (const layer of layers.value) layer.visible = wanted.includes(layer.id)
 }
 

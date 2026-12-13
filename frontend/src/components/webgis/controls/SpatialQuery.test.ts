@@ -12,7 +12,7 @@ const stubs = {
 }
 
 const hit: SpatialHit = {
-  layer: 'tanaman',
+  layer: 'plant_geotag',
   name: 'TNM-1',
   doctype: 'Tanaman',
   lngLat: [100, -2],

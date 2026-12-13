@@ -47,12 +47,13 @@ describe('api/share', () => {
     ])
   })
 
-  it('layer share hanya empat layer peta yang dikenal', () => {
+  it('layer share hanya layer peta yang dikenal', () => {
     expect(SHARE_LAYERS.map((layer) => layer.value)).toEqual([
-      'blok',
-      'petak',
-      'tanaman',
+      'farm',
+      'farm_plot',
+      'plant_geotag',
       'waypoint',
+      'device',
     ])
   })
 
@@ -68,7 +69,7 @@ describe('api/share', () => {
     createShare({
       judul: 'Peta Barito',
       kedaluwarsa: '2026-12-31',
-      layers: ['blok', 'tanaman'],
+      layers: ['farm', 'plant_geotag'],
       bbox: [114, -3, 115, -2],
     })
     expect(mocks.insertResource).toHaveBeenCalledWith('Share WebGIS')
@@ -77,7 +78,7 @@ describe('api/share', () => {
         judul: 'Peta Barito',
         aktif: 1,
         kedaluwarsa: '2026-12-31',
-        layer_aktif: JSON.stringify(['blok', 'tanaman']),
+        layer_aktif: JSON.stringify(['farm', 'plant_geotag']),
         bbox: JSON.stringify([114, -3, 115, -2]),
       }),
     )
@@ -87,7 +88,7 @@ describe('api/share', () => {
   it('createShare memakai bbox default bila tidak diisi', () => {
     const submit = vi.fn()
     mocks.insertResource.mockReturnValue({ submit })
-    createShare({ judul: 'X', layers: ['blok'] })
+    createShare({ judul: 'X', layers: ['farm'] })
     expect(submit.mock.calls[0][0].bbox).toBe(JSON.stringify(DEFAULT_SHARE_BBOX))
   })
 
@@ -106,7 +107,7 @@ describe('api/share', () => {
         judul: 'Peta Barito',
         aktif: 1,
         kedaluwarsa: '2026-12-31',
-        layer_aktif: JSON.stringify(['blok', 'tanaman', 'tidak-ada']),
+        layer_aktif: JSON.stringify(['farm', 'plant_geotag', 'tidak-ada']),
         bbox: JSON.stringify([114, -3, 115, -2]),
       })),
     })
@@ -117,13 +118,13 @@ describe('api/share', () => {
     )
     const makeParams = mocks.methodResource.mock.calls[0][1] as () => unknown
     expect(makeParams()).toEqual({ token: 'pub-1' })
-    expect(view.layer_aktif).toEqual(['blok', 'tanaman'])
+    expect(view.layer_aktif).toEqual(['farm', 'plant_geotag'])
     expect(view.bbox).toEqual([114, -3, 115, -2])
   })
 
   it('getPublicFeatures mengirim token dan query ke endpoint publik', () => {
     mocks.methodResource.mockReturnValue({ submit: vi.fn(), abort: vi.fn() })
-    const query = { layer: 'blok' as const, bbox: [114, -3, 115, -2] as const, zoom: 11 }
+    const query = { layer: 'farm' as const, bbox: [114, -3, 115, -2] as const, zoom: 11 }
     getPublicFeatures('pub-1', { ...query, bbox: [114, -3, 115, -2] })
     expect(mocks.methodResource).toHaveBeenCalledWith(
       'geotag_das.api.share.get_public_features',
@@ -138,11 +139,11 @@ describe('api/share', () => {
       token: 'pub-2',
       judul: 'Musi',
       aktif: true,
-      layer_aktif: ['petak'],
+      layer_aktif: ['farm_plot'],
       bbox: [1, 2, 3],
     })
     expect(view.aktif).toBe(true)
-    expect(view.layer_aktif).toEqual(['petak'])
+    expect(view.layer_aktif).toEqual(['farm_plot'])
     expect(view.bbox).toBeNull()
   })
 

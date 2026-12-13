@@ -7,10 +7,11 @@ import { todayIso } from '@/utils/date'
 
 /** Layer yang boleh dipakai tautan publik. */
 export const SHARE_LAYERS: { value: MapLayerId; label: string }[] = [
-  { value: 'blok', label: 'Blok' },
-  { value: 'petak', label: 'Petak' },
-  { value: 'tanaman', label: 'Tanaman' },
+  { value: 'farm', label: 'Farm' },
+  { value: 'farm_plot', label: 'Farm Plot' },
+  { value: 'plant_geotag', label: 'Tanaman' },
   { value: 'waypoint', label: 'Waypoint' },
+  { value: 'device', label: 'Perangkat' },
 ]
 
 const VALID_LAYER_IDS = SHARE_LAYERS.map((layer) => layer.value)

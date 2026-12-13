@@ -34,7 +34,7 @@ describe('api/gis', () => {
   it('getFeatures menunjuk endpoint + kirim query', () => {
     const submit = vi.fn()
     mocks.methodResource.mockReturnValue({ submit })
-    const resource = getFeatures({ layer: 'tanaman', bbox: [99, -3, 101, -2], zoom: 11 })
+    const resource = getFeatures({ layer: 'plant_geotag', bbox: [99, -3, 101, -2], zoom: 11 })
     expect(mocks.methodResource).toHaveBeenCalledWith(
       'geotag_das.api.gis.get_features',
       expect.any(Function),

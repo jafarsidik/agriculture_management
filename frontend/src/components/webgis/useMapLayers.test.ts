@@ -33,18 +33,18 @@ function layerAt(map: ReturnType<typeof fakeMap>, id: string): any {
 describe('webgis/useMapLayers', () => {
   it('menambahkan id fitur stabil dan layer klaster + angka', () => {
     const map = fakeMap()
-    useMapLayers(map as never).sync(states('tanaman'))
+    useMapLayers(map as never).sync(states('plant_geotag'))
     expect(map.addSource).toHaveBeenCalledWith(
-      'tanaman-src',
+      'plant_geotag-src',
       expect.objectContaining({ promoteId: 'name' }),
     )
     const ids = map.addLayer.mock.calls.map((call) => call[0].id)
     expect(ids).toEqual(
-      expect.arrayContaining(['tanaman-circle', 'tanaman-cluster', 'tanaman-cluster-count']),
+      expect.arrayContaining(['plant_geotag-circle', 'plant_geotag-cluster', 'plant_geotag-cluster-count']),
     )
-    const cluster = layerAt(map, 'tanaman-cluster')
+    const cluster = layerAt(map, 'plant_geotag-cluster')
     expect(cluster.filter).toEqual(['==', ['get', 'cluster'], true])
-    const count = layerAt(map, 'tanaman-cluster-count')
+    const count = layerAt(map, 'plant_geotag-cluster-count')
     expect(count.layout['text-field']).toEqual(['to-string', ['get', 'point_count']])
     expect(count.layout['text-font']).toEqual(['Open Sans Semibold'])
   })
@@ -64,14 +64,14 @@ describe('webgis/useMapLayers', () => {
   it('menyembunyikan semua sub-layer saat layer dimatikan', () => {
     const map = fakeMap()
     const sync = useMapLayers(map as never)
-    sync.sync(states('tanaman'))
-    sync.sync(states('tanaman').map((state) => ({ ...state, visible: false })))
+    sync.sync(states('plant_geotag'))
+    sync.sync(states('plant_geotag').map((state) => ({ ...state, visible: false })))
     expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      'tanaman-cluster-count',
+      'plant_geotag-cluster-count',
       'visibility',
       'none',
     )
-    expect(map.setLayoutProperty).toHaveBeenCalledWith('tanaman-circle', 'visibility', 'none')
+    expect(map.setLayoutProperty).toHaveBeenCalledWith('plant_geotag-circle', 'visibility', 'none')
   })
 
   it('pratinjau menambah source/layer amber lalu mengosongkannya', () => {
@@ -93,8 +93,8 @@ describe('webgis/useMapLayers', () => {
 
   it('garis poligon ikut menyorot hover dan seleksi', () => {
     const map = fakeMap()
-    useMapLayers(map as never).sync(states('petak'))
-    const outline = layerAt(map, 'petak-outline')
+    useMapLayers(map as never).sync(states('farm_plot'))
+    const outline = layerAt(map, 'farm_plot-outline')
     expect(JSON.stringify(outline.paint['line-width'])).toContain('feature-state')
     expect(JSON.stringify(outline.paint['line-color'])).toContain('feature-state')
   })
@@ -146,9 +146,9 @@ describe('webgis/useMapLayers overlays', () => {
   it('dataLayerIds tidak memuat layer overlay', () => {
     const map = fakeMap()
     const sync = useMapLayers(map as never)
-    sync.sync(states('blok'))
+    sync.sync(states('farm'))
     sync.syncOverlays([overlay()])
-    expect(sync.dataLayerIds()).toEqual(expect.arrayContaining(['blok-fill', 'blok-outline']))
+    expect(sync.dataLayerIds()).toEqual(expect.arrayContaining(['farm-fill', 'farm-outline']))
     expect(sync.dataLayerIds().some((id) => id.startsWith('overlay-'))).toBe(false)
   })
 

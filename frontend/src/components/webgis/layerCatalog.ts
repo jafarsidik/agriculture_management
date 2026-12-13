@@ -60,31 +60,37 @@ export const LAYER_GROUPS: LayerGroup[] = [
   },
   {
     id: 'rehabilitasi',
-    label: 'Rehabilitasi',
+    label: 'Pertanian',
     entries: [
       {
-        id: 'rehab-blok',
-        label: 'Blok Rehabilitasi',
-        description: 'Poligon blok rehabilitasi beserta status penanaman.',
-        layer: 'blok',
+        id: 'rehab-farm',
+        label: 'Farm',
+        description: 'Batas kebun/farm beserta statusnya.',
+        layer: 'farm',
       },
       {
-        id: 'rehab-petak',
-        label: 'Plot (Petak)',
-        description: 'Batas plot di dalam blok.',
-        layer: 'petak',
+        id: 'rehab-farm-plot',
+        label: 'Farm Plot',
+        description: 'Batas plot di dalam farm.',
+        layer: 'farm_plot',
       },
       {
         id: 'rehab-tanaman',
         label: 'Titik Tanam',
-        description: 'Lokasi titik penanaman beserta kondisi tanaman.',
-        layer: 'tanaman',
+        description: 'Lokasi tanaman hasil capture beserta kondisi.',
+        layer: 'plant_geotag',
       },
       {
         id: 'rehab-waypoint',
         label: 'Waypoint',
         description: 'Titik penanda lapangan (patok, start/end).',
         layer: 'waypoint',
+      },
+      {
+        id: 'rehab-device',
+        label: 'Perangkat',
+        description: 'Posisi terakhir perangkat lapangan.',
+        layer: 'device',
       },
       {
         id: 'rehab-monitoring',

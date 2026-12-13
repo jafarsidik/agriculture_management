@@ -86,8 +86,8 @@ const handlers = mocks.handlers
 const mapMock = mocks.mapMock as unknown as MapMock
 
 const layer = (over: Partial<MapLayerState> = {}): MapLayerState => ({
-  id: 'blok',
-  label: 'Blok',
+  id: 'farm',
+  label: 'Farm',
   visible: true,
   opacity: 1,
   data: { type: 'FeatureCollection', features: [] },
@@ -127,7 +127,7 @@ describe('webgis/WebGisMap', () => {
 
     mapMock.queryRenderedFeatures.mockReturnValueOnce([
       {
-        layer: { id: 'tanaman-circle' },
+        layer: { id: 'plant_geotag-circle' },
         properties: { cluster: true, point_count: 12 },
         geometry: { type: 'Point', coordinates: [100, -2] },
       },
@@ -138,13 +138,13 @@ describe('webgis/WebGisMap', () => {
 
     mapMock.queryRenderedFeatures.mockReturnValueOnce([
       {
-        layer: { id: 'blok-fill' },
-        properties: { name: 'BLK-1', sk_rehab_das: 'SK-1' },
+        layer: { id: 'farm-fill' },
+        properties: { name: 'FARM-1', sk_rehab_das: 'SK-1' },
         geometry: { type: 'Polygon', coordinates: [] },
       },
     ])
     click(at)
-    expect(w.emitted('feature-click')?.at(-1)?.[0]).toMatchObject({ layer: 'blok', name: 'BLK-1' })
+    expect(w.emitted('feature-click')?.at(-1)?.[0]).toMatchObject({ layer: 'farm', name: 'FARM-1' })
   })
 
   it('mode ukur mencatat lngLat bahkan di kanvas kosong', () => {
@@ -188,12 +188,12 @@ describe('webgis/WebGisMap', () => {
 
   it('petak digambar sebagai garis batas, bukan fill yang menutup blok', () => {
     mount(WebGisMap, {
-      props: { layers: [layer({ id: 'petak', label: 'Petak' })] },
+      props: { layers: [layer({ id: 'farm_plot', label: 'Farm Plot' })] },
     })
     const ids = mapMock.addLayer.mock.calls.map((call) => call[0].id)
-    expect(ids).toContain('petak-outline')
-    expect(ids).not.toContain('petak-fill')
-    const outline = mapMock.addLayer.mock.calls.find((call) => call[0].id === 'petak-outline')
+    expect(ids).toContain('farm_plot-outline')
+    expect(ids).not.toContain('farm_plot-fill')
+    const outline = mapMock.addLayer.mock.calls.find((call) => call[0].id === 'farm_plot-outline')
     // Warna fallback tetap warna layer; ekspresi menambahkan sorotan state.
     expect(JSON.stringify(outline?.[0].paint['line-color'])).toContain('#0ea5e9')
   })
@@ -222,7 +222,7 @@ describe('webgis/WebGisMap', () => {
     const w = mount(WebGisMap, { props: { layers: [layer()] } })
     mocks.mapMock.queryRenderedFeatures.mockReturnValue([
       {
-        layer: { id: 'tanaman-circle' },
+        layer: { id: 'plant_geotag-circle' },
         id: 'T-1',
         properties: { name: 'T-1' },
         geometry: { type: 'Point', coordinates: [100, -2] },
@@ -234,11 +234,11 @@ describe('webgis/WebGisMap', () => {
 
     expect(w.emitted('feature-hover')).toHaveLength(1)
     expect(w.emitted('feature-hover')?.[0]?.[0]).toMatchObject({
-      selection: { layer: 'tanaman', name: 'T-1' },
+      selection: { layer: 'plant_geotag', name: 'T-1' },
       point: { x: 12, y: 9 },
     })
     expect(mocks.mapMock.setFeatureState).toHaveBeenCalledWith(
-      { source: 'tanaman-src', id: 'T-1' },
+      { source: 'plant_geotag-src', id: 'T-1' },
       { hover: true },
     )
     expect(mocks.canvasMock.style.cursor).toBe('pointer')
@@ -261,7 +261,7 @@ describe('webgis/WebGisMap', () => {
     const w = mount(WebGisMap, { props: { layers: [layer()] } })
     mocks.mapMock.queryRenderedFeatures.mockReturnValue([
       {
-        layer: { id: 'tanaman-circle' },
+        layer: { id: 'plant_geotag-circle' },
         id: 'T-1',
         properties: { name: 'T-1' },
         geometry: { type: 'Point', coordinates: [100, -2] },
@@ -285,7 +285,7 @@ describe('webgis/WebGisMap', () => {
     const w = mount(WebGisMap, {
       props: {
         layers: [layer()],
-        selected: { layer: 'tanaman', name: 'T-1', doctype: 'Tanaman', lngLat: [100, -2] },
+        selected: { layer: 'plant_geotag', name: 'T-1', doctype: 'Plant Geotag', lngLat: [100, -2] },
       },
     })
     handlers['move'][0]()
@@ -304,7 +304,7 @@ describe('webgis/WebGisMap', () => {
     const add = mount(WebGisMap, { props: { layers: [layer()], mode: 'add-waypoint' } })
     mocks.mapMock.queryRenderedFeatures.mockReturnValue([
       {
-        layer: { id: 'tanaman-circle' },
+        layer: { id: 'plant_geotag-circle' },
         id: 'T-1',
         properties: { name: 'T-1' },
         geometry: { type: 'Point', coordinates: [100, -2] },
@@ -342,13 +342,13 @@ describe('webgis/WebGisMap', () => {
     const w = mount(WebGisMap, {
       props: {
         layers: [layer()],
-        selected: { layer: 'blok', name: 'BLK-1', doctype: 'Blok', featureId: 'BLK-1' },
+        selected: { layer: 'farm', name: 'FARM-1', doctype: 'Farm', featureId: 'FARM-1' },
       },
     })
     mocks.mapMock.setFeatureState.mockClear()
     await w.setProps({ layers: [layer({ data: { type: 'FeatureCollection', features: [] } })] })
     expect(mocks.mapMock.setFeatureState).toHaveBeenCalledWith(
-      { source: 'blok-src', id: 'BLK-1' },
+      { source: 'farm-src', id: 'FARM-1' },
       { selected: true },
     )
   })
@@ -370,7 +370,7 @@ describe('webgis/WebGisMap', () => {
       | [unknown, { layers: string[] }]
       | undefined
     expect(args?.[0]).toEqual([12, 9])
-    expect(args?.[1]).toMatchObject({ layers: expect.arrayContaining(['blok-fill', 'blok-outline']) })
+    expect(args?.[1]).toMatchObject({ layers: expect.arrayContaining(['farm-fill', 'farm-outline']) })
     expect(args?.[1]?.layers.some((id) => id.startsWith('preview'))).toBe(false)
     expect(w.emitted('feature-hover')).toBeUndefined()
   })
@@ -380,7 +380,7 @@ describe('webgis/WebGisMap', () => {
     const w = mount(WebGisMap, {
       props: {
         layers: [layer()],
-        selected: { layer: 'tanaman', name: 'T-1', doctype: 'Tanaman', lngLat: [100, -2] },
+        selected: { layer: 'plant_geotag', name: 'T-1', doctype: 'Plant Geotag', lngLat: [100, -2] },
       },
     })
     expect(w.emitted('anchor')?.at(-1)?.[0]).toEqual({ x: 7, y: 8 })
