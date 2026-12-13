@@ -84,6 +84,16 @@ LAYER_FIELDS = {
         ],
         "point",
     ),
+    "irrigation_log": (
+        "Irrigation Log",
+        ["name", "farm_plot", "irrigation_date", "method", "water_volume"],
+        "point",
+    ),
+    "farm_expense": (
+        "Farm Expense",
+        ["name", "farm", "expense_date", "expense_category", "amount", "status"],
+        "point",
+    ),
 }
 
 
@@ -124,6 +134,10 @@ def _display_name(doctype, row):
         return cstr(g("activity_type") or g("name") or "")
     if doctype == "Harvest Record":
         return cstr(g("crop") or g("name") or "")
+    if doctype == "Irrigation Log":
+        return cstr(g("farm_plot") or g("name") or "")
+    if doctype == "Farm Expense":
+        return cstr(g("expense_category") or g("name") or "")
     if doctype == "Device":
         return cstr(g("device_id") or g("name") or "")
     return cstr(g("name") or "")
@@ -149,14 +163,24 @@ def _first_ring(boundary):
     return None
 
 
-def _plot_centroid(plot_name):
-    """Titik tengah plot untuk aktivitas tanpa koordinat: pusat bbox, lalu rata-rata ring."""
-    if not plot_name:
+def _bbox_or_none(value):
+    """`valid_bbox` untuk JSON, plus kompatibilitas teks "w,s,e,n" lama."""
+    box = valid_bbox(value)
+    if box:
+        return box
+    if isinstance(value, str) and "," in value:
+        return valid_bbox(value.split(","))
+    return None
+
+
+def _centroid_for(doctype, name):
+    """Pusat geometri dokumen (Farm/Farm Plot): pusat bbox, lalu rata-rata ring."""
+    if not name:
         return None
-    row = frappe.db.get_value("Farm Plot", plot_name, ["boundary", "bbox"], as_dict=True)
+    row = frappe.db.get_value(doctype, name, ["boundary", "bbox"], as_dict=True)
     if not row:
         return None
-    box = valid_bbox(row.get("bbox"))
+    box = _bbox_or_none(row.get("bbox"))
     if box:
         return [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
     boundary = parse_json(row.get("boundary")) if row.get("boundary") else None
@@ -169,6 +193,14 @@ def _plot_centroid(plot_name):
     except (TypeError, ValueError, IndexError):
         return None
     return [lon, lat]
+
+
+def _plot_centroid(plot_name):
+    return _centroid_for("Farm Plot", plot_name)
+
+
+def _farm_centroid(farm_name):
+    return _centroid_for("Farm", farm_name)
 
 
 def _translate_farm_filter(doctype, filters):
@@ -186,7 +218,7 @@ def _translate_farm_filter(doctype, filters):
             farm_filter = item
         else:
             rest.append(item)
-    if farm_filter is None or doctype != "Plant Geotag":
+    if farm_filter is None or doctype not in ("Plant Geotag", "Irrigation Log"):
         return list(filters)
 
     op, value = farm_filter[1], farm_filter[2]
@@ -257,6 +289,8 @@ def collect_features(
         # Aktivitas/panen boleh tidak menyimpan koordinat: pakai pusat plotnya.
         if _is_missing_coordinate(lng, lat):
             centroid = _plot_centroid(row.get("farm_plot"))
+            if not centroid and row.get("farm"):
+                centroid = _farm_centroid(row.get("farm"))
             if centroid:
                 lng, lat = centroid
         if _is_missing_coordinate(lng, lat):
@@ -394,12 +428,14 @@ def get_feature_detail(doctype, name):
             "foto": [],
         }
 
-    if doctype in ("Farm Activity", "Harvest Record"):
+    if doctype in ("Farm Activity", "Harvest Record", "Irrigation Log", "Farm Expense"):
         data = doc.as_dict()
         lng = flt(doc.get("longitude"))
         lat = flt(doc.get("latitude"))
         if _is_missing_coordinate(lng, lat):
             centroid = _plot_centroid(doc.get("farm_plot"))
+            if not centroid and doc.get("farm"):
+                centroid = _farm_centroid(doc.get("farm"))
             if centroid:
                 lng, lat = centroid
         if not _is_missing_coordinate(lng, lat):
@@ -506,9 +542,8 @@ def _boundary_overlap_warnings(name, box):
     ):
         if other.get("name") == name:
             continue
-        other_box = valid_bbox(other.get("bbox"))
+        other_box = _bbox_or_none(other.get("bbox"))
         if not other_box:
-            # bbox bisa tersimpan sebagai teks "w,s,e,n" (bukan JSON): pakai boundary.
             ring = _first_ring(parse_json(other.get("boundary")) if other.get("boundary") else None)
             if ring:
                 other_box = _ring_bbox(ring)

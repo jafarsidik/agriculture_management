@@ -85,6 +85,10 @@ const ACTIVITY_COLORS = constantColor('#0891b2', 'Aktivitas Lapangan')
 
 const HARVEST_COLORS = constantColor('#d97706', 'Panen')
 
+const IRRIGATION_COLORS = constantColor('#2563eb', 'Irigasi')
+
+const EXPENSE_COLORS = constantColor('#9333ea', 'Biaya')
+
 /** Definisi layer, urut sesuai tampilan di panel. */
 export const LAYER_DEFS: LayerDef[] = [
   {
@@ -131,7 +135,7 @@ export const LAYER_DEFS: LayerDef[] = [
     colorField: null,
     legend: ACTIVITY_COLORS.legend,
     filters: (parent) => (parent ? [['farm', '=', parent]] : []),
-    filterFields: ['status'],
+    filterFields: [],
   },
   {
     id: 'harvest_record',
@@ -142,7 +146,29 @@ export const LAYER_DEFS: LayerDef[] = [
     colorField: null,
     legend: HARVEST_COLORS.legend,
     filters: (parent) => (parent ? [['farm', '=', parent]] : []),
-    filterFields: ['status'],
+    filterFields: [],
+  },
+  {
+    id: 'irrigation_log',
+    label: 'Irigasi',
+    doctype: 'Irrigation Log',
+    geometry: 'point',
+    color: IRRIGATION_COLORS.colorFor,
+    colorField: null,
+    legend: IRRIGATION_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: [],
+  },
+  {
+    id: 'farm_expense',
+    label: 'Biaya',
+    doctype: 'Farm Expense',
+    geometry: 'point',
+    color: EXPENSE_COLORS.colorFor,
+    colorField: null,
+    legend: EXPENSE_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: [],
   },
   {
     id: 'waypoint',
@@ -180,6 +206,8 @@ export const LAYER_DATE_FIELDS: Partial<Record<MapLayerId, string>> = {
   plant_geotag: 'waktu_tanam',
   farm_activity: 'activity_date',
   harvest_record: 'harvest_date',
+  irrigation_log: 'irrigation_date',
+  farm_expense: 'expense_date',
 }
 
 export function dateFieldFor(id: MapLayerId): string | null {

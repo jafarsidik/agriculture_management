@@ -2,13 +2,15 @@ import { describe, it, expect } from 'vitest'
 import { LAYER_DEFS, layerDef, dateFieldFor } from './layers'
 
 describe('webgis/layers', () => {
-  it('tujuh layer agriculture dengan legenda', () => {
+  it('sembilan layer agriculture dengan legenda', () => {
     expect(LAYER_DEFS.map((d) => d.id)).toEqual([
       'farm',
       'farm_plot',
       'plant_geotag',
       'farm_activity',
       'harvest_record',
+      'irrigation_log',
+      'farm_expense',
       'waypoint',
       'device',
     ])
@@ -28,6 +30,8 @@ describe('webgis/layers', () => {
     expect(layerDef('plant_geotag').filters('X')).toEqual([['farm', '=', 'X']])
     expect(layerDef('farm_activity').filters('X')).toEqual([['farm', '=', 'X']])
     expect(layerDef('harvest_record').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('irrigation_log').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('farm_expense').filters('X')).toEqual([['farm', '=', 'X']])
     expect(layerDef('farm').filters('X')).toEqual([['name', '=', 'X']])
     expect(layerDef('waypoint').filters('X')).toEqual([])
     expect(layerDef('device').filters('X')).toEqual([])
@@ -44,6 +48,8 @@ describe('webgis/layers', () => {
     expect(dateFieldFor('plant_geotag')).toBe('waktu_tanam')
     expect(dateFieldFor('farm_activity')).toBe('activity_date')
     expect(dateFieldFor('harvest_record')).toBe('harvest_date')
+    expect(dateFieldFor('irrigation_log')).toBe('irrigation_date')
+    expect(dateFieldFor('farm_expense')).toBe('expense_date')
     expect(dateFieldFor('farm')).toBeNull()
     expect(dateFieldFor('waypoint')).toBeNull()
   })

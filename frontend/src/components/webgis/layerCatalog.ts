@@ -59,6 +59,18 @@ export const LAYER_GROUPS: LayerGroup[] = [
         layer: 'harvest_record',
       },
       {
+        id: 'layer-irigasi',
+        label: 'Irigasi',
+        description: 'Catatan irigasi per plot (pusat plot).',
+        layer: 'irrigation_log',
+      },
+      {
+        id: 'layer-biaya',
+        label: 'Biaya',
+        description: 'Catatan biaya per kebun (pusat kebun).',
+        layer: 'farm_expense',
+      },
+      {
         id: 'layer-waypoint',
         label: 'Waypoint',
         description: 'Titik penanda lapangan.',

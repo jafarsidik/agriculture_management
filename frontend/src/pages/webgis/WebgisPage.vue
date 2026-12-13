@@ -35,6 +35,7 @@ import {
   type ReviewDecision,
 } from '@/api/gis'
 import { ringFromGeometry, toPolygon, type LngLat } from '@/utils/boundary'
+import { decodeState, encodeState } from '@/utils/webgisState'
 import {
   subscribeSurveyorLive,
   type LiveSubscription,
@@ -129,6 +130,7 @@ let gpsWatchId: number | null = null
 /** Dialog kualitas data + bulk review. */
 const qualityOpen = ref(false)
 const qualityNotice = ref<string | null>(null)
+const permalinkNotice = ref<string | null>(null)
 
 
 /** Ringkasan fitur/luas per layer data, untuk panel layer. */
@@ -785,7 +787,57 @@ function printMap(): void {
   if (url) printLayers(url, layers.value)
 }
 
+/** Terapkan filter/layer dari URL saat halaman dibuka (tautan yang dibagikan). */
+function applyInitialState(): void {
+  const state = decodeState(window.location.search)
+  if (state.sk) {
+    sk.value = state.sk
+    setSk(state.sk)
+  }
+  provinsi.value = state.provinsi
+  kabupaten.value = state.kabupaten
+  statusBlok.value = state.status
+  kondisi.value = state.kondisi
+  validasi.value = state.validasi
+  jenisTanaman.value = state.crop
+  if (state.status) setExtraFilter('status', state.status)
+  if (state.kondisi) setExtraFilter('kondisi', state.kondisi)
+  if (state.validasi) setExtraFilter('status_validasi', state.validasi)
+  if (state.crop) setExtraFilter('crop', state.crop)
+  setDateRange(state.dateFrom, state.dateTo)
+  if (state.provinsi || state.kabupaten) void applyRegionScope()
+  if (state.layers.length > 0) {
+    const wanted = new Set(state.layers)
+    for (const layer of layers.value) setVisible(layer.id, wanted.has(layer.id))
+  }
+}
+
+/** Salin URL berisi state filter/layer saat ini; address bar ikut diperbarui. */
+async function copyPermalink(): Promise<void> {
+  const query = encodeState({
+    sk: sk.value,
+    provinsi: provinsi.value,
+    kabupaten: kabupaten.value,
+    status: statusBlok.value,
+    kondisi: kondisi.value,
+    validasi: validasi.value,
+    crop: jenisTanaman.value,
+    dateFrom: dateFrom.value,
+    dateTo: dateTo.value,
+    layers: layers.value.filter((layer) => layer.visible).map((layer) => layer.id),
+  })
+  const url = `${window.location.origin}${window.location.pathname}${query ? `?${query}` : ''}`
+  window.history.replaceState(null, '', url)
+  try {
+    await navigator.clipboard?.writeText(url)
+    permalinkNotice.value = 'Tautan disalin ke clipboard'
+  } catch {
+    permalinkNotice.value = 'Tautan diperbarui di address bar'
+  }
+}
+
 onMounted(() => {
+  applyInitialState()
   void loadSkOptions()
   window.addEventListener('keydown', onKeydown)
   document.addEventListener('fullscreenchange', onFullscreenChange)
@@ -814,7 +866,15 @@ onBeforeUnmount(() => {
       :style="asideStyle"
       class="relative w-full shrink-0 space-y-5 overflow-y-auto border-b border-gray-200 p-4 lg:h-full lg:border-b-0 lg:border-r"
     >
-      <div class="flex justify-end">
+      <div class="flex justify-end gap-2">
+        <button
+          type="button"
+          class="rounded border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-600 hover:bg-gray-50"
+          aria-label="Salin tautan peta"
+          @click="copyPermalink"
+        >
+          Salin tautan
+        </button>
         <button
           type="button"
           class="rounded border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-600 hover:bg-gray-50"
@@ -824,6 +884,9 @@ onBeforeUnmount(() => {
           Sembunyikan
         </button>
       </div>
+      <p v-if="permalinkNotice" role="status" class="text-right text-[11px] text-green-700">
+        {{ permalinkNotice }}
+      </p>
 
       <section>
         <h2 class="text-sm font-semibold text-gray-900">Layer</h2>

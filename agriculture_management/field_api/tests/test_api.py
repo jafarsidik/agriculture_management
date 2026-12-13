@@ -187,6 +187,39 @@ class TestGisLayers(IntegrationTestCase):
 	def test_new_activity_layers_registered(self):
 		assert "farm_activity" in self.gis.LAYER_FIELDS
 		assert "harvest_record" in self.gis.LAYER_FIELDS
+		assert "irrigation_log" in self.gis.LAYER_FIELDS
+		assert "farm_expense" in self.gis.LAYER_FIELDS
+
+	def test_irrigation_and_expense_layers_use_centroids(self):
+		irrigation = frappe.get_doc(
+			{
+				"doctype": "Irrigation Log",
+				"farm_plot": self.plot.name,
+				"irrigation_date": "2026-12-13",
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		expense = frappe.get_doc(
+			{
+				"doctype": "Farm Expense",
+				"farm": self.farm.name,
+				"expense_date": "2026-12-13",
+				"expense_category": "Miscellaneous",
+				"amount": 1000,
+				"status": "Draft",
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		irrigation_features = self.gis.get_features(layer="irrigation_log", bbox=BBOX, zoom=15)
+		irrigation_props = {
+			feature["properties"]["name"]: feature["properties"]
+			for feature in irrigation_features["features"]
+		}
+		assert irrigation.name in irrigation_props
+		expense_features = self.gis.get_features(layer="farm_expense", bbox=BBOX, zoom=15)
+		expense_props = {
+			feature["properties"]["name"]: feature["properties"]
+			for feature in expense_features["features"]
+		}
+		assert expense.name in expense_props
 
 	def _activity(self):
 		return frappe.get_doc(
