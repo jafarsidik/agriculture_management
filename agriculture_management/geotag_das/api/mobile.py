@@ -342,7 +342,7 @@ def sync_batch(items=None):
     return {"results": results}
 
 
-def _sync_one(item, surveyor, sk_names, settings):
+def _sync_one(item, surveyor, farm_names, settings):
     if not isinstance(item, dict):
         return {"client_uuid": "", "status": "rejected", "reasons": ["invalid_item"]}
     client_uuid = cstr(item.get("client_uuid")).strip()
@@ -358,7 +358,7 @@ def _sync_one(item, surveyor, sk_names, settings):
             "reasons": ["invalid_client_uuid"],
         }
 
-    existing = frappe.db.get_value("Tanaman", {"client_uuid": client_uuid}, "name")
+    existing = frappe.db.get_value("Plant Geotag", {"client_uuid": client_uuid}, "name")
     if existing:
         _mobile.clear_rejected(client_uuid)
         return {
@@ -377,7 +377,7 @@ def _sync_one(item, surveyor, sk_names, settings):
         return {"client_uuid": client_uuid, "status": "rejected", "reasons": ["invalid_payload"]}
 
     device, reasons = _mobile.device_reasons(surveyor, payload.get("device_id"))
-    reasons.extend(_validate_payload(payload, surveyor, sk_names, settings, device))
+    reasons.extend(_validate_payload(payload, surveyor, farm_names, settings, device))
 
     if reasons:
         _mobile.mark_rejected(client_uuid, reasons)
@@ -388,7 +388,7 @@ def _sync_one(item, surveyor, sk_names, settings):
     return {"client_uuid": client_uuid, "server_name": name, "status": "accepted", "reasons": []}
 
 
-def _validate_payload(payload, surveyor, sk_names, settings, device):
+def _validate_payload(payload, surveyor, farm_names, settings, device):
     reasons = []
 
     lat, lon = payload.get("lat"), payload.get("lon")
@@ -424,24 +424,24 @@ def _validate_payload(payload, surveyor, sk_names, settings, device):
     if payload.get("clock_drift_flagged") and settings.get("block_clock_drift"):
         reasons.append("clock_drift_exceeded")
 
-    petak_name = cstr(payload.get("petak_id")).strip()
-    petak = frappe.db.get_value(
-        "Petak", petak_name, ["name", "blok", "boundary", "jenis_tanaman"], as_dict=True
+    plot_name = cstr(payload.get("farm_plot_id")).strip()
+    plot = frappe.db.get_value(
+        "Farm Plot", plot_name, ["name", "farm", "boundary"], as_dict=True
     )
-    if not petak or petak.blok not in _blok_names_for_sk(sk_names):
-        reasons.append("petak_not_found")
+    if not plot or plot.farm not in farm_names:
+        reasons.append("plot_not_found")
         return reasons
 
-    boundary = _json_or_empty(petak.boundary)
+    boundary = _json_or_empty(plot.boundary)
     if boundary and not point_in_polygon(lon, lat, boundary):
-        reasons.append("outside_petak")
+        reasons.append("outside_plot")
 
-    plant_type = cstr(payload.get("plant_type_id")).strip()
-    if not plant_type or not frappe.db.exists("Jenis Tanaman", plant_type):
-        reasons.append("plant_type_not_in_petak")
+    crop = cstr(payload.get("crop_id")).strip()
+    if not crop or not frappe.db.exists("Crop", crop):
+        reasons.append("plant_type_not_in_plot")
         return reasons
 
-    max_distance = _max_distance_for(plant_type, settings)
+    max_distance = _max_distance_for(crop, settings)
     try:
         claimed = float(payload.get("distance_confirmed_m"))
     except (TypeError, ValueError):
@@ -449,33 +449,22 @@ def _validate_payload(payload, surveyor, sk_names, settings, device):
     if claimed is not None and claimed > max_distance:
         reasons.append("distance_exceeded")
 
-    nearest = _nearest_plant_distance(petak.name, lon, lat)
+    nearest = _nearest_plant_distance(plot.name, lon, lat)
     if nearest is not None and nearest > max_distance:
         reasons.append("too_far_from_existing_plant")
 
     return reasons
 
 
-def _blok_names_for_sk(sk_names):
-    if not sk_names:
-        return set()
-    return set(
-        frappe.get_all("Blok", filters={"sk_rehab_das": ["in", list(sk_names)]}, pluck="name")
-    )
+def _max_distance_for(crop, settings):
+    # Crop tidak menyimpan jarak tanam; pakai default 3 m.
+    return 3.0
 
 
-def _max_distance_for(plant_type, settings):
-    value = frappe.db.get_value("Jenis Tanaman", plant_type, "max_distance_m")
-    try:
-        return float(value)
-    except (TypeError, ValueError):
-        return 3.0
-
-
-def _nearest_plant_distance(petak_name, lon, lat):
+def _nearest_plant_distance(farm_plot, lon, lat):
     rows = frappe.get_all(
-        "Tanaman",
-        filters={"petak": petak_name, "status_validasi": ["!=", "Ditolak"]},
+        "Plant Geotag",
+        filters={"farm_plot": farm_plot, "status_validasi": ["!=", "Ditolak"]},
         fields=["longitude", "latitude"],
         ignore_permissions=True,
     )
@@ -494,17 +483,13 @@ def _known_coordinate(longitude, latitude):
 
 
 def _create_plant(payload, surveyor, client_uuid):
-    petak = frappe.db.get_value("Petak", payload["petak_id"], ["name", "blok"], as_dict=True)
-    blok = frappe.db.get_value("Blok", petak.blok, ["name", "sk_rehab_das"], as_dict=True)
-
+    plot = frappe.db.get_value("Farm Plot", payload["farm_plot_id"], ["name"], as_dict=True)
     doc = frappe.get_doc(
         {
-            "doctype": "Tanaman",
-            "kode": _mobile.next_tanaman_kode(petak.name),
-            "sk_rehab_das": blok.sk_rehab_das,
-            "petak": petak.name,
-            "blok": blok.name,
-            "jenis_tanaman": payload["plant_type_id"],
+            "doctype": "Plant Geotag",
+            "kode": _mobile.next_plant_kode(plot.name),
+            "farm_plot": plot.name,
+            "crop": payload["crop_id"],
             "kondisi": "Baik",
             "status_validasi": "Perlu Review",
             "longitude": flt(payload.get("lon")),

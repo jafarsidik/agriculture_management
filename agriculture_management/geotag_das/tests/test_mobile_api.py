@@ -240,6 +240,66 @@ class TestGetBundle(MobileTestBase):
 			mobile.get_bundle()
 
 
+class TestSyncBatch(MobileTestBase):
+	def _payload(self, **overrides):
+		base = {
+			"farm_plot_id": self.plot.name,
+			"crop_id": self.crop.name,
+			"captured_wall_time": "2026-11-24T08:15:00Z",
+			"lat": -2.95,
+			"lon": 114.05,
+			"accuracy_m": 4.5,
+			"dms": "02S 114E",
+			"distance_confirmed_m": 2,
+			"photo_sha256": hashlib.sha256(b"foto-uji").hexdigest(),
+			"device_id": DEVICE_ID,
+			"mock_flagged": False,
+		}
+		base.update(overrides)
+		return base
+
+	def _item(self, client_uuid, **overrides):
+		return {
+			"client_uuid": client_uuid,
+			"doctype": "Plant Geotag",
+			"payload": self._payload(**overrides),
+		}
+
+	def test_accepted_item_creates_plant_geotag_and_photo_child(self):
+		row = mobile.sync_batch([self._item("uuid-accepted-1")])["results"][0]
+		self.assertEqual(row["status"], "accepted")
+		plant = frappe.get_doc("Plant Geotag", row["server_name"])
+		self.assertEqual(plant.client_uuid, "uuid-accepted-1")
+		self.assertEqual(plant.farm_plot, self.plot.name)
+		self.assertEqual(plant.status_validasi, "Perlu Review")
+		self.assertEqual(len(plant.foto), 1)
+		self.assertEqual(plant.foto[0].sha256, self._payload()["photo_sha256"])
+
+	def test_retry_is_idempotent(self):
+		first = mobile.sync_batch([self._item("uuid-retry-1")])["results"][0]
+		second = mobile.sync_batch([self._item("uuid-retry-1")])["results"][0]
+		self.assertEqual(second["status"], "duplicate")
+		self.assertEqual(second["server_name"], first["server_name"])
+		self.assertEqual(frappe.db.count("Plant Geotag", {"client_uuid": "uuid-retry-1"}), 1)
+
+	def test_outside_plot_is_rejected(self):
+		row = mobile.sync_batch([self._item("uuid-outside-1", lat=-2.5, lon=114.5)])["results"][0]
+		self.assertEqual(row["status"], "rejected")
+		self.assertIn("outside_plot", row["reasons"])
+
+	def test_unknown_plot_is_rejected(self):
+		row = mobile.sync_batch(
+			[self._item("uuid-noplot-1", farm_plot_id="PLOT-TIDAK-ADA")]
+		)["results"][0]
+		self.assertIn("plot_not_found", row["reasons"])
+
+	def test_unknown_crop_is_rejected(self):
+		row = mobile.sync_batch([self._item("uuid-nocrop-1", crop_id="Crop Tidak Ada")])[
+			"results"
+		][0]
+		self.assertIn("plant_type_not_in_plot", row["reasons"])
+
+
 class TestMobileHooks(IntegrationTestCase):
 	def test_public_names_are_overridden(self):
 		overrides = frappe.get_hooks("override_whitelisted_methods")
