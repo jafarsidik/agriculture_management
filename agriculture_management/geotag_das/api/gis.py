@@ -300,6 +300,29 @@ def get_surveyor_live():
     return result
 
 
+@frappe.whitelist()
+def get_devices():
+    """Posisi terakhir tiap Device dari Titik Track surveyor-nya.
+
+    Device tanpa surveyor atau tanpa track mengembalikan posisi None (bukan
+    error) supaya layer peta tetap dapat dirender.
+    """
+    result = []
+    for device in rows("Device", ["name", "surveyor", "status"], order_by="name asc"):
+        track = _last_track(device.surveyor) if device.surveyor else None
+        result.append(
+            {
+                "device_id": device.name,
+                "surveyor": device.surveyor,
+                "status": device.status,
+                "latitude": flt(track.latitude) if track else None,
+                "longitude": flt(track.longitude) if track else None,
+                "last_seen": cstr(track.waktu) if track else "",
+            }
+        )
+    return result
+
+
 def _iso_date(value, label):
     try:
         return getdate(value)

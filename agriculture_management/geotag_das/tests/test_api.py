@@ -78,6 +78,41 @@ class TestGisLayers(IntegrationTestCase):
 				"status_validasi": "Perlu Review",
 			}
 		).insert(ignore_mandatory=True, ignore_links=True)
+		cls.surveyor = frappe.get_doc(
+			{
+				"doctype": "Surveyor",
+				"naming_series": "SRV-.####",
+				"nama": "Surveyor Uji",
+				"status": "Aktif",
+				"device_id": "DEV-UJI",
+			}
+		).insert(ignore_mandatory=True, ignore_links=True)
+		frappe.get_doc(
+			{
+				"doctype": "Device",
+				"device_id": "DEV-UJI",
+				"surveyor": cls.surveyor.name,
+				"status": "approved",
+			}
+		).insert(ignore_mandatory=True, ignore_links=True)
+		frappe.get_doc(
+			{
+				"doctype": "Device",
+				"device_id": "DEV-NOTRACK",
+				"status": "approved",
+			}
+		).insert(ignore_mandatory=True, ignore_links=True)
+		frappe.get_doc(
+			{
+				"doctype": "Titik Track",
+				"surveyor": cls.surveyor.name,
+				"waktu": "2026-12-01 10:00:00",
+				"longitude": 114.05,
+				"latitude": -2.95,
+				"akurasi": 5,
+				"kecepatan": 1.2,
+			}
+		).insert(ignore_mandatory=True, ignore_links=True)
 
 	def setUp(self):
 		frappe.set_user("Administrator")
@@ -123,3 +158,9 @@ class TestGisLayers(IntegrationTestCase):
 	def test_review_validation_rejects_other_doctype(self):
 		with self.assertRaises(frappe.ValidationError):
 			self.gis.review_validation("Waypoint", "anything", "setujui")
+
+	def test_get_devices_returns_last_track_position(self):
+		devices = {d["device_id"]: d for d in self.gis.get_devices()}
+		assert devices["DEV-UJI"]["latitude"] == -2.95
+		assert devices["DEV-UJI"]["longitude"] == 114.05
+		assert devices["DEV-NOTRACK"]["latitude"] is None
