@@ -164,6 +164,10 @@ def _validasi_summary(doctype, filters):
     return "Perlu Review"
 
 
+def _plot_names_for_farm(farm):
+    return [item.name for item in rows("Farm Plot", ["name"], filters={"farm": farm})]
+
+
 def _foto_rows(doc):
     photos = []
     for row in doc.get("foto") or []:
@@ -187,58 +191,36 @@ def get_feature_detail(doctype, name):
 
     doc = frappe.get_doc(doctype, name)
 
-    if doctype == "Tanaman":
+    if doctype == "Plant Geotag":
         data = doc.as_dict()
         data["posisi"] = [flt(doc.longitude), flt(doc.latitude)]
         data["foto"] = _foto_rows(doc)
         return data
 
-    if doctype == "Blok":
-        tanaman_filter = {"blok": name}
+    if doctype == "Farm":
+        plot_names = _plot_names_for_farm(name)
+        plant_filter = {"farm_plot": ["in", plot_names]} if plot_names else None
         return {
             "name": name,
-            "doctype": "Blok",
-            "sk_rehab_das": doc.sk_rehab_das,
-            "luas_ha": flt(doc.luasan_ha),
-            "pemilik": doc.pemilik,
-            "jumlah_tanaman": _count("Tanaman", tanaman_filter),
-            "status_validasi": _validasi_summary("Tanaman", tanaman_filter),
-            "foto": [],
-        }
-
-    if doctype == "Petak":
-        parent = frappe.get_doc("Blok", doc.blok) if doc.blok else None
-        tanaman_filter = {"petak": name}
-        return {
-            "name": name,
-            "doctype": "Petak",
-            "sk_rehab_das": parent.sk_rehab_das if parent else None,
-            "blok": doc.blok,
-            "luas_ha": flt(doc.luasan_ha),
-            "pemilik": parent.pemilik if parent else "",
-            "jumlah_tanaman": _count("Tanaman", tanaman_filter),
-            "status_validasi": _validasi_summary("Tanaman", tanaman_filter),
-            "foto": [],
-        }
-
-    if doctype == "SK Rehab DAS":
-        tanaman_filter = {"sk_rehab_das": name}
-        blok_names = [
-            item.name for item in rows("Blok", ["name"], filters={"sk_rehab_das": name})
-        ]
-        return {
-            "name": name,
-            "doctype": "SK Rehab DAS",
-            "nomor_sk": doc.nomor_sk,
-            "nama_das": doc.nama_das,
-            "provinsi": doc.provinsi,
-            "kabupaten": doc.kabupaten,
+            "doctype": "Farm",
+            "farm_name": doc.farm_name,
+            "total_area": flt(doc.total_area),
             "status": doc.status,
-            "luas_kewajiban_ha": flt(doc.luas_kewajiban_ha),
-            "jumlah_blok": len(blok_names),
-            "jumlah_petak": _count("Petak", {"blok": ["in", blok_names]}) if blok_names else 0,
-            "jumlah_tanaman": _count("Tanaman", tanaman_filter),
-            "status_validasi": _validasi_summary("Tanaman", tanaman_filter),
+            "jumlah_plot": _count("Farm Plot", {"farm": name}),
+            "jumlah_tanaman": _count("Plant Geotag", plant_filter) if plant_filter else 0,
+            "status_validasi": _validasi_summary("Plant Geotag", plant_filter) if plant_filter else None,
+            "foto": [],
+        }
+
+    if doctype == "Farm Plot":
+        plant_filter = {"farm_plot": name}
+        return {
+            "name": name,
+            "doctype": "Farm Plot",
+            "farm": doc.farm,
+            "area": flt(doc.area),
+            "plant_count": _count("Plant Geotag", plant_filter),
+            "status_validasi": _validasi_summary("Plant Geotag", plant_filter),
             "foto": [],
         }
 

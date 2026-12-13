@@ -100,3 +100,14 @@ class TestGisLayers(IntegrationTestCase):
 		props = {f["properties"]["name"]: f["properties"] for f in fc["features"]}
 		assert "PG-UJI" in props
 		assert props["PG-UJI"]["kondisi"] == "Baik"
+
+	def test_feature_detail_farm_plot_has_plant_count(self):
+		detail = self.gis.get_feature_detail("Farm Plot", self.plot.name)
+		assert detail["doctype"] == "Farm Plot"
+		assert detail["plant_count"] == 1
+
+	def test_feature_detail_plant_geotag_has_foto_list(self):
+		detail = self.gis.get_feature_detail("Plant Geotag", self.plant.name)
+		assert detail["doctype"] == "Plant Geotag"
+		assert isinstance(detail["foto"], list)
+		assert detail["posisi"] == [114.05, -2.95]
