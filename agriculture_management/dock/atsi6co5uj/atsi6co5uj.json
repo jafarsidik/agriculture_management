@@ -1,0 +1,24 @@
+{
+ "app": "agriculture_management",
+ "creation": "2026-12-03 08:22:39.603875",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "home",
+   "link_to": "Agriculture Management",
+   "link_type": "Workspace",
+   "title": "Agriculture Management"
+  }
+ ],
+ "modified": "2026-12-03 09:05:48.702596",
+ "modified_by": "Administrator",
+ "mount_on": "",
+ "name": "atsi6co5uj",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}
