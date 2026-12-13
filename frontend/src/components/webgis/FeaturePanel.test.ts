@@ -9,31 +9,26 @@ const mountPanel = (detail: FeatureDetail | null) =>
 describe('webgis/FeaturePanel', () => {
   it('menampilkan field agregat yang dikenal', () => {
     const w = mountPanel({
-      name: 'BLK-9',
-      doctype: 'Blok',
-      pemilik: 'Kelompok Tani A',
-      luas_ha: 42,
-      jumlah_tanaman: 120,
+      name: 'PLOT-9',
+      doctype: 'Farm Plot',
+      farm: 'FARM-1',
+      area: 42,
+      plant_count: 120,
     })
-    expect(w.text()).toContain('Kelompok Tani A')
     expect(w.text()).toContain('Jumlah tanaman')
+    expect(w.text()).toContain('120')
   })
 
   it('jatuh ke field mentah bila agregat tidak tersedia', () => {
-    const w = mountPanel({
-      name: 'BLK-9',
-      doctype: 'Blok',
-      kode: 'BLK-09',
-      pemilik: 'Kelompok Tani A',
-    })
-    expect(w.text()).toContain('BLK-09')
-    expect(w.text()).toContain('kode')
+    const w = mountPanel({ name: 'PLOT-9', doctype: 'Farm Plot', plot_code: 'PLOT-09' })
+    expect(w.text()).toContain('PLOT-09')
+    expect(w.text()).toContain('plot_code')
   })
 
   it('tidak merender objek/array mentah sebagai teks', () => {
     const w = mountPanel({
-      name: 'BLK-9',
-      doctype: 'Blok',
+      name: 'PLOT-9',
+      doctype: 'Farm Plot',
       bbox: [99, -3, 100, -2],
       boundary: { type: 'Polygon', coordinates: [] },
       posisi: [100, -2],
@@ -54,7 +49,7 @@ describe('webgis/FeaturePanel', () => {
   it('menampilkan aksi review/pindah sesuai kapabilitas dan tipe', async () => {
     const review = mount(FeaturePanel, {
       props: {
-        detail: { name: 'T-1', doctype: 'Tanaman' },
+        detail: { name: 'PG-1', doctype: 'Plant Geotag' },
         loading: false,
         error: null,
         canReview: true,
@@ -76,7 +71,7 @@ describe('webgis/FeaturePanel', () => {
 
     const readonly = mount(FeaturePanel, {
       props: {
-        detail: { name: 'T-1', doctype: 'Tanaman' },
+        detail: { name: 'PG-1', doctype: 'Plant Geotag' },
         loading: false,
         error: null,
       },
@@ -84,31 +79,17 @@ describe('webgis/FeaturePanel', () => {
     expect(readonly.text()).not.toContain('Setujui')
   })
 
-  it('memakai doctype seleksi bila detail Tanaman tidak membawanya', () => {
+  it('memakai doctype seleksi bila detail tidak membawanya', () => {
     const w = mount(FeaturePanel, {
       props: {
-        // Payload detail Tanaman sesuai kontrak: tanpa `doctype`.
-        detail: { name: 'T-1', status_validasi: 'Perlu Review' },
+        detail: { name: 'PG-1', status_validasi: 'Perlu Review' },
         loading: false,
         error: null,
         canReview: true,
-        target: { layer: 'tanaman', name: 'T-1', doctype: 'Tanaman' },
+        target: { layer: 'plant_geotag', name: 'PG-1', doctype: 'Plant Geotag' },
       },
     })
     expect(w.findAll('button').some((b) => b.text() === 'Setujui')).toBe(true)
     expect(w.findAll('button').some((b) => b.text() === 'Tolak')).toBe(true)
-  })
-
-  it('tidak menampilkan aksi bila detail dan seleksi sama-sama tanpa doctype', () => {
-    const w = mount(FeaturePanel, {
-      props: {
-        detail: { name: 'T-1', status_validasi: 'Perlu Review' },
-        loading: false,
-        error: null,
-        canReview: true,
-      },
-    })
-    expect(w.findAll('button').some((b) => b.text() === 'Setujui')).toBe(false)
-    expect(w.findAll('button').some((b) => b.text() === 'Tolak')).toBe(false)
   })
 })

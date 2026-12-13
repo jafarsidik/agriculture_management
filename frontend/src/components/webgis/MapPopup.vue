@@ -35,12 +35,15 @@ interface PopupRow {
 const MAX_ROWS = 5
 
 const FIELDS: Array<[field: string, label: string, format: 'text' | 'area' | 'number']> = [
-  ['pemilik', 'Pemilik', 'text'],
-  ['luas_ha', 'Luas', 'area'],
+  ['farm_name', 'Farm', 'text'],
+  ['area', 'Luas', 'area'],
+  ['total_area', 'Luas total', 'area'],
+  ['plant_count', 'Jumlah tanaman', 'number'],
   ['jumlah_tanaman', 'Jumlah tanaman', 'number'],
   ['kondisi', 'Kondisi', 'text'],
   ['status_validasi', 'Validasi', 'text'],
-  ['jenis_tanaman', 'Jenis tanaman', 'text'],
+  ['crop', 'Crop', 'text'],
+  ['farm_plot', 'Farm Plot', 'text'],
   ['tipe', 'Tipe', 'text'],
   ['catatan', 'Catatan', 'text'],
 ]
@@ -68,7 +71,7 @@ const photos = computed<MapPhoto[]>(() => {
   return Array.isArray(foto) ? (foto as MapPhoto[]) : []
 })
 
-const isTanaman = computed(() => props.target?.doctype === 'Tanaman')
+const isTanaman = computed(() => props.target?.doctype === 'Plant Geotag')
 const isWaypoint = computed(() => props.target?.doctype === 'Waypoint')
 const showReview = computed(() => props.canReview && isTanaman.value && !!props.detail)
 const showMove = computed(() => props.canWrite && isWaypoint.value && !!props.detail)

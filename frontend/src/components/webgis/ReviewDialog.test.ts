@@ -21,7 +21,7 @@ const mountDialog = (over = {}) =>
   mount(ReviewDialog, {
     props: {
       modelValue: true,
-      target: { doctype: 'Tanaman', name: 'T-1' },
+      target: { doctype: 'Plant Geotag', name: 'T-1' },
       defaultDecision: 'setujui',
       ...over,
     },
@@ -31,7 +31,7 @@ const mountDialog = (over = {}) =>
 describe('webgis/ReviewDialog', () => {
   it('mengirim keputusan + catatan dan menutup saat sukses', async () => {
     mocks.reviewValidation.mockResolvedValue({
-      doctype: 'Tanaman',
+      doctype: 'Plant Geotag',
       name: 'T-1',
       status_validasi: 'Disetujui',
     })
@@ -41,7 +41,7 @@ describe('webgis/ReviewDialog', () => {
     await flushPromises()
 
     expect(mocks.reviewValidation).toHaveBeenCalledWith(
-      'Tanaman',
+      'Plant Geotag',
       'T-1',
       'setujui',
       'sesuai lapangan',

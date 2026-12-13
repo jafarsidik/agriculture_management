@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
 import MapPopup from './MapPopup.vue'
 
-const target = { layer: 'tanaman' as const, name: 'T-1', doctype: 'Tanaman' }
+const target = { layer: 'plant_geotag' as const, name: 'PG-1', doctype: 'Plant Geotag' }
 const detail = {
-  name: 'T-1',
-  doctype: 'Tanaman',
+  name: 'PG-1',
+  doctype: 'Plant Geotag',
   kondisi: 'Baik',
   status_validasi: 'Perlu Review',
-  jenis_tanaman: 'Sengon',
+  crop: 'Meranti',
 }
 
 const mountPopup = (over: Record<string, unknown> = {}) =>
@@ -28,7 +28,7 @@ const mountPopup = (over: Record<string, unknown> = {}) =>
 describe('webgis/MapPopup', () => {
   it('menampilkan ringkasan tanpa aksi bila tanpa kapabilitas', () => {
     const w = mountPopup()
-    expect(w.text()).toContain('T-1')
+    expect(w.text()).toContain('PG-1')
     expect(w.text()).toContain('Baik')
     expect(w.text()).toContain('Perlu Review')
     expect(w.text()).not.toContain('Setujui')
@@ -41,7 +41,7 @@ describe('webgis/MapPopup', () => {
     expect(w.text()).not.toContain('Setujui')
   })
 
-  it('review hanya untuk Tanaman + canReview, dan memancarkan keputusan', async () => {
+  it('review hanya untuk Plant Geotag + canReview, dan memancarkan keputusan', async () => {
     const w = mountPopup({ canReview: true })
     const approve = w.findAll('button').find((b) => b.text() === 'Setujui')!
     await approve.trigger('click')

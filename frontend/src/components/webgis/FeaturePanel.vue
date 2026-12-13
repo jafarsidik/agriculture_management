@@ -38,18 +38,17 @@ type FieldFormat = 'text' | 'area' | 'number'
 
 /** Field agregat yang sudah punya label & format Indonesia. */
 const KNOWN_FIELDS: Array<[field: string, label: string, format: FieldFormat]> = [
-  ['pemilik', 'Pemilik', 'text'],
-  ['luas_ha', 'Luas', 'area'],
-  ['luas_kewajiban_ha', 'Luas kewajiban', 'area'],
+  ['farm_name', 'Farm', 'text'],
+  ['area', 'Luas', 'area'],
+  ['total_area', 'Luas total', 'area'],
+  ['plant_count', 'Jumlah tanaman', 'number'],
+  ['jumlah_plot', 'Jumlah plot', 'number'],
   ['jumlah_tanaman', 'Jumlah tanaman', 'number'],
-  ['jumlah_blok', 'Jumlah blok', 'number'],
-  ['jumlah_petak', 'Jumlah petak', 'number'],
   ['status_validasi', 'Validasi', 'text'],
   ['kondisi', 'Kondisi', 'text'],
-  ['jenis_tanaman', 'Jenis tanaman', 'text'],
-  ['petak', 'Petak', 'text'],
-  ['blok', 'Blok', 'text'],
-  ['sk_rehab_das', 'SK Rehab DAS', 'text'],
+  ['crop', 'Crop', 'text'],
+  ['farm_plot', 'Farm Plot', 'text'],
+  ['farm', 'Farm', 'text'],
 ]
 
 /** Field teknis yang tidak ditampilkan sebagai baris. */
@@ -96,7 +95,7 @@ const photos = computed<MapPhoto[]>(() => {
 const gatingDoctype = computed(() => props.target?.doctype ?? props.detail?.doctype)
 
 const showReview = computed(
-  () => props.canReview && gatingDoctype.value === 'Tanaman' && !!props.detail,
+  () => props.canReview && gatingDoctype.value === 'Plant Geotag' && !!props.detail,
 )
 const showMove = computed(
   () => props.canWrite && gatingDoctype.value === 'Waypoint' && !!props.detail,
