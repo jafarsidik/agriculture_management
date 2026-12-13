@@ -217,11 +217,35 @@ def get_bundle(since=None):
     plots = frappe.get_all(
         "Farm Plot",
         filters={"farm": sk_name},
-        fields=["name", "plot_name", "plot_code", "boundary", "bbox", "target_plants"],
+        fields=["name", "plot_name", "plot_code", "boundary", "bbox", "target_plants", "current_crop"],
         order_by="name asc",
         ignore_permissions=True,
     )
     plot_names = [row["name"] for row in plots]
+
+    # Plot -> crops mapping: the plot's `current_crop`, plus every crop on its
+    # Planting Records. The mobile crop picker uses this to show only what fits.
+    crops_by_plot: dict[str, list[str]] = {}
+    if plot_names:
+        for row in frappe.get_all(
+            "Planting Record",
+            filters={"farm_plot": ["in", plot_names]},
+            fields=["farm_plot", "crop"],
+            order_by="creation desc",
+            ignore_permissions=True,
+        ):
+            crop = cstr(row.get("crop"))
+            if not crop:
+                continue
+            entry = crops_by_plot.setdefault(row.get("farm_plot"), [])
+            if crop not in entry:
+                entry.append(crop)
+    for plot in plots:
+        current = cstr(plot.get("current_crop"))
+        if current:
+            entry = crops_by_plot.setdefault(plot["name"], [])
+            if current not in entry:
+                entry.insert(0, current)
 
     planted_by_plot = {}
     if plot_names:
@@ -248,7 +272,8 @@ def get_bundle(since=None):
                 "boundary_error": boundary_error,
                 "target": int(plot["target_plants"] or 0),
                 "planted": planted_by_plot.get(plot["name"], 0),
-                "crop_id": None,
+                "crop_id": (crops_by_plot.get(plot["name"]) or [None])[0],
+                "crop_ids": crops_by_plot.get(plot["name"], []),
             }
         )
 

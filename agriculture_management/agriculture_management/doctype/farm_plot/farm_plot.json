@@ -77,14 +77,14 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Current Crop",
-   "options": "Access Log",
+   "options": "Crop",
    "read_only": 1
   },
   {
    "fieldname": "current_planting",
    "fieldtype": "Link",
    "label": "Current Planting",
-   "options": "Access Log",
+   "options": "Planting Record",
    "read_only": 1
   },
   {
