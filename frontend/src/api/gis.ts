@@ -164,3 +164,41 @@ export async function saveBoundary(
   })
   return data as BoundarySaveResult
 }
+
+export interface QualityItem {
+  name: string
+  label: string
+  farm_plot?: string
+  farm?: string
+}
+
+export interface QualityGroup {
+  count: number
+  items: QualityItem[]
+}
+
+export interface DataQuality {
+  perlu_review: QualityGroup
+  outside_plot: QualityGroup
+  empty_plot: QualityGroup
+}
+
+/** Ringkasan kualitas data lapangan (`gis.get_data_quality`). */
+export async function getDataQuality(): Promise<DataQuality> {
+  const data = await methodResource(apiMethod('gis', 'get_data_quality')).submit({})
+  return data as DataQuality
+}
+
+/** Setujui/tolak banyak Plant Geotag sekaligus (`gis.bulk_review_validation`). */
+export async function bulkReviewValidation(
+  names: string[],
+  keputusan: ReviewDecision,
+  catatan = '',
+): Promise<{ updated: number }> {
+  const data = await methodResource(apiMethod('gis', 'bulk_review_validation')).submit({
+    names,
+    keputusan,
+    catatan,
+  })
+  return data as { updated: number }
+}

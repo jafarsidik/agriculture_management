@@ -6,6 +6,7 @@ import FeaturePanel from '@/components/webgis/FeaturePanel.vue'
 import LayerPanel from '@/components/webgis/LayerPanel.vue'
 import MapPopup from '@/components/webgis/MapPopup.vue'
 import ReviewDialog from '@/components/webgis/ReviewDialog.vue'
+import QualityDialog from '@/components/webgis/QualityDialog.vue'
 import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
 import MapExtras from '@/components/webgis/controls/MapExtras.vue'
@@ -124,6 +125,10 @@ const boundaryNotice = ref<string | null>(null)
 const boundaryError = ref<string | null>(null)
 const gpsRecording = ref(false)
 let gpsWatchId: number | null = null
+
+/** Dialog kualitas data + bulk review. */
+const qualityOpen = ref(false)
+const qualityNotice = ref<string | null>(null)
 
 
 /** Ringkasan fitur/luas per layer data, untuk panel layer. */
@@ -616,6 +621,11 @@ async function onReviewDone(): Promise<void> {
   reviewNotice.value = 'Status validasi diperbarui'
 }
 
+async function onQualityDone(updated: number): Promise<void> {
+  qualityNotice.value = updated > 0 ? `${updated} validasi diperbarui` : 'Tidak ada perubahan'
+  await reload()
+}
+
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') closeDetail()
 }
@@ -919,6 +929,22 @@ onBeforeUnmount(() => {
         </div>
       </section>
 
+      <section>
+        <h2 class="text-sm font-semibold text-gray-900">Kualitas Data</h2>
+        <div class="mt-3 space-y-2">
+          <button
+            type="button"
+            class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            @click="qualityOpen = true"
+          >
+            Periksa kualitas data
+          </button>
+          <p v-if="qualityNotice" role="status" class="text-xs text-green-700">
+            {{ qualityNotice }}
+          </p>
+        </div>
+      </section>
+
       <section v-if="selection">
         <h2 class="text-sm font-semibold text-gray-900">Data</h2>
         <div class="mt-3">
@@ -1143,6 +1169,8 @@ onBeforeUnmount(() => {
       :default-decision="reviewDecision"
       @done="onReviewDone"
     />
+
+    <QualityDialog v-model="qualityOpen" :can-review="canReview" @done="onQualityDone" />
 
   </div>
 </template>

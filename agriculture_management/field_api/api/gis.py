@@ -14,6 +14,7 @@ from ._utils import (
     parse_json,
     point_feature,
     point_in_bbox,
+    point_in_polygon,
     polygon_feature,
     rows,
     valid_bbox,
@@ -549,6 +550,87 @@ def review_validation(doctype, name, keputusan, catatan=""):
         note = f"{note} Catatan: {catatan}"
     doc.add_comment(comment_type="Info", text=note)
     return {"doctype": doctype, "name": name, "status_validasi": status, "catatan": catatan}
+
+
+QUALITY_LIMIT = 5000
+
+
+@frappe.whitelist()
+def get_data_quality(limit=QUALITY_LIMIT):
+    """Ringkasan kualitas data lapangan untuk panel WebGIS.
+
+    Kategori: perlu review, tanaman di luar batas plot, dan plot tanpa tanaman.
+    """
+    limit_value = min(int(limit or QUALITY_LIMIT), QUALITY_LIMIT)
+
+    review_items = [
+        {
+            "name": row.get("name"),
+            "label": cstr(row.get("kode") or row.get("name")),
+            "farm_plot": cstr(row.get("farm_plot") or ""),
+        }
+        for row in rows(
+            "Plant Geotag",
+            ["name", "kode", "farm_plot"],
+            filters={"status_validasi": "Perlu Review"},
+            limit=limit_value,
+        )
+    ]
+
+    outside_items = []
+    for plant in rows(
+        "Plant Geotag",
+        ["name", "kode", "farm_plot", "longitude", "latitude"],
+        limit=limit_value,
+    ):
+        lng, lat = flt(plant.get("longitude")), flt(plant.get("latitude"))
+        if _is_missing_coordinate(lng, lat):
+            continue
+        plot = frappe.db.get_value("Farm Plot", plant.get("farm_plot"), ["boundary"], as_dict=True)
+        boundary = parse_json(plot.boundary) if plot and plot.boundary else None
+        if boundary and not point_in_polygon(lng, lat, boundary):
+            outside_items.append(
+                {
+                    "name": plant.get("name"),
+                    "label": cstr(plant.get("kode") or plant.get("name")),
+                    "farm_plot": cstr(plant.get("farm_plot") or ""),
+                }
+            )
+
+    empty_items = []
+    for plot in rows("Farm Plot", ["name", "plot_name", "farm"], limit=limit_value):
+        if not frappe.db.count("Plant Geotag", {"farm_plot": plot.get("name")}):
+            empty_items.append(
+                {
+                    "name": plot.get("name"),
+                    "label": cstr(plot.get("plot_name") or plot.get("name")),
+                    "farm": cstr(plot.get("farm") or ""),
+                }
+            )
+
+    return {
+        "perlu_review": {"count": len(review_items), "items": review_items},
+        "outside_plot": {"count": len(outside_items), "items": outside_items},
+        "empty_plot": {"count": len(empty_items), "items": empty_items},
+    }
+
+
+@frappe.whitelist()
+def bulk_review_validation(names, keputusan, catatan=""):
+    """Setujui/tolak banyak Plant Geotag sekaligus; per item dicatat di komentar."""
+    if isinstance(names, str):
+        names = json.loads(names)
+    if not isinstance(names, list) or not names:
+        frappe.throw("names harus berupa list.", frappe.ValidationError)
+
+    results = []
+    for name in names:
+        try:
+            results.append(review_validation("Plant Geotag", name, keputusan, catatan))
+        except Exception as error:  # noqa: BLE001 - dilaporkan per item
+            results.append({"name": name, "error": str(error)})
+    updated = sum(1 for item in results if "error" not in item)
+    return {"updated": updated, "results": results}
 
 
 def _surveyor_doc(name):

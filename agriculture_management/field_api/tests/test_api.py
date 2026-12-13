@@ -256,6 +256,8 @@ class TestGisLayers(IntegrationTestCase):
 		assert stored["coordinates"][0][0] == stored["coordinates"][0][-1]
 		# Tumpang tindih dengan PLOT-SIB → peringatan non-blocking.
 		assert any("PLOT-SIB" in warning for warning in result["warnings"])
+		# Bersihkan agar tidak memengaruhi uji lain (state kelas dipakai bersama).
+		frappe.delete_doc("Farm Plot", sibling.name, force=True)
 
 	def test_save_boundary_rejects_polygon_with_too_few_points(self):
 		with self.assertRaises(frappe.ValidationError):
@@ -272,3 +274,34 @@ class TestGisLayers(IntegrationTestCase):
 				"anything",
 				{"type": "Polygon", "coordinates": [[[114.0, -3.0], [114.1, -3.0], [114.1, -2.9]]]},
 			)
+
+	def test_data_quality_reports_backlog_and_empty_plots(self):
+		quality = self.gis.get_data_quality()
+		assert quality["perlu_review"]["count"] >= 1
+		assert any("PG-UJI" in item["label"] for item in quality["perlu_review"]["items"])
+		# PLOT-BAD tidak punya tanaman → terdeteksi sebagai plot kosong.
+		assert quality["empty_plot"]["count"] >= 1
+
+	def test_bulk_review_updates_selected_plants(self):
+		second = frappe.get_doc(
+			{
+				"doctype": "Plant Geotag",
+				"kode": "PG-UJI-2",
+				"farm_plot": self.plot.name,
+				"latitude": -2.95,
+				"longitude": 114.05,
+				"kondisi": "Baik",
+				"status_validasi": "Perlu Review",
+			}
+		).insert(ignore_mandatory=True, ignore_links=True)
+		result = self.gis.bulk_review_validation([self.plant.name, second.name], "setujui")
+		assert result["updated"] == 2
+		assert (
+			frappe.db.get_value("Plant Geotag", self.plant.name, "status_validasi") == "Disetujui"
+		)
+		assert (
+			frappe.db.get_value("Plant Geotag", second.name, "status_validasi") == "Disetujui"
+		)
+		# Bersihkan: uji lain berbagi state kelas (tidak rollback per tes).
+		frappe.db.set_value("Plant Geotag", self.plant.name, "status_validasi", "Perlu Review")
+		frappe.delete_doc("Plant Geotag", second.name, force=True)
