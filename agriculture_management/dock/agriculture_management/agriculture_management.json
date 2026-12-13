@@ -1,6 +1,6 @@
 {
  "app": "agriculture_management",
- "creation": "2026-12-13 14:50:41.650164",
+ "creation": "2026-12-13 15:31:44.804182",
  "docstatus": 0,
  "doctype": "Dock",
  "idx": 0,
@@ -16,13 +16,13 @@
   {
    "added": 1,
    "hidden": 0,
-   "icon": "map-pinned",
+   "icon": "book-open",
    "link_type": "URL",
-   "title": "WebGIS",
-   "url": "/agriculture-management/webgis"
+   "title": "Dokumentasi",
+   "url": "/dokumentasi-agriculture"
   }
  ],
- "modified": "2026-12-13 14:50:41.650164",
+ "modified": "2026-12-13 15:31:44.804182",
  "modified_by": "Administrator",
  "mount_on": "",
  "name": "agriculture_management",
