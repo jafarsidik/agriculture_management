@@ -379,3 +379,11 @@ class TestMobileHooks(IntegrationTestCase):
 		for public, target in expected.items():
 			self.assertIn(target, overrides.get(public) or [])
 			self.assertTrue(callable(frappe.get_attr(target)), target)
+
+
+class TestSyncableClientUuid(IntegrationTestCase):
+	def test_syncable_doctypes_have_unique_client_uuid(self):
+		for doctype in ("Farm Activity", "Harvest Record"):
+			field = frappe.get_meta(doctype).get_field("client_uuid")
+			self.assertIsNotNone(field, doctype)
+			self.assertTrue(field.unique, doctype)

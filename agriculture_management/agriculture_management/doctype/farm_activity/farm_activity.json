@@ -31,7 +31,8 @@
   "total_labor_cost",
   "total_input_cost",
   "total_equip_cost",
-  "total_cost"
+  "total_cost",
+  "client_uuid"
  ],
  "fields": [
   {
@@ -202,6 +203,15 @@
    "in_list_view": 1,
    "label": "Total Equipment Cost",
    "read_only": 1
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1,
+   "unique": 1
   }
  ],
  "grid_page_length": 50,

@@ -30,7 +30,8 @@
   "section_break_eymr",
   "attachment",
   "quality_notes",
-  "notes"
+  "notes",
+  "client_uuid"
  ],
  "fields": [
   {
@@ -214,6 +215,15 @@
    "in_list_view": 1,
    "label": "Yield Variance (%)",
    "read_only": 1
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1,
+   "unique": 1
   }
  ],
  "grid_page_length": 50,
