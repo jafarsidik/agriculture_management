@@ -39,7 +39,7 @@ import {
   type LiveSubscription,
   type SurveyorLive,
 } from '@/api/monitoring'
-import { searchSkList, skExtent, skRegionRows, distinctValues, skNamesMatching, jenisTanamanOptions, blokPelaksanaOptions } from '@/api/sk'
+import { searchFarm as searchSkList, farmExtent as skExtent, farmRegionRows as skRegionRows, distinctValues, farmNamesMatching as skNamesMatching, cropOptions as jenisTanamanOptions, farmOwnerOptions as blokPelaksanaOptions } from '@/api/farm'
 import { waypointPosition } from '@/api/waypoint'
 import { useSessionStore } from '@/stores/session'
 import { friendlyError } from '@/utils/errors'
@@ -124,7 +124,7 @@ const spatialPoint = ref<[number, number] | null>(null)
 const spatialResults = ref<SpatialHit[]>([])
 const spatialHint = ref<string | null>(null)
 /** Layer titik yang dipakai mode "sekitar" (poligon tidak punya satu titik). */
-const POINT_LAYERS: MapLayerId[] = ['tanaman', 'waypoint']
+const POINT_LAYERS: MapLayerId[] = ['plant_geotag', 'waypoint']
 
 const reviewOpen = ref(false)
 const reviewTarget = ref<{ doctype: string; name: string } | null>(null)
@@ -283,15 +283,15 @@ const pelaksana = ref('')
 
 const kondisiOptions = [
   { value: '', label: 'Semua kondisi' },
-  ...layerDef('tanaman').legend.map((item) => ({ value: item.label, label: item.label })),
+  ...layerDef('plant_geotag').legend.map((item) => ({ value: item.label, label: item.label })),
 ]
 const validasiOptions = [
   { value: '', label: 'Semua validasi' },
   ...['Perlu Review', 'Disetujui', 'Ditolak'].map((value) => ({ value, label: value })),
 ]
 const statusBlokOptions = [
-  { value: '', label: 'Semua status blok' },
-  ...['Belum Ditanam', 'Sedang Ditanam', 'Selesai'].map((value) => ({ value, label: value })),
+  { value: '', label: 'Semua status farm' },
+  ...['Active', 'Inactive', 'Fallow'].map((value) => ({ value, label: value })),
 ]
 const jenisOptions = ref<{ value: string; label: string }[]>([
   { value: '', label: 'Semua jenis tanaman' },
@@ -326,7 +326,7 @@ async function loadSkOptions(): Promise<void> {
     const rows = (await searchSkList().reload()) as Array<Record<string, unknown>> | null
     const options = (Array.isArray(rows) ? rows : []).map((row) => ({
       value: String(row.name ?? ''),
-      label: `${String(row.nomor_sk ?? row.name ?? '')} — ${String(row.nama_das ?? '')}`,
+      label: `${String(row.farm_name ?? row.name ?? '')} — ${String(row.farm_code ?? '')}`,
     }))
     skOptions.value = [{ value: '', label: 'Semua SK' }, ...options]
   } catch {
@@ -337,27 +337,11 @@ async function loadSkOptions(): Promise<void> {
     const rows = await skRegionRows()
     provinsiOptions.value = [
       { value: '', label: 'Semua provinsi' },
-      ...distinctValues(rows, 'provinsi').map((value) => ({ value, label: value })),
+      ...distinctValues(rows, 'province').map((value) => ({ value, label: value })),
     ]
     kabupatenOptions.value = [
-      { value: '', label: 'Semua kabupaten' },
-      ...distinctValues(rows, 'kabupaten').map((value) => ({ value, label: value })),
-    ]
-    kecamatanOptions.value = [
-      { value: '', label: 'Semua kecamatan' },
-      ...distinctValues(rows, 'kecamatan').map((value) => ({ value, label: value })),
-    ]
-    desaOptions.value = [
-      { value: '', label: 'Semua desa' },
-      ...distinctValues(rows, 'desa').map((value) => ({ value, label: value })),
-    ]
-    dasOptions.value = [
-      { value: '', label: 'Semua DAS' },
-      ...distinctValues(rows, 'nama_das').map((value) => ({ value, label: value })),
-    ]
-    subDasOptions.value = [
-      { value: '', label: 'Semua sub-DAS' },
-      ...distinctValues(rows, 'sub_das').map((value) => ({ value, label: value })),
+      { value: '', label: 'Semua lokasi' },
+      ...distinctValues(rows, 'location').map((value) => ({ value, label: value })),
     ]
   } catch {
     // Filter wilayah tidak wajib; biarkan opsi default.
@@ -663,8 +647,8 @@ function clearLegendFilter(field: 'kondisi' | 'status'): void {
 }
 
 function openReview(decision: ReviewDecision): void {
-  if (!canReview.value || selection.value?.layer !== 'tanaman') return
-  reviewTarget.value = { doctype: 'Tanaman', name: selection.value.name }
+  if (!canReview.value || selection.value?.layer !== 'plant_geotag') return
+  reviewTarget.value = { doctype: 'Plant Geotag', name: selection.value.name }
   reviewDecision.value = decision
   reviewOpen.value = true
 }
@@ -715,8 +699,8 @@ async function onSelectSk(value: string): Promise<void> {
   await load(bbox, zoom)
 }
 
-function onSearchSelect(result: { name: string; nomor_sk: string }): void {
-  skQuery.value = result.nomor_sk
+function onSearchSelect(result: { name: string; farm_name: string }): void {
+  skQuery.value = result.farm_name
   void onSelectSk(result.name)
 }
 
@@ -762,7 +746,7 @@ function onStatusBlok(value: unknown): void {
 
 function onJenis(value: unknown): void {
   jenisTanaman.value = String(value ?? '')
-  onFilterChange('jenis_tanaman', jenisTanaman.value)
+  onFilterChange('crop', jenisTanaman.value)
 }
 
 function onPelaksana(value: unknown): void {
@@ -773,12 +757,8 @@ function onPelaksana(value: unknown): void {
 /** Terapkan filter wilayah/DAS: cari SK yang cocok lalu batasi layer peta. */
 async function applyRegionScope(): Promise<void> {
   const filters: ListFilter[] = []
-  if (provinsi.value) filters.push(['provinsi', '=', provinsi.value])
-  if (kabupaten.value) filters.push(['kabupaten', '=', kabupaten.value])
-  if (kecamatan.value) filters.push(['kecamatan', '=', kecamatan.value])
-  if (desa.value) filters.push(['desa', '=', desa.value])
-  if (namaDas.value) filters.push(['nama_das', '=', namaDas.value])
-  if (subDas.value) filters.push(['sub_das', '=', subDas.value])
+  if (provinsi.value) filters.push(['province', '=', provinsi.value])
+  if (kabupaten.value) filters.push(['location', '=', kabupaten.value])
 
   if (!filters.length) {
     setSkScope(null)
@@ -826,10 +806,6 @@ function onSubDas(value: unknown): void {
 function resetWilayah(): void {
   provinsi.value = ''
   kabupaten.value = ''
-  kecamatan.value = ''
-  desa.value = ''
-  namaDas.value = ''
-  subDas.value = ''
   void applyRegionScope()
 }
 
@@ -939,13 +915,13 @@ onBeforeUnmount(() => {
           <Select
             :model-value="sk"
             :options="skOptions"
-            aria-label="Pilih SK"
+            aria-label="Pilih Farm"
             @update:model-value="onSkSelect"
           />
           <Select
             :model-value="statusBlok"
             :options="statusBlokOptions"
-            aria-label="Status blok"
+            aria-label="Status farm"
             @update:model-value="onStatusBlok"
           />
           <Select
@@ -963,7 +939,7 @@ onBeforeUnmount(() => {
           <Select
             :model-value="jenisTanaman"
             :options="jenisOptions"
-            aria-label="Jenis tanaman"
+            aria-label="Crop"
             @update:model-value="onJenis"
           />
           <Select
@@ -975,41 +951,11 @@ onBeforeUnmount(() => {
           <Select
             :model-value="kabupaten"
             :options="kabupatenOptions"
-            aria-label="Kabupaten"
+            aria-label="Lokasi"
             @update:model-value="onKabupaten"
           />
-          <Select
-            :model-value="kecamatan"
-            :options="kecamatanOptions"
-            aria-label="Kecamatan"
-            @update:model-value="onKecamatan"
-          />
-          <Select
-            :model-value="desa"
-            :options="desaOptions"
-            aria-label="Desa"
-            @update:model-value="onDesa"
-          />
-          <Select
-            :model-value="namaDas"
-            :options="dasOptions"
-            aria-label="DAS"
-            @update:model-value="onDas"
-          />
-          <Select
-            :model-value="subDas"
-            :options="subDasOptions"
-            aria-label="Sub-DAS"
-            @update:model-value="onSubDas"
-          />
-          <Select
-            :model-value="pelaksana"
-            :options="pelaksanaOptions"
-            aria-label="Pelaksana"
-            @update:model-value="onPelaksana"
-          />
           <button
-            v-if="provinsi || kabupaten || kecamatan || desa || namaDas || subDas"
+            v-if="provinsi || kabupaten"
             type="button"
             class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
             @click="resetWilayah"

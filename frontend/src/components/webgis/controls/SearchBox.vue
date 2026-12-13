@@ -1,26 +1,26 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { TextInput } from 'frappe-ui'
-import { searchSkList } from '@/api/sk'
+import { searchFarm } from '@/api/farm'
 import { friendlyError } from '@/utils/errors'
 
-/** Hasil pencarian SK yang bisa dipilih untuk memusatkan peta. */
-export interface SkSearchResult {
+/** Hasil pencarian Farm yang bisa dipilih untuk memusatkan peta. */
+export interface FarmSearchResult {
   name: string
-  nomor_sk: string
-  nama_das: string
+  farm_name: string
+  farm_code: string
 }
 
 const props = defineProps<{ modelValue: string }>()
 const emit = defineEmits<{
   'update:modelValue': [value: string]
-  select: [result: SkSearchResult]
+  select: [result: FarmSearchResult]
 }>()
 
 const MIN_QUERY = 2
 
 const query = ref(props.modelValue)
-const results = ref<SkSearchResult[]>([])
+const results = ref<FarmSearchResult[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 /** True setelah pencarian selesai untuk kueri yang cukup panjang. */
@@ -28,7 +28,7 @@ const searched = ref(false)
 /** Token agar hasil kueri lama tidak menimpa hasil kueri terbaru. */
 let token = 0
 
-const resource = searchSkList()
+const resource = searchFarm()
 
 watch(
   () => props.modelValue,
@@ -37,11 +37,11 @@ watch(
   },
 )
 
-function toResult(row: Record<string, unknown>): SkSearchResult {
+function toResult(row: Record<string, unknown>): FarmSearchResult {
   return {
     name: String(row.name ?? ''),
-    nomor_sk: String(row.nomor_sk ?? row.name ?? ''),
-    nama_das: String(row.nama_das ?? ''),
+    farm_name: String(row.farm_name ?? row.name ?? ''),
+    farm_code: String(row.farm_code ?? ''),
   }
 }
 
@@ -60,8 +60,8 @@ async function search(value: string): Promise<void> {
   try {
     resource.update({
       orFilters: [
-        ['nomor_sk', 'like', `%${needle}%`],
-        ['nama_das', 'like', `%${needle}%`],
+        ['farm_name', 'like', `%${needle}%`],
+        ['farm_code', 'like', `%${needle}%`],
       ],
     })
     const rows = (await resource.reload()) as Array<Record<string, unknown>> | null
@@ -70,7 +70,7 @@ async function search(value: string): Promise<void> {
     searched.value = true
   } catch (err) {
     if (myToken !== token) return
-    error.value = friendlyError(err, 'Gagal mencari SK')
+    error.value = friendlyError(err, 'Gagal mencari Farm')
     results.value = []
   } finally {
     if (myToken === token) loading.value = false
@@ -83,7 +83,7 @@ function onInput(value: string): void {
   void search(value)
 }
 
-function choose(result: SkSearchResult): void {
+function choose(result: FarmSearchResult): void {
   results.value = []
   searched.value = false
   emit('select', result)
@@ -94,8 +94,8 @@ function choose(result: SkSearchResult): void {
   <div class="relative w-full">
     <TextInput
       :model-value="props.modelValue"
-      aria-label="Cari SK"
-      placeholder="Cari SK (nomor / DAS)"
+      aria-label="Cari Farm"
+      placeholder="Cari Farm (nama / kode)"
       class="w-full"
       @update:model-value="onInput"
     />
@@ -110,12 +110,12 @@ function choose(result: SkSearchResult): void {
       <li v-for="item in results" :key="item.name">
         <button
           type="button"
-          data-sk-result
+          data-farm-result
           class="flex w-full flex-col items-start px-3 py-2 text-left text-sm hover:bg-gray-50"
           @click="choose(item)"
         >
-          <span class="font-medium text-gray-900">{{ item.nomor_sk }}</span>
-          <span class="text-xs text-gray-500">{{ item.nama_das }}</span>
+          <span class="font-medium text-gray-900">{{ item.farm_name }}</span>
+          <span class="text-xs text-gray-500">{{ item.farm_code }}</span>
         </button>
       </li>
     </ul>
@@ -123,7 +123,7 @@ function choose(result: SkSearchResult): void {
       v-else-if="searched && !results.length"
       class="absolute z-20 mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-xs text-gray-500 shadow-lg"
     >
-      Tidak ada SK cocok.
+      Tidak ada Farm cocok.
     </p>
   </div>
 </template>

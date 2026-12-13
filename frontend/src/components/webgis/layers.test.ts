@@ -23,7 +23,7 @@ describe('webgis/layers', () => {
 
   it('filter parent: plot mengikuti farm', () => {
     expect(layerDef('farm_plot').filters('FARM-1')).toEqual([['farm', '=', 'FARM-1']])
-    expect(layerDef('plant_geotag').filters('PLOT-1')).toEqual([['farm_plot', '=', 'PLOT-1']])
+    expect(layerDef('plant_geotag').filters('X')).toEqual([])
     expect(layerDef('farm').filters('X')).toEqual([])
     expect(layerDef('waypoint').filters('X')).toEqual([])
     expect(layerDef('device').filters('X')).toEqual([])

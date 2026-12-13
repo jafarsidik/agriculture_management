@@ -61,7 +61,7 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
     defs.map((def) => ({
       id: def.id,
       label: def.label,
-      visible: def.id === 'blok' || def.id === 'tanaman',
+      visible: def.id === 'farm_plot' || def.id === 'plant_geotag',
       opacity: 1,
       data: null,
     })),
@@ -85,14 +85,14 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
   }
 
   /** Layer yang difilter langsung oleh `sk_rehab_das` (bukan lewat `blok`). */
-  const SK_SCOPED_IDS: MapLayerId[] = ['blok', 'tanaman']
+  const SK_SCOPED_IDS: MapLayerId[] = ['farm_plot']
 
   function filtersFor(def: LayerDef): ListFilter[] {
     let filters: ListFilter[]
     if (skScope.value !== null) {
       // Filter wilayah/DAS: cakupan SK menggantikan filter parent tunggal.
       filters = SK_SCOPED_IDS.includes(def.id)
-        ? [['sk_rehab_das', 'in', skScope.value]]
+        ? [['farm', 'in', skScope.value]]
         : def.filters(sk.value)
     } else {
       filters = def.filters(sk.value)

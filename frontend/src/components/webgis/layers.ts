@@ -115,7 +115,7 @@ export const LAYER_DEFS: LayerDef[] = [
     color: PLANT_COLORS.colorFor,
     colorField: 'kondisi',
     legend: PLANT_COLORS.legend,
-    filters: (parent) => (parent ? [['farm_plot', '=', parent]] : []),
+    filters: () => [],
     filterFields: ['kondisi', 'status_validasi', 'crop'],
   },
   {

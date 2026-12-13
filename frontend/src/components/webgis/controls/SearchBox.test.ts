@@ -4,16 +4,16 @@ import { mount, flushPromises } from '@vue/test-utils'
 const mocks = vi.hoisted(() => {
   const update = vi.fn()
   const reload = vi.fn(async () => [
-    { name: 'SK-1', nomor_sk: 'SK-1', nama_das: 'DAS Barito' },
+    { name: 'FARM-1', farm_name: 'Kebun Barito', farm_code: 'FARM-1' },
   ])
   return {
     update,
     reload,
-    searchSkList: vi.fn(() => ({ update, reload })),
+    searchFarm: vi.fn(() => ({ update, reload })),
   }
 })
 
-vi.mock('@/api/sk', () => ({ searchSkList: mocks.searchSkList }))
+vi.mock('@/api/farm', () => ({ searchFarm: mocks.searchFarm }))
 
 import SearchBox from './SearchBox.vue'
 
@@ -38,16 +38,16 @@ describe('webgis/controls/SearchBox', () => {
 
     expect(mocks.update).toHaveBeenCalledWith({
       orFilters: [
-        ['nomor_sk', 'like', '%Barito%'],
-        ['nama_das', 'like', '%Barito%'],
+        ['farm_name', 'like', '%Barito%'],
+        ['farm_code', 'like', '%Barito%'],
       ],
     })
-    expect(w.findAll('[data-sk-result]').length).toBe(1)
+    expect(w.findAll('[data-farm-result]').length).toBe(1)
 
-    await w.get('[data-sk-result]').trigger('click')
+    await w.get('[data-farm-result]').trigger('click')
     expect(w.emitted('select')?.at(-1)?.[0]).toMatchObject({
-      name: 'SK-1',
-      nama_das: 'DAS Barito',
+      name: 'FARM-1',
+      farm_name: 'Kebun Barito',
     })
   })
 
@@ -56,7 +56,7 @@ describe('webgis/controls/SearchBox', () => {
     await w.get('input').setValue('B')
     await flushPromises()
     expect(mocks.reload).not.toHaveBeenCalled()
-    expect(w.findAll('[data-sk-result]').length).toBe(0)
+    expect(w.findAll('[data-farm-result]').length).toBe(0)
   })
 
   it('memancarkan update:modelValue saat mengetik', async () => {
