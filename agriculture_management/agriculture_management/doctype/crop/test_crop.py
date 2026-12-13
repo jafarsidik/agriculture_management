@@ -1,22 +1,14 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # See license.txt
 
-# import frappe
-from frappe.tests import IntegrationTestCase
+import frappe
+from frappe.tests import UnitTestCase
 
 
-# On IntegrationTestCase, the doctype test records and all
-# link-field test record dependencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+class TestCrop(UnitTestCase):
+	"""Schema tests for Crop."""
 
-
-
-class IntegrationTestCrop(IntegrationTestCase):
-	"""
-	Integration tests for Crop.
-	Use this class for testing interactions between multiple components.
-	"""
-
-	pass
+	def test_crop_has_kategori_field(self):
+		meta = frappe.get_meta("Crop")
+		assert meta.has_field("kategori")
+		assert "Kayu Keras" in (meta.get_field("kategori").options or "")
