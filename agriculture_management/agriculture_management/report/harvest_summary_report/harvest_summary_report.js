@@ -11,5 +11,6 @@ frappe.query_reports["Harvest Summary Report"] = {
 		{"fieldname": "to_date",   "label": "To Date",    "fieldtype": "Date"},		
 		{"fieldname": "status",    "label": "Status",     "fieldtype": "Select", "options": "\nDraft\nSubmitted\nAvailable\nSold\nWaste"}		
 
+		{"fieldname": "include_draft", "label": "Include Draft", "fieldtype": "Check", "default": 0},
 	],
 };

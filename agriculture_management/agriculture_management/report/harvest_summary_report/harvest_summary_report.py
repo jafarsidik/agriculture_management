@@ -5,103 +5,71 @@ import frappe
 from frappe import _
 
 
-def execute(filters: dict | None = None):
-	"""Return columns and data for the report.
+def execute(filters=None):
+	filters = filters or {}
+	return get_columns(), get_data(filters)
 
-	This is the main entry point for the report. It accepts the filters as a
-	dictionary and should return columns and data. It is called by the framework
-	every time the report is refreshed or a filter is updated.
-	"""
-	filters = filters or {}		
-	columns = get_columns()
-	data = get_data(filters)
 
-	return columns, data
-		
-		
-def get_columns():		
-	return [		
-		{"label": _("Harvest ID"),        "fieldname": "name",              "fieldtype": "Link",     "options": "Harvest Record", "width": 140},		
-		{"label": _("Farm"),              "fieldname": "farm",              "fieldtype": "Link",     "options": "Farm",           "width": 160},		
-		{"label": _("Plot"),              "fieldname": "farm_plot",         "fieldtype": "Link",     "options": "Farm Plot",      "width": 160},		
-		{"label": _("Crop"),              "fieldname": "crop",              "fieldtype": "Link",     "options": "Crop",           "width": 140},		
-		{"label": _("Season"),            "fieldname": "season",            "fieldtype": "Link",     "options": "Crop Season",    "width": 160},		
-		{"label": _("Planting Date"),     "fieldname": "planting_date",     "fieldtype": "Date",                                  "width": 110},		
-		{"label": _("Harvest Date"),      "fieldname": "harvest_date",      "fieldtype": "Date",                                  "width": 110},		
-		{"label": _("Est. Yield"),        "fieldname": "estimated_yield",   "fieldtype": "Float",                                 "width": 110},		
-		{"label": _("Actual Yield"),      "fieldname": "total_net_weight",  "fieldtype": "Float",                                 "width": 110},		
-		{"label": _("Variance (%)"),      "fieldname": "yield_variance",    "fieldtype": "Float",                                 "width": 100},		
-		{"label": _("Unit"),              "fieldname": "yield_unit",        "fieldtype": "Data",                                  "width":  70},		
-		{"label": _("Grade"),             "fieldname": "grade",             "fieldtype": "Data",                                  "width": 100},		
-		{"label": _("Grade Net Wt"),      "fieldname": "grade_net_weight",  "fieldtype": "Float",                                 "width": 110},		
-		{"label": _("Market Price"),      "fieldname": "market_price",      "fieldtype": "Currency",                              "width": 110},		
-		{"label": _("Total Value"),       "fieldname": "total_value",       "fieldtype": "Currency",                              "width": 120},		
-		{"label": _("Status"),            "fieldname": "status",            "fieldtype": "Data",                                  "width":  90},		
-	]		
-		
-		
-def get_data(filters):		
-	conditions = _build_conditions(filters)		
-		
-	# Main harvest records		
-	records = frappe.db.sql("""		
-		SELECT		
-			hr.name,		
-			hr.farm,		
-			hr.farm_plot,		
-			hr.crop,		
-			hr.season,		
-			pr.planting_date,		
-			hr.harvest_date,		
-			hr.estimated_yield,		
-			hr.total_net_weight,		
-			hr.yield_variance,		
-			hr.yield_unit,		
-			hr.status		
-		FROM `tabHarvest Record` hr		
-		LEFT JOIN `tabPlanting Record` pr ON hr.planting_record = pr.name		
-		WHERE hr.docstatus = 1		
-		{conditions}		
-		ORDER BY hr.harvest_date DESC		
-	""", filters, as_dict=True)		
-		
-	# Fetch harvest lines per record		
-	result = []		
-	for rec in records:		
-		lines = frappe.db.get_all(		
-			"Harvest Line",		
-			filters={"parent": rec.name},		
-			fields=["grade", "net_weight", "market_price", "total_value"],		
-			order_by="grade"		
-		)		
-		if lines:		
-			for i, line in enumerate(lines):		
-				row = rec.copy() if i == 0 else {		
-					"name": "", "farm": "", "farm_plot": "", "crop": "",		
-					"season": "", "planting_date": "", "harvest_date": "",		
-					"estimated_yield": "", "total_net_weight": "",		
-					"yield_variance": "", "yield_unit": "", "status": ""		
-				}		
-				row["grade"]           = line.grade		
-				row["grade_net_weight"]= line.net_weight		
-				row["market_price"]    = line.market_price		
-				row["total_value"]     = line.total_value		
-				result.append(row)		
-		else:		
-			rec["grade"] = rec["grade_net_weight"] = rec["market_price"] = rec["total_value"] = ""		
-			result.append(rec)		
-		
-	return result		
-		
-		
-def _build_conditions(filters):		
-	cond = []		
-	if filters.get("farm"):        cond.append("hr.farm = %(farm)s")		
-	if filters.get("season"):      cond.append("hr.season = %(season)s")		
-	if filters.get("crop"):        cond.append("hr.crop = %(crop)s")		
-	if filters.get("farm_plot"):   cond.append("hr.farm_plot = %(farm_plot)s")		
-	if filters.get("from_date"):   cond.append("hr.harvest_date >= %(from_date)s")		
-	if filters.get("to_date"):     cond.append("hr.harvest_date <= %(to_date)s")		
-	if filters.get("status"):      cond.append("hr.status = %(status)s")		
-	return ("AND " + " AND ".join(cond)) if cond else ""		
-		
+def get_columns():
+	return [
+		{"label": _("Harvest ID"), "fieldname": "name", "fieldtype": "Link", "options": "Harvest Record", "width": 140},
+		{"label": _("Farm"), "fieldname": "farm", "fieldtype": "Link", "options": "Farm", "width": 150},
+		{"label": _("Plot"), "fieldname": "farm_plot", "fieldtype": "Link", "options": "Farm Plot", "width": 150},
+		{"label": _("Crop"), "fieldname": "crop", "fieldtype": "Link", "options": "Crop", "width": 130},
+		{"label": _("Season"), "fieldname": "season", "fieldtype": "Link", "options": "Crop Season", "width": 150},
+		{"label": _("Planting Date"), "fieldname": "planting_date", "fieldtype": "Date", "width": 110},
+		{"label": _("Harvest Date"), "fieldname": "harvest_date", "fieldtype": "Date", "width": 110},
+		{"label": _("Est. Yield"), "fieldname": "estimated_yield", "fieldtype": "Float", "width": 100},
+		{"label": _("Actual Yield"), "fieldname": "total_net_weight", "fieldtype": "Float", "width": 110},
+		{"label": _("Variance (%)"), "fieldname": "yield_variance", "fieldtype": "Float", "width": 100},
+		{"label": _("Unit"), "fieldname": "yield_unit", "fieldtype": "Data", "width": 70},
+		{"label": _("Grade"), "fieldname": "grade", "fieldtype": "Link", "options": "Harvest Grade", "width": 100},
+		{"label": _("Grade Net Wt"), "fieldname": "grade_net_weight", "fieldtype": "Float", "width": 110},
+		{"label": _("Market Price"), "fieldname": "market_price", "fieldtype": "Currency", "width": 110},
+		{"label": _("Line Value"), "fieldname": "line_total_value", "fieldtype": "Currency", "width": 120},
+		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 90},
+	]
+
+
+def _conditions(filters):
+	cond = []
+	params = {}
+	for key, col in (
+		("farm", "hr.farm"),
+		("season", "hr.season"),
+		("crop", "hr.crop"),
+		("farm_plot", "hr.farm_plot"),
+		("status", "hr.status"),
+	):
+		if filters.get(key):
+			cond.append(f"{col} = %({key})s")
+			params[key] = filters[key]
+	if filters.get("from_date"):
+		cond.append("hr.harvest_date >= %(from_date)s")
+		params["from_date"] = filters["from_date"]
+	if filters.get("to_date"):
+		cond.append("hr.harvest_date <= %(to_date)s")
+		params["to_date"] = filters["to_date"]
+	cond.append("hr.docstatus < 2" if filters.get("include_draft") else "hr.docstatus = 1")
+	return (" AND ".join(cond)) if cond else "1=1", params
+
+
+def get_data(filters):
+	cond, params = _conditions(filters)
+	return frappe.db.sql(
+		"""
+		SELECT hr.name, hr.farm, hr.farm_plot, hr.crop, hr.season,
+		       pr.planting_date, hr.harvest_date, hr.estimated_yield,
+		       hr.total_net_weight, hr.yield_variance, hr.yield_unit, hr.status,
+		       hl.grade, hl.net_weight AS grade_net_weight,
+		       hl.market_price, hl.total_value AS line_total_value
+		FROM `tabHarvest Record` hr
+		LEFT JOIN `tabPlanting Record` pr ON hr.planting_record = pr.name
+		LEFT JOIN `tabHarvest Line` hl
+		       ON hl.parent = hr.name AND hl.parenttype = 'Harvest Record'
+		WHERE """ + cond + """
+		ORDER BY hr.harvest_date DESC, hr.name, hl.grade
+		""",
+		params,
+		as_dict=True,
+	)

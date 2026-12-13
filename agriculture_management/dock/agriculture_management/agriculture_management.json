@@ -1,6 +1,6 @@
 {
  "app": "agriculture_management",
- "creation": "2026-12-13 15:38:28.875989",
+ "creation": "2026-12-13 16:16:29.397716",
  "docstatus": 0,
  "doctype": "Dock",
  "idx": 0,
@@ -20,9 +20,17 @@
    "link_type": "URL",
    "title": "Dokumentasi",
    "url": "/desk/agriculture-docs"
+  },
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "chart",
+   "link_to": "Reporting",
+   "link_type": "Workspace",
+   "title": "Reporting"
   }
  ],
- "modified": "2026-12-13 15:38:28.875989",
+ "modified": "2026-12-13 16:16:29.397716",
  "modified_by": "Administrator",
  "mount_on": "",
  "name": "agriculture_management",
