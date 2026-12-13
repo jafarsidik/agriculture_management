@@ -1,0 +1,266 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"g-X6r5fdTD\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Rehab DAS</span>\",\"col\":12}},{\"id\":\"NIHOv1OCZq\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Dashboard Rehab DAS\",\"col\":3}},{\"id\":\"SUxOfXnYEp\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"WebGIS Monitoring\",\"col\":3}},{\"id\":\"SNcPMTZUVK\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Validasi Lapangan\",\"col\":3}},{\"id\":\"Le_3Ctis_C\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"X3KjKDkCvP\",\"type\":\"card\",\"data\":{\"card_name\":\"Master & Legalitas\",\"col\":4}},{\"id\":\"-WgFzMUr_O\",\"type\":\"card\",\"data\":{\"card_name\":\"Wilayah & Pemetaan\",\"col\":4}},{\"id\":\"rnlyCZ4CQz\",\"type\":\"card\",\"data\":{\"card_name\":\"Perencanaan & Tanaman\",\"col\":4}},{\"id\":\"amsYkgrbJ4\",\"type\":\"card\",\"data\":{\"card_name\":\"Field Operations\",\"col\":4}},{\"id\":\"L-eoBJQtED\",\"type\":\"card\",\"data\":{\"card_name\":\"GIS & Geotagging\",\"col\":4}},{\"id\":\"iEDX-l0Efz\",\"type\":\"card\",\"data\":{\"card_name\":\"WebGIS & Services\",\"col\":4}}]",
+ "creation": "2026-11-18 17:33:41.868412",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "agriculture",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Rehab DAS",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Master & Legalitas",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "SK IPPKH",
+   "link_count": 0,
+   "link_to": "SK IPPKH",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "SK Rehab DAS",
+   "link_count": 0,
+   "link_to": "SK Rehab DAS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Wilayah & Pemetaan",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Blok",
+   "link_count": 0,
+   "link_to": "Blok",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Petak",
+   "link_count": 0,
+   "link_to": "Petak",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Perencanaan & Tanaman",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tanaman",
+   "link_count": 0,
+   "link_to": "Tanaman",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Jenis Tanaman",
+   "link_count": 0,
+   "link_to": "Jenis Tanaman",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Kegiatan",
+   "link_count": 0,
+   "link_to": "Kegiatan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Field Operations",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Surveyor",
+   "link_count": 0,
+   "link_to": "Surveyor",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Penugasan",
+   "link_count": 0,
+   "link_to": "Penugasan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sesi Surveyor",
+   "link_count": 0,
+   "link_to": "Sesi Surveyor",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Device",
+   "link_count": 0,
+   "link_to": "Device",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "GIS & Geotagging",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Waypoint",
+   "link_count": 0,
+   "link_to": "Waypoint",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Titik Track",
+   "link_count": 0,
+   "link_to": "Titik Track",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "WebGIS & Services",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Share WebGIS",
+   "link_count": 0,
+   "link_to": "Share WebGIS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Export Job",
+   "link_count": 0,
+   "link_to": "Export Job",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Ticketing",
+   "link_count": 0,
+   "link_to": "Ticketing",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-11-25 17:00:18.677604",
+ "modified_by": "Administrator",
+ "module": "Rehab DAS",
+ "name": "Rehab DAS",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 39.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Dashboard Rehab DAS",
+   "type": "URL",
+   "url": "/geotag-das/dashboard"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "WebGIS Monitoring",
+   "type": "URL",
+   "url": "/geotag-das/webgis"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Validasi Lapangan",
+   "type": "URL",
+   "url": "/geotag-das/monitoring"
+  }
+ ],
+ "title": "Rehab DAS"
+}

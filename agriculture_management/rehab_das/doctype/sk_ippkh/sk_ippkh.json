@@ -1,0 +1,133 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:nomor_sk",
+ "creation": "2026-11-18 17:29:49.447733",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nomor_sk",
+  "tanggal_sk",
+  "entitas",
+  "column_break_ddhf",
+  "luas_ha",
+  "file_sk",
+  "keterangan"
+ ],
+ "fields": [
+  {
+   "fieldname": "nomor_sk",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Nomor SK",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tanggal_sk",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Tanggal SK",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_ddhf",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "entitas",
+   "fieldtype": "Data",
+   "label": "Entitas",
+   "reqd": 1
+  },
+  {
+   "fieldname": "luas_ha",
+   "fieldtype": "Float",
+   "label": "Luas HA"
+  },
+  {
+   "fieldname": "file_sk",
+   "fieldtype": "Attach",
+   "label": "File SK"
+  },
+  {
+   "fieldname": "keterangan",
+   "fieldtype": "Small Text",
+   "label": "Keterangan"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-13 14:20:29.928053",
+ "modified_by": "Administrator",
+ "module": "Rehab DAS",
+ "name": "SK IPPKH",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Master Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Surveyor",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Konsultan"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "nomor_sk"
+}

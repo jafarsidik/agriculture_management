@@ -1,0 +1,159 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:nomor_sk",
+ "creation": "2026-11-18 17:34:45.800346",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nomor_sk",
+  "tahun_sk",
+  "sk_ippkh",
+  "nama_das",
+  "column_break_oehg",
+  "provinsi",
+  "kabupaten",
+  "luas_kewajiban_ha",
+  "status",
+  "section_break_cpgd",
+  "rencana_progres"
+ ],
+ "fields": [
+  {
+   "fieldname": "nomor_sk",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Nomor SK",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tahun_sk",
+   "fieldtype": "Int",
+   "label": "Tahun SK"
+  },
+  {
+   "fieldname": "sk_ippkh",
+   "fieldtype": "Link",
+   "label": "SK IPPKH",
+   "options": "SK IPPKH"
+  },
+  {
+   "fieldname": "column_break_oehg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "nama_das",
+   "fieldtype": "Data",
+   "label": "Nama DAS"
+  },
+  {
+   "fieldname": "provinsi",
+   "fieldtype": "Data",
+   "label": "Provinsi"
+  },
+  {
+   "fieldname": "kabupaten",
+   "fieldtype": "Data",
+   "label": "Kabupaten"
+  },
+  {
+   "fieldname": "luas_kewajiban_ha",
+   "fieldtype": "Float",
+   "label": "Luas kewajiban HA"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nSedang Berjalan\nSelesai"
+  },
+  {
+   "fieldname": "section_break_cpgd",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "rencana_progres",
+   "fieldtype": "Table",
+   "label": "Rencana Progres",
+   "options": "Rencana Progres"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [
+  {
+   "link_doctype": "Blok",
+   "link_fieldname": "sk_rehab_das"
+  }
+ ],
+ "modified": "2026-12-13 14:20:29.785833",
+ "modified_by": "Administrator",
+ "module": "Rehab DAS",
+ "name": "SK Rehab DAS",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Master Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Surveyor",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Konsultan"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "nomor_sk"
+}

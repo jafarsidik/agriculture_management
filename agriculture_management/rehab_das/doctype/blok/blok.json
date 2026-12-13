@@ -1,0 +1,155 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:{sk_rehab_das}-{kode}",
+ "creation": "2026-11-23 10:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "kode",
+  "sk_rehab_das",
+  "column_break_blok",
+  "luasan_ha",
+  "status",
+  "pemilik",
+  "section_break_blok",
+  "boundary",
+  "bbox"
+ ],
+ "fields": [
+  {
+   "fieldname": "kode",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Kode",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sk_rehab_das",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "SK Rehab DAS",
+   "options": "SK Rehab DAS",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_blok",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "luasan_ha",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Luas HA"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "\nBelum Ditanam\nSedang Ditanam\nSelesai"
+  },
+  {
+   "fieldname": "pemilik",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Pemilik"
+  },
+  {
+   "fieldname": "section_break_blok",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "boundary",
+   "fieldtype": "Code",
+   "label": "Boundary (GeoJSON)",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "bbox",
+   "fieldtype": "Small Text",
+   "label": "BBox"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [
+  {
+   "link_doctype": "Petak",
+   "link_fieldname": "blok"
+  }
+ ],
+ "modified": "2026-12-13 14:20:27.836391",
+ "modified_by": "Administrator",
+ "module": "Rehab DAS",
+ "name": "Blok",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Master Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Surveyor",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Konsultan"
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "kode"
+}

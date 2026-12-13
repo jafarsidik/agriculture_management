@@ -3,10 +3,10 @@
 
 # import frappe
 from frappe.model.document import Document
-from agriculture_management.rehab_das.validation import validate_coordinates
+from agriculture_management.rehab_das.validation import validate_boundary
 
 
-class FotoTanaman(Document):
+class Blok(Document):
 	def validate(self):
-		validate_coordinates(self)
+		validate_boundary(self)
 
