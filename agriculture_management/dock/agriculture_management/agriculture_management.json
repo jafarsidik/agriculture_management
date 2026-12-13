@@ -1,6 +1,6 @@
 {
  "app": "agriculture_management",
- "creation": "2026-12-03 08:22:39.603875",
+ "creation": "2026-12-13 14:50:41.650164",
  "docstatus": 0,
  "doctype": "Dock",
  "idx": 0,
@@ -12,9 +12,17 @@
    "link_to": "Agriculture Management",
    "link_type": "Workspace",
    "title": "Agriculture Management"
+  },
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "map-pinned",
+   "link_type": "URL",
+   "title": "WebGIS",
+   "url": "/agriculture-management/webgis"
   }
  ],
- "modified": "2026-12-13 14:40:35.952844",
+ "modified": "2026-12-13 14:50:41.650164",
  "modified_by": "Administrator",
  "mount_on": "",
  "name": "agriculture_management",
