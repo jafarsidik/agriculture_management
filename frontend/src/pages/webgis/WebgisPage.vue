@@ -7,6 +7,7 @@ import LayerPanel from '@/components/webgis/LayerPanel.vue'
 import MapPopup from '@/components/webgis/MapPopup.vue'
 import ReviewDialog from '@/components/webgis/ReviewDialog.vue'
 import QualityDialog from '@/components/webgis/QualityDialog.vue'
+import PenugasanDialog from '@/components/webgis/PenugasanDialog.vue'
 import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
 import MapExtras from '@/components/webgis/controls/MapExtras.vue'
@@ -131,6 +132,8 @@ let gpsWatchId: number | null = null
 const qualityOpen = ref(false)
 const qualityNotice = ref<string | null>(null)
 const permalinkNotice = ref<string | null>(null)
+const penugasanOpen = ref(false)
+const penugasanNotice = ref<string | null>(null)
 
 
 /** Ringkasan fitur/luas per layer data, untuk panel layer. */
@@ -295,6 +298,13 @@ const statusBlok = ref('')
 const jenisTanaman = ref('')
 const provinsi = ref('')
 const kabupaten = ref('')
+
+/** Farm yang sedang dipilih (dropdown atau klik fitur Farm). */
+const selectedFarm = computed(() => {
+  if (sk.value) return sk.value
+  if (selection.value?.layer === 'farm') return selection.value.name
+  return ''
+})
 
 const kondisiOptions = [
   { value: '', label: 'Semua kondisi' },
@@ -626,6 +636,19 @@ async function onReviewDone(): Promise<void> {
 async function onQualityDone(updated: number): Promise<void> {
   qualityNotice.value = updated > 0 ? `${updated} validasi diperbarui` : 'Tidak ada perubahan'
   await reload()
+}
+
+function openPenugasan(): void {
+  if (!selectedFarm.value) {
+    penugasanNotice.value = 'Pilih Farm dulu.'
+    return
+  }
+  penugasanNotice.value = null
+  penugasanOpen.value = true
+}
+
+function onPenugasanDone(): void {
+  penugasanNotice.value = 'Penugasan dibuat.'
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -989,6 +1012,16 @@ onBeforeUnmount(() => {
           >
             Reset filter wilayah
           </button>
+          <button
+            v-if="canWrite"
+            type="button"
+            class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            :disabled="!selectedFarm"
+            @click="openPenugasan"
+          >
+            Buat Penugasan
+          </button>
+          <p v-if="penugasanNotice" class="text-xs text-green-700">{{ penugasanNotice }}</p>
         </div>
       </section>
 
@@ -1234,6 +1267,13 @@ onBeforeUnmount(() => {
     />
 
     <QualityDialog v-model="qualityOpen" :can-review="canReview" @done="onQualityDone" />
+
+    <PenugasanDialog
+      v-model="penugasanOpen"
+      :farm="selectedFarm"
+      :wilayah="kabupaten"
+      @done="onPenugasanDone"
+    />
 
   </div>
 </template>

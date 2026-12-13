@@ -21,9 +21,11 @@ describe('api/surveyor', () => {
 
   it('konfigurasi daftar penugasan', () => {
     expect(PENUGASAN_LIST.doctype).toBe('Penugasan')
+    expect(PENUGASAN_LIST.fields).toContain('farm')
+    expect(PENUGASAN_LIST.fields).not.toContain('sk_rehab_das')
     expect(PENUGASAN_LIST.columns.map((c) => c.key)).toEqual([
       'surveyor',
-      'sk_rehab_das',
+      'farm',
       'wilayah',
       'periode',
       'status',

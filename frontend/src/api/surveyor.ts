@@ -56,19 +56,19 @@ export const DEVICE_LIST: ListConfig = {
   ],
 }
 
-/** Tabel Penugasan surveyor ke SK Rehab DAS. */
+/** Tabel Penugasan surveyor ke Farm. */
 export const PENUGASAN_LIST: ListConfig = {
   doctype: 'Penugasan',
-  fields: ['name', 'surveyor', 'sk_rehab_das', 'wilayah', 'periode', 'status'],
+  fields: ['name', 'surveyor', 'farm', 'wilayah', 'periode', 'status'],
   columns: [
     { key: 'surveyor', label: 'Surveyor', sortable: true, width: '150px' },
-    { key: 'sk_rehab_das', label: 'SK', sortable: true },
+    { key: 'farm', label: 'Farm', sortable: true },
     { key: 'wilayah', label: 'Wilayah' },
     { key: 'periode', label: 'Periode', width: '130px' },
     { key: 'status', label: 'Status', sortable: true, width: '120px' },
   ],
   orderBy: 'name asc',
-  searchFields: ['surveyor', 'sk_rehab_das', 'wilayah'],
+  searchFields: ['surveyor', 'farm', 'wilayah'],
   selects: [
     {
       field: 'status',
