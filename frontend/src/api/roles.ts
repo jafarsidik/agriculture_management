@@ -58,16 +58,7 @@ export interface MenuItem {
 }
 
 const MENU: MenuItem[] = [
-  { label: 'Dashboard', route: '/dashboard' },
-  { label: 'Entitas Perusahaan', route: '/entitas' },
-  { label: 'SK IPPKH', route: '/sk-ippkh' },
-  { label: 'SK Rehab DAS', route: '/sk-rehab' },
-  { label: 'Surveyor & Penugasan', route: '/surveyor' },
-  { label: 'Laporan', route: '/laporan' },
-  { label: 'Share WebGIS', route: '/share' },
   { label: 'WebGIS', route: '/webgis' },
-  { label: 'Monitoring Surveyor', route: '/monitoring' },
-  { label: 'Ticketing', route: '/ticketing' },
 ]
 
 /** Menu yang boleh dilihat untuk daftar role tertentu. */

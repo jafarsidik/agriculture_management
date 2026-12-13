@@ -20,22 +20,23 @@ describe('layout/Sidebar', () => {
   it('menampilkan merek aplikasi', () => {
     const store = useSessionStore()
     store.roles = ['Konsultan']
-    expect(mountSidebar().text()).toContain('Geotag DAS')
+    expect(mountSidebar().text()).toContain('WebGIS Pertanian')
   })
 
-  it('hanya menampilkan menu yang boleh dilihat Konsultan', () => {
+  it('hanya menampilkan WebGIS untuk Konsultan', () => {
     const store = useSessionStore()
     store.roles = ['Konsultan']
     const wrapper = mountSidebar()
-    expect(wrapper.text()).toContain('Dashboard')
-    expect(wrapper.text()).not.toContain('Lisensi')
+    expect(wrapper.text()).toContain('WebGIS')
+    expect(wrapper.text()).not.toContain('Dashboard')
+    expect(wrapper.text()).not.toContain('SK IPPKH')
   })
 
-  it('menampilkan menu operasional untuk Master Admin', () => {
+  it('Master Admin pun tetap hanya melihat WebGIS', () => {
     const store = useSessionStore()
     store.roles = ['Master Admin']
     const text = mountSidebar().text()
-    expect(text).toContain('Ticketing')
-    expect(text).toContain('Share WebGIS')
+    expect(text).toContain('WebGIS')
+    expect(text).not.toContain('Ticketing')
   })
 })

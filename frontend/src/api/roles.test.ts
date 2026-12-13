@@ -30,19 +30,17 @@ describe('api/roles', () => {
     expect(can([], 'canWrite')).toBe(false)
   })
 
-  it('menu tidak lagi memuat halaman yang dihapus', () => {
+  it('menu hanya berisi WebGIS (tanpa Dashboard/SK IPPKH/Ticketing)', () => {
     const labels = menuForRoles(['Master Admin']).map((m) => m.label)
-    expect(labels).not.toContain('Pengguna')
-    expect(labels).not.toContain('Admin Logs')
-    expect(labels).not.toContain('Visitor Logs')
-    expect(labels).not.toContain('Lisensi')
-    expect(labels).toContain('Ticketing')
+    expect(labels).toEqual(['WebGIS'])
+    expect(labels).not.toContain('Dashboard')
+    expect(labels).not.toContain('SK IPPKH')
+    expect(labels).not.toContain('Ticketing')
   })
 
-  it('Konsultan tetap melihat menu baca-saja', () => {
+  it('Konsultan tetap melihat WebGIS (read-only)', () => {
     const labels = menuForRoles(['Konsultan']).map((m) => m.label)
-    expect(labels).toContain('Dashboard')
-    expect(labels).toContain('Share WebGIS')
+    expect(labels).toEqual(['WebGIS'])
   })
 
   it('roleSummary menyederhanakan peran tunggal', () => {

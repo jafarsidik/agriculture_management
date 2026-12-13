@@ -16,7 +16,7 @@ const menu = computed(() => menuForRoles(session.roles))
       >
         G
       </span>
-      <span class="text-base font-semibold text-gray-900">Geotag DAS</span>
+      <span class="text-base font-semibold text-gray-900">WebGIS Pertanian</span>
     </div>
 
     <nav class="flex-1 overflow-y-auto px-3 pb-4" aria-label="Navigasi utama">
