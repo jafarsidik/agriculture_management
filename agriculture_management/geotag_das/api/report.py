@@ -14,7 +14,7 @@ from ._utils import gdal_available
 EXPORT_FIELDS = (
     "name",
     "tipe",
-    "sk_rehab_das",
+    "farm",
     "periode",
     "status",
     "progress",

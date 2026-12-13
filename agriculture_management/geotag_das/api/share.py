@@ -13,23 +13,21 @@ from frappe.utils import cstr, getdate, today
 from . import gis
 from ._utils import valid_bbox
 
-VALID_LAYERS = ("blok", "petak", "tanaman", "waypoint")
+VALID_LAYERS = ("farm", "farm_plot", "plant_geotag", "waypoint")
 PUBLIC_FIELDS = {
-    "blok": ["name", "kode", "sk_rehab_das", "luasan_ha", "status", "boundary", "bbox"],
-    "petak": ["name", "kode", "blok", "jenis_tanaman", "luasan_ha", "jumlah_tanaman", "boundary", "bbox"],
-    "tanaman": [
-        "name",
-        "kode",
-        "sk_rehab_das",
-        "petak",
-        "blok",
-        "jenis_tanaman",
-        "kondisi",
-        "status_validasi",
-        "longitude",
-        "latitude",
-    ],
-    "waypoint": ["name", "kode", "nama", "tipe", "longitude", "latitude"],
+	"farm": ["name", "farm_name", "farm_code", "total_area", "status", "boundary", "bbox"],
+	"farm_plot": ["name", "plot_name", "plot_code", "farm", "area", "boundary", "bbox"],
+	"plant_geotag": [
+		"name",
+		"kode",
+		"farm_plot",
+		"crop",
+		"kondisi",
+		"status_validasi",
+		"longitude",
+		"latitude",
+	],
+	"waypoint": ["name", "kode", "nama", "tipe", "longitude", "latitude"],
 }
 PUBLIC_MAX_FEATURES = 5000
 
@@ -76,9 +74,9 @@ def _is_active(doc):
 def _allowed_layers(doc):
     layers = _parse_json(doc.get("layer_aktif"))
     if not isinstance(layers, (list, tuple)):
-        return ["blok"]
+        return ["farm_plot"]
     allowed = [layer for layer in layers if layer in VALID_LAYERS]
-    return allowed or ["blok"]
+    return allowed or ["farm_plot"]
 
 
 @frappe.whitelist(allow_guest=True)
@@ -96,7 +94,7 @@ def get_public_view(token):
 
 
 @frappe.whitelist(allow_guest=True)
-def get_public_features(token, layer="blok", bbox=None, zoom=12, limit=None):
+def get_public_features(token, layer="farm_plot", bbox=None, zoom=12, limit=None):
     """GeoJSON publik untuk satu layer yang diizinkan tautan.
 
     Bbox/zoom/limit divalidasi dan jumlah fitur dibatasi agar guest tidak dapat

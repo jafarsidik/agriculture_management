@@ -164,3 +164,28 @@ class TestGisLayers(IntegrationTestCase):
 		assert devices["DEV-UJI"]["latitude"] == -2.95
 		assert devices["DEV-UJI"]["longitude"] == 114.05
 		assert devices["DEV-NOTRACK"]["latitude"] is None
+
+	def test_public_share_returns_farm_plot_layer(self):
+		from agriculture_management.geotag_das.api import share
+
+		if not frappe.db.exists("Share WebGIS", {"token": "test-token-1"}):
+			frappe.get_doc(
+				{
+					"doctype": "Share WebGIS",
+					"naming_series": "SHR-.####",
+					"token": "test-token-1",
+					"judul": "Uji",
+					"aktif": 1,
+					"layer_aktif": json.dumps(["farm_plot"]),
+					"bbox": "[113.9,-3.1,114.2,-2.8]",
+				}
+			).insert(ignore_mandatory=True, ignore_links=True)
+		fc = share.get_public_features("test-token-1", "farm_plot", json.dumps(BBOX))
+		names = [f["properties"]["plot_name"] for f in fc["features"]]
+		assert "PLOT-UJI" in names
+
+	def test_export_job_fields_use_farm(self):
+		from agriculture_management.geotag_das.api import report
+
+		assert "farm" in report.EXPORT_FIELDS
+		assert "sk_rehab_das" not in report.EXPORT_FIELDS
