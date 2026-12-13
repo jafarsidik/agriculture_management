@@ -387,3 +387,10 @@ class TestSyncableClientUuid(IntegrationTestCase):
 			field = frappe.get_meta(doctype).get_field("client_uuid")
 			self.assertIsNotNone(field, doctype)
 			self.assertTrue(field.unique, doctype)
+
+
+class TestFarmerOwnership(IntegrationTestCase):
+	def test_farm_has_owner_user(self):
+		field = frappe.get_meta("Farm").get_field("owner_user")
+		self.assertIsNotNone(field)
+		self.assertEqual(field.options, "User")

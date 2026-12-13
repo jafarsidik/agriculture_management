@@ -27,7 +27,8 @@
   "boundary",
   "bbox",
   "perizinan",
-  "notes"
+  "notes",
+  "owner_user"
  ],
  "fields": [
   {
@@ -167,6 +168,12 @@
    "fieldname": "notes",
    "fieldtype": "Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "owner_user",
+   "fieldtype": "Link",
+   "label": "Owner User",
+   "options": "User"
   }
  ],
  "grid_page_length": 50,
