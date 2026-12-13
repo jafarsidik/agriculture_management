@@ -668,6 +668,76 @@ def bulk_review_validation(names, keputusan, catatan=""):
     return {"updated": updated, "results": results}
 
 
+PLOT_METRIC_LIMIT = 5000
+
+
+@frappe.whitelist()
+def get_plot_metrics(farm=None):
+    """Metrik per plot untuk choropleth: panen, biaya/ha, dan progres tanaman."""
+    filters = {"farm": farm} if farm else None
+    plots = rows(
+        "Farm Plot",
+        ["name", "plot_name", "area", "target_plants", "farm"],
+        filters=filters,
+        limit=PLOT_METRIC_LIMIT,
+    )
+    names = [plot["name"] for plot in plots]
+    result = []
+    if not names:
+        return {"plots": result}
+
+    def aggregate(sql):
+        return {
+            row["farm_plot"]: flt(row["total"])
+            for row in frappe.db.sql(sql, {"plots": tuple(names)}, as_dict=True)
+        }
+
+    yield_map = aggregate(
+        """
+        SELECT farm_plot, SUM(total_net_weight) AS total
+        FROM `tabHarvest Record`
+        WHERE farm_plot IN %(plots)s
+        GROUP BY farm_plot
+        """
+    )
+    cost_map = aggregate(
+        """
+        SELECT farm_plot, SUM(total_cost) AS total
+        FROM `tabFarm Activity`
+        WHERE farm_plot IN %(plots)s
+        GROUP BY farm_plot
+        """
+    )
+    planted_map = aggregate(
+        """
+        SELECT farm_plot, COUNT(*) AS total
+        FROM `tabPlant Geotag`
+        WHERE farm_plot IN %(plots)s AND IFNULL(status_validasi, '') != 'Ditolak'
+        GROUP BY farm_plot
+        """
+    )
+
+    for plot in plots:
+        area = flt(plot.get("area"))
+        target = int(plot.get("target_plants") or 0)
+        planted = int(planted_map.get(plot["name"], 0))
+        cost = flt(cost_map.get(plot["name"], 0))
+        result.append(
+            {
+                "id": plot["name"],
+                "name": cstr(plot.get("plot_name") or plot["name"]),
+                "area": area,
+                "target": target,
+                "planted": planted,
+                "progress_pct": round(planted / target * 100, 1) if target else 0,
+                "yield_kg": flt(yield_map.get(plot["name"], 0)),
+                "cost": cost,
+                "cost_per_ha": round(cost / area, 2) if area else 0,
+            }
+        )
+    return {"plots": result}
+
+
 def _surveyor_doc(name):
     if not frappe.db.exists("Surveyor", name):
         frappe.throw(f"Surveyor {name} tidak ditemukan.", frappe.DoesNotExistError)

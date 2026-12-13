@@ -338,3 +338,22 @@ class TestGisLayers(IntegrationTestCase):
 		# Bersihkan: uji lain berbagi state kelas (tidak rollback per tes).
 		frappe.db.set_value("Plant Geotag", self.plant.name, "status_validasi", "Perlu Review")
 		frappe.delete_doc("Plant Geotag", second.name, force=True)
+
+	def test_plot_metrics_aggregates_harvest_and_cost(self):
+		harvest = frappe.get_doc(
+			{
+				"doctype": "Harvest Record",
+				"farm_plot": self.plot.name,
+				"total_net_weight": 120,
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		# total_net_weight dihitung ulang saat insert; set langsung untuk uji agregasi.
+		frappe.db.set_value("Harvest Record", harvest.name, "total_net_weight", 120)
+		activity = self._activity()
+		frappe.db.set_value("Farm Activity", activity.name, "total_cost", 500)
+
+		metrics = self.gis.get_plot_metrics(farm=self.farm.name)
+		by_id = {row["id"]: row for row in metrics["plots"]}
+		assert by_id[self.plot.name]["yield_kg"] == 120
+		assert by_id[self.plot.name]["cost"] == 500
+		assert by_id[self.plot.name]["planted"] >= 1

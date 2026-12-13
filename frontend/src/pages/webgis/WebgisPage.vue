@@ -30,11 +30,13 @@ import type {
 } from '@/components/webgis/types'
 import {
   getFeatureDetail,
+  getPlotMetrics,
   saveBoundary,
   type FeatureDetail,
   type MapFeature,
   type MapFeatureCollection,
   type MapLayerId,
+  type PlotMetric,
   type ReviewDecision,
 } from '@/api/gis'
 import { ringFromGeometry, toPolygon, type LngLat } from '@/utils/boundary'
@@ -143,6 +145,18 @@ const routeOpen = ref(false)
 const routeData = ref<MapFeatureCollection | null>(null)
 const routePoint = ref<LngLat | null>(null)
 
+/** Choropleth analitik per plot. */
+const metric = ref<'none' | 'yield' | 'cost' | 'progress'>('none')
+const metricValues = ref<Record<string, PlotMetric>>({})
+const metricLoading = ref(false)
+const metricError = ref<string | null>(null)
+const metricOptions = [
+  { value: 'none', label: 'Tanpa choropleth' },
+  { value: 'yield', label: 'Hasil panen (kg)' },
+  { value: 'cost', label: 'Biaya per ha' },
+  { value: 'progress', label: 'Progres tanaman (%)' },
+]
+
 
 /** Ringkasan fitur/luas per layer data, untuk panel layer. */
 const statsById = computed<Record<string, CollectionStats | null>>(() => {
@@ -188,6 +202,69 @@ function onToggleOverlay(overlay: 'surveyor', value: boolean): void {
   if (value) startSurveyorLive()
   else stopSurveyorLive()
 }
+
+function metricNumber(item: PlotMetric): number {
+  if (metric.value === 'yield') return item.yield_kg
+  if (metric.value === 'cost') return item.cost_per_ha
+  return item.progress_pct
+}
+
+/** Overlay choropleth: geometry plot + nilai metrik + bucket warna. */
+const metricOverlay = computed<MapOverlayState | null>(() => {
+  if (metric.value === 'none') return null
+  const plotLayer = layers.value.find((layer) => layer.id === 'farm_plot')
+  const features = plotLayer?.data?.features ?? []
+  if (features.length === 0) return null
+
+  const numbers = Object.values(metricValues.value).map((item) => metricNumber(item))
+  const max = numbers.length > 0 ? Math.max(...numbers) : 0
+  const out: MapFeature[] = []
+  for (const feature of features) {
+    const name = String((feature.properties as Record<string, unknown> | null)?.name ?? '')
+    const item = metricValues.value[name]
+    if (!item) continue
+    const value = metricNumber(item)
+    let bucket = 0
+    if (value > 0) {
+      bucket =
+        metric.value === 'progress'
+          ? value < 25
+            ? 1
+            : value < 50
+              ? 2
+              : value < 75
+                ? 3
+                : 4
+          : Math.min(4, Math.max(1, Math.ceil((value / (max || 1)) * 4)))
+    }
+    out.push({
+      type: 'Feature',
+      properties: { name, label: item.name, value, bucket },
+      geometry: feature.geometry,
+    } as MapFeature)
+  }
+  if (out.length === 0) return null
+  return {
+    id: 'choropleth',
+    kind: 'choropleth',
+    data: { type: 'FeatureCollection', features: out },
+  }
+})
+
+const metricLegend = computed(() => {
+  if (metric.value === 'none') return []
+  const colors = ['#f3f4f6', '#fde68a', '#fbbf24', '#f97316', '#dc2626']
+  if (metric.value === 'progress') {
+    return ['0%', '<25%', '25–50%', '50–75%', '≥75%'].map((label, index) => ({
+      label,
+      color: colors[index],
+    }))
+  }
+  return ['0', 'Rendah', 'Menengah', 'Tinggi', 'Sangat tinggi'].map((label, index) => ({
+    label,
+    color: colors[index],
+  }))
+})
 
 const overlays = computed<MapOverlayState[]>(() => {
   const result: MapOverlayState[] = []
@@ -299,6 +376,9 @@ const overlays = computed<MapOverlayState[]>(() => {
       kind: 'marker',
       data: pointCollection(routePoint.value),
     })
+  }
+  if (metricOverlay.value) {
+    result.push(metricOverlay.value)
   }
   return result
 })
@@ -679,6 +759,29 @@ function onRoutePick(payload: {
   routePoint.value = payload.point
 }
 
+async function onMetric(value: unknown): Promise<void> {
+  const next = String(value ?? 'none') as 'none' | 'yield' | 'cost' | 'progress'
+  metric.value = next
+  metricError.value = null
+  if (next === 'none') {
+    metricValues.value = {}
+    return
+  }
+  setVisible('farm_plot', true)
+  void reload()
+  metricLoading.value = true
+  try {
+    const result = await getPlotMetrics(sk.value || '')
+    const mapped: Record<string, PlotMetric> = {}
+    for (const item of result.plots) mapped[item.id] = item
+    metricValues.value = mapped
+  } catch (error) {
+    metricError.value = friendlyError(error, 'Gagal memuat metrik')
+  } finally {
+    metricLoading.value = false
+  }
+}
+
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') closeDetail()
 }
@@ -714,6 +817,7 @@ async function onSelectSk(value: string): Promise<void> {
   view.value = { bbox, zoom }
   mapRef.value?.fitBbox(bbox)
   await load(bbox, zoom)
+  if (metric.value !== 'none') void onMetric(metric.value)
 }
 
 function onSearchSelect(result: { name: string; farm_name: string }): void {
@@ -1057,6 +1161,33 @@ onBeforeUnmount(() => {
           >
             Rute Surveyor
           </button>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-sm font-semibold text-gray-900">Analitik</h2>
+        <div class="mt-3 space-y-2">
+          <Select
+            :model-value="metric"
+            :options="metricOptions"
+            aria-label="Metrik choropleth"
+            @update:model-value="onMetric"
+          />
+          <p v-if="metricLoading" class="text-[11px] text-gray-500">Memuat metrik…</p>
+          <p v-if="metricError" class="text-xs text-red-600">{{ metricError }}</p>
+          <ul v-if="metric !== 'none'" class="space-y-0.5">
+            <li
+              v-for="item in metricLegend"
+              :key="item.label"
+              class="flex items-center gap-1.5 text-[11px] text-gray-600"
+            >
+              <span
+                class="inline-block size-3 rounded-sm border border-black/10"
+                :style="{ backgroundColor: item.color }"
+              />
+              <span>{{ item.label }}</span>
+            </li>
+          </ul>
         </div>
       </section>
 

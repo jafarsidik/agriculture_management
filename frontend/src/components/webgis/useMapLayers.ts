@@ -320,6 +320,35 @@ export function useMapLayers(map: MapLibreMap, defs: LayerDef[] = LAYER_DEFS) {
         lastData.set(sourceId, state.data)
       }
 
+      if (state.kind === 'choropleth') {
+        addLayerIfNeeded(`overlay-${state.id}-fill`, {
+          type: 'fill',
+          source: sourceId,
+          paint: {
+            'fill-color': [
+              'step',
+              ['get', 'bucket'],
+              '#f3f4f6',
+              1,
+              '#fde68a',
+              2,
+              '#fbbf24',
+              3,
+              '#f97316',
+              4,
+              '#dc2626',
+            ],
+            'fill-opacity': 0.55,
+          },
+        })
+        addLayerIfNeeded(`overlay-${state.id}-outline`, {
+          type: 'line',
+          source: sourceId,
+          paint: { 'line-color': '#334155', 'line-width': 1 },
+        })
+        continue
+      }
+
       if (state.kind === 'measure') {
         addLayerIfNeeded(`overlay-${state.id}-fill`, {
           type: 'fill',

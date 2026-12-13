@@ -11,7 +11,7 @@ export interface MapLayerState {
 }
 
 /** Jenis overlay non-data (bukan bagian panel layer WebGIS). */
-export type MapOverlayKind = 'surveyor' | 'route' | 'marker' | 'measure'
+export type MapOverlayKind = 'surveyor' | 'route' | 'marker' | 'measure' | 'choropleth'
 
 /** Overlay peta di luar empat layer data, mis. marker surveyor dan rute. */
 export interface MapOverlayState {

@@ -211,3 +211,21 @@ export async function bulkReviewValidation(
   })
   return data as { updated: number }
 }
+
+export interface PlotMetric {
+  id: string
+  name: string
+  area: number
+  target: number
+  planted: number
+  progress_pct: number
+  yield_kg: number
+  cost: number
+  cost_per_ha: number
+}
+
+/** Metrik per plot untuk choropleth (`gis.get_plot_metrics`). */
+export async function getPlotMetrics(farm = ''): Promise<{ plots: PlotMetric[] }> {
+  const data = await methodResource(apiMethod('gis', 'get_plot_metrics')).submit({ farm })
+  return data as { plots: PlotMetric[] }
+}
