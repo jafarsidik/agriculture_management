@@ -20,6 +20,7 @@
   "longitude",
   "boundary",
   "bbox",
+  "target_plants",
   "last_harvest_date",
   "notes"
  ],
@@ -112,6 +113,11 @@
    "fieldname": "bbox",
    "fieldtype": "Small Text",
    "label": "BBox"
+  },
+  {
+   "fieldname": "target_plants",
+   "fieldtype": "Int",
+   "label": "Target Tanaman"
   },
   {
    "fieldname": "last_harvest_date",

@@ -172,11 +172,11 @@ def issue_bearer_token(user):
     return token
 
 
-def active_sk_names(surveyor):
+def active_farm_names(surveyor):
     return frappe.get_all(
         "Penugasan",
         filters={"surveyor": surveyor, "status": "Berjalan"},
-        pluck="sk_rehab_das",
+        pluck="farm",
     )
 
 
@@ -184,7 +184,7 @@ def current_assignment(surveyor):
     rows = frappe.get_all(
         "Penugasan",
         filters={"surveyor": surveyor, "status": "Berjalan"},
-        fields=["sk_rehab_das", "wilayah", "periode", "creation"],
+        fields=["farm", "wilayah", "periode", "creation"],
         order_by="creation desc",
         limit_page_length=1,
     )
@@ -193,18 +193,18 @@ def current_assignment(surveyor):
     rows = frappe.get_all(
         "Penugasan",
         filters={"surveyor": surveyor},
-        fields=["sk_rehab_das", "wilayah", "periode", "creation"],
+        fields=["farm", "wilayah", "periode", "creation"],
         order_by="creation desc",
         limit_page_length=1,
     )
     return rows[0] if rows else None
 
 
-def next_tanaman_kode(petak):
-    base = f"TNM-{petak}"
+def next_plant_kode(farm_plot):
+    base = f"PG-{farm_plot}"
     for _attempt in range(5):
         candidate = f"{base}-{frappe.generate_hash(length=6).upper()}"
-        if not frappe.db.exists("Tanaman", candidate):
+        if not frappe.db.exists("Plant Geotag", candidate):
             return candidate
     frappe.throw("Gagal membuat kode tanaman unik.", frappe.ValidationError)
 

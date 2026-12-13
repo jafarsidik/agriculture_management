@@ -89,18 +89,18 @@ def login_device(username, password, device_id, device_info=None):
     assignment = _mobile.current_assignment(surveyor["name"])
     company = province = kabupaten = ""
     if assignment:
-        sk = frappe.db.get_value(
-            "SK Rehab DAS",
-            assignment["sk_rehab_das"],
-            ["sk_ippkh", "provinsi", "kabupaten"],
+        farm = frappe.db.get_value(
+            "Farm",
+            assignment["farm"],
+            ["farm_name", "province", "location", "perizinan"],
             as_dict=True,
         )
-        if sk:
-            province = cstr(sk.provinsi)
-            kabupaten = cstr(sk.kabupaten)
-            if sk.sk_ippkh:
+        if farm:
+            province = cstr(farm.province)
+            kabupaten = cstr(farm.location)
+            if farm.perizinan:
                 company = cstr(
-                    frappe.db.get_value("SK IPPKH", sk.sk_ippkh, "entitas") or ""
+                    frappe.db.get_value("Perizinan", farm.perizinan, "entitas") or ""
                 )
 
     roles = frappe.get_roles(user.name)
@@ -152,119 +152,99 @@ def get_bundle(since=None):
     if not assignment:
         frappe.throw("Surveyor belum punya penugasan.", frappe.ValidationError)
 
-    sk_name = assignment["sk_rehab_das"]
-    sk = frappe.db.get_value(
-        "SK Rehab DAS",
+    sk_name = assignment["farm"]
+    sk = None
+    farm = frappe.db.get_value(
+        "Farm",
         sk_name,
-        ["nomor_sk", "sk_ippkh", "provinsi", "kabupaten"],
+        ["farm_name", "province", "location", "perizinan"],
         as_dict=True,
     )
     company = ""
-    if sk and sk.sk_ippkh:
-        company = cstr(frappe.db.get_value("SK IPPKH", sk.sk_ippkh, "entitas") or "")
+    if farm and farm.perizinan:
+        company = cstr(frappe.db.get_value("Perizinan", farm.perizinan, "entitas") or "")
 
-    blocks = frappe.get_all(
-        "Blok",
-        filters={"sk_rehab_das": sk_name},
-        fields=["name", "kode", "boundary", "bbox"],
+    plots = frappe.get_all(
+        "Farm Plot",
+        filters={"farm": sk_name},
+        fields=["name", "plot_name", "plot_code", "boundary", "bbox", "target_plants"],
         order_by="name asc",
         ignore_permissions=True,
     )
-    petaks = []
-    if blocks:
-        petaks = frappe.get_all(
-            "Petak",
-            filters={"blok": ["in", [row["name"] for row in blocks]]},
-            fields=["name", "kode", "blok", "jumlah_tanaman", "boundary"],
-            order_by="name asc",
+    plot_names = [row["name"] for row in plots]
+
+    planted_by_plot = {}
+    if plot_names:
+        for row in frappe.db.sql(
+            """
+            SELECT farm_plot, COUNT(*) AS total
+            FROM `tabPlant Geotag`
+            WHERE farm_plot IN %(plots)s AND IFNULL(status_validasi, '') != 'Ditolak'
+            GROUP BY farm_plot
+            """,
+            {"plots": tuple(plot_names)},
+            as_dict=True,
+        ):
+            planted_by_plot[row.farm_plot] = int(row.total)
+
+    plots_payload = []
+    for plot in plots:
+        boundary, boundary_error = _bundle_boundary(plot["boundary"])
+        plots_payload.append(
+            {
+                "id": plot["name"],
+                "name": cstr(plot["plot_code"] or plot["plot_name"]),
+                "boundary": boundary,
+                "boundary_error": boundary_error,
+                "target": int(plot["target_plants"] or 0),
+                "planted": planted_by_plot.get(plot["name"], 0),
+                "crop_id": None,
+            }
+        )
+
+    plants = []
+    if plot_names:
+        plants = frappe.get_all(
+            "Plant Geotag",
+            filters={
+                "farm_plot": ["in", plot_names],
+                "status_validasi": ["!=", "Ditolak"],
+            },
+            fields=["name", "farm_plot", "crop", "longitude", "latitude", "kondisi"],
+            order_by="modified desc",
+            limit_page_length=_mobile.MAX_BUNDLE_PLANTS,
             ignore_permissions=True,
         )
 
-    planted_by_petak = {
-        row["petak"]: row["total"]
-        for row in frappe.db.sql(
-            """
-            SELECT petak, COUNT(*) AS total
-            FROM `tabTanaman`
-            WHERE sk_rehab_das = %s AND IFNULL(status_validasi, '') != 'Ditolak' AND IFNULL(petak, '') != ''
-            GROUP BY petak
-            """,
-            (sk_name,),
-            as_dict=True,
-        )
-    }
-
-    petaks_by_block = {}
-    for petak in petaks:
-        planted = int(planted_by_petak.get(petak["name"], 0))
-        boundary, boundary_error = _bundle_boundary(petak["boundary"])
-        petaks_by_block.setdefault(petak["blok"], []).append(
-            {
-                "id": petak["name"],
-                "block_id": petak["blok"],
-                "name": cstr(petak["kode"]),
-                "boundary": boundary,
-                "boundary_error": boundary_error,
-                "target": int(petak["jumlah_tanaman"] or 0),
-                "planted": planted,
-            }
-        )
-
-    blocks_payload = []
-    for block in blocks:
-        boundary, boundary_error = _bundle_boundary(block["boundary"])
-        blocks_payload.append(
-            {
-                "id": block["name"],
-                "name": cstr(block["kode"]),
-                "boundary": boundary,
-                "boundary_error": boundary_error,
-                "petaks": petaks_by_block.get(block["name"], []),
-            }
-        )
-
-    plants = frappe.get_all(
-        "Tanaman",
-        filters={"sk_rehab_das": sk_name, "status_validasi": ["!=", "Ditolak"]},
-        fields=["name", "petak", "jenis_tanaman", "longitude", "latitude", "kondisi"],
-        order_by="modified desc",
-        limit_page_length=_mobile.MAX_BUNDLE_PLANTS,
+    crops = frappe.get_all(
+        "Crop",
+        fields=["name", "crop_name", "kategori"],
+        order_by="crop_name asc",
         ignore_permissions=True,
     )
 
-    plant_types = frappe.get_all(
-        "Jenis Tanaman",
-        fields=["name", "nama", "max_distance_m"],
-        order_by="nama asc",
-        ignore_permissions=True,
-    )
-
-    target_total = sum(int(petak["jumlah_tanaman"] or 0) for petak in petaks)
-    planted_total = sum(int(planted_by_petak.get(petak["name"], 0)) for petak in petaks)
+    target_total = sum(int(plot["target_plants"] or 0) for plot in plots)
+    planted_total = sum(planted_by_plot.get(plot["name"], 0) for plot in plots)
 
     bundle = {
         "assignment": {
-            "sk_rehab_das": sk_name,
+            "farm": sk_name,
             "company": company,
-            "province": cstr(sk.provinsi) if sk else "",
-            "kabupaten": cstr(sk.kabupaten) if sk else "",
+            "province": cstr(farm.province) if farm else "",
+            "kabupaten": cstr(farm.location) if farm else "",
             "logo_url": cstr(frappe.conf.get("geotag_das_logo_url") or ""),
             "logo_sha256": cstr(frappe.conf.get("geotag_das_logo_sha256") or ""),
         },
-        "blocks": blocks_payload,
-        "plant_types": [
-            {
-                "id": row["name"],
-                "name": row["nama"],
-                "max_distance_m": flt(row["max_distance_m"] or 3),
-            }
-            for row in plant_types
+        "plots": plots_payload,
+        "crops": [
+            {"id": row["name"], "name": row["crop_name"], "max_distance_m": 3}
+            for row in crops
         ],
         "existing_plants": [
             {
                 "id": row["name"],
-                "petak_id": cstr(row["petak"]),
-                "plant_type_id": cstr(row["jenis_tanaman"]),
+                "farm_plot_id": cstr(row["farm_plot"]),
+                "crop_id": cstr(row["crop"]),
                 "lat": flt(row["latitude"]),
                 "lon": flt(row["longitude"]),
                 "status": cstr(row["kondisi"]),
@@ -276,19 +256,19 @@ def get_bundle(since=None):
             "target": target_total,
             "planted": planted_total,
             "remaining": max(0, target_total - planted_total),
-            "by_petak": [
+            "by_plot": [
                 {
-                    "petak_id": petak["name"],
-                    "target": int(petak["jumlah_tanaman"] or 0),
-                    "planted": int(planted_by_petak.get(petak["name"], 0)),
+                    "plot_id": plot["name"],
+                    "target": int(plot["target_plants"] or 0),
+                    "planted": planted_by_plot.get(plot["name"], 0),
                 }
-                for petak in petaks
+                for plot in plots
             ],
         },
         "validation_settings": _mobile.validation_settings(),
         "server_time": _mobile.now_iso(),
     }
-    bundle["bundle_version"] = _bundle_version(sk_name, blocks, petaks, plants)
+    bundle["bundle_version"] = _bundle_version(sk_name, plots, plants)
     return bundle
 
 
@@ -311,12 +291,11 @@ def _json_or_empty(value):
     return value
 
 
-def _bundle_version(sk_name, blocks, petaks, plants):
+def _bundle_version(farm_name, plots, plants):
     payload = json.dumps(
         {
-            "sk": sk_name,
-            "blocks": [row["name"] for row in blocks],
-            "petaks": [row["name"] for row in petaks],
+            "farm": farm_name,
+            "plots": [row["name"] for row in plots],
             "plants": [row["name"] for row in plants],
         },
         sort_keys=True,
@@ -339,7 +318,7 @@ def sync_batch(items=None):
         frappe.throw(f"Maksimal {MAX_SYNC_ITEMS} item per batch.", frappe.ValidationError)
 
     surveyor = _mobile.resolve_surveyor()
-    sk_names = set(_mobile.active_sk_names(surveyor["name"]))
+    farm_names = set(_mobile.active_farm_names(surveyor["name"]))
     settings = _mobile.validation_settings()
 
     results = []
@@ -348,7 +327,7 @@ def sync_batch(items=None):
         # meninggalkan Tanaman setengah jadi yang mengunci client_uuid.
         frappe.db.savepoint("sync_item")
         try:
-            results.append(_sync_one(item, surveyor, sk_names, settings))
+            results.append(_sync_one(item, surveyor, farm_names, settings))
         except Exception:
             frappe.db.rollback(save_point="sync_item")
             client_uuid = cstr(item.get("client_uuid")).strip() if isinstance(item, dict) else ""
