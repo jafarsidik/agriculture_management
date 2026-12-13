@@ -7,9 +7,11 @@ Dijalankan dengan:
 
 import hashlib
 import json
+from io import BytesIO
 
 import frappe
 from frappe.tests import IntegrationTestCase
+from werkzeug.test import EnvironBuilder
 
 from agriculture_management.geotag_das.api import _mobile, gis, mobile
 from agriculture_management.geotag_das.api._utils import haversine_m, point_in_polygon
@@ -160,7 +162,21 @@ class MobileTestBase(IntegrationTestCase):
 	def tearDown(self):
 		frappe.db.rollback(save_point="mobile_test_case")
 		frappe.set_user("Administrator")
+		frappe.local.request = None
 		super().tearDown()
+
+	def _fake_request(self, client_uuid, index, total, data):
+		builder = EnvironBuilder(
+			method="POST",
+			data={
+				"client_uuid": client_uuid,
+				"chunk_index": str(index),
+				"total_chunks": str(total),
+				"data": (BytesIO(data), "chunk.bin"),
+			},
+		)
+		frappe.local.request = builder.get_request()
+		frappe.local.form_dict = frappe._dict(frappe.local.request.form)
 
 
 class TestLoginDevice(MobileTestBase):
@@ -298,6 +314,57 @@ class TestSyncBatch(MobileTestBase):
 			"results"
 		][0]
 		self.assertIn("plant_type_not_in_plot", row["reasons"])
+
+
+class TestUploadPhoto(MobileTestBase):
+	def _item(self, client_uuid, photo_bytes=b"foto-uji"):
+		return {
+			"client_uuid": client_uuid,
+			"doctype": "Plant Geotag",
+			"payload": {
+				"farm_plot_id": self.plot.name,
+				"crop_id": self.crop.name,
+				"captured_wall_time": "2026-11-24T08:15:00Z",
+				"lat": -2.95,
+				"lon": 114.05,
+				"accuracy_m": 4.5,
+				"dms": "02S 114E",
+				"distance_confirmed_m": 2,
+				"photo_sha256": hashlib.sha256(photo_bytes).hexdigest(),
+				"device_id": DEVICE_ID,
+				"mock_flagged": False,
+			},
+		}
+
+	def _accepted_plant(self, client_uuid, photo_bytes=b"foto-uji"):
+		row = mobile.sync_batch([self._item(client_uuid, photo_bytes)])["results"][0]
+		return row["server_name"]
+
+	def test_complete_upload_attaches_private_file(self):
+		plant_name = self._accepted_plant("uuid-photo-2", b"abcdefgh")
+		self._fake_request("uuid-photo-2", 0, 1, b"abcdefgh")
+		result = mobile.upload_photo()
+		self.assertTrue(result["complete"])
+		self.assertTrue(result["sha256_ok"])
+		doc = frappe.get_doc("Plant Geotag", plant_name)
+		self.assertTrue(doc.foto[0].foto)
+		file_doc = frappe.get_doc("File", {"file_url": doc.foto[0].foto})
+		self.assertTrue(file_doc.is_private)
+		self.assertEqual(file_doc.attached_to_name, plant_name)
+
+	def test_upload_before_metadata_reports_pending(self):
+		self._fake_request("uuid-photo-9", 0, 1, b"abcd")
+		result = mobile.upload_photo()
+		self.assertEqual(result["reason"], "metadata_pending")
+		self.assertFalse(result["complete"])
+
+	def test_hash_mismatch_fails(self):
+		self._accepted_plant("uuid-photo-1", b"abcdefgh")
+		self._fake_request("uuid-photo-1", 0, 1, b"data-salah")
+		result = mobile.upload_photo()
+		self.assertFalse(result["complete"])
+		self.assertFalse(result["sha256_ok"])
+		self.assertEqual(result["reason"], "sha256_mismatch")
 
 
 class TestMobileHooks(IntegrationTestCase):

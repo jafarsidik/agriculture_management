@@ -559,7 +559,7 @@ def upload_photo():
         frappe.throw("File chunk 'data' wajib diunggah.", frappe.ValidationError)
     data = uploaded.read()
 
-    owner = frappe.db.get_value("Tanaman", {"client_uuid": client_uuid}, "name")
+    owner = frappe.db.get_value("Plant Geotag", {"client_uuid": client_uuid}, "name")
     if not owner:
         reasons = _mobile.rejected_reasons(client_uuid)
         if reasons:
@@ -576,7 +576,7 @@ def upload_photo():
             "complete": False,
             "reason": "metadata_pending",
         }
-    if frappe.db.get_value("Tanaman", owner, "owner") != frappe.session.user:
+    if frappe.db.get_value("Plant Geotag", owner, "owner") != frappe.session.user:
         frappe.throw("Foto bukan milik pengguna ini.", frappe.PermissionError)
 
     progress = _store_chunk(client_uuid, chunk_index, total_chunks, data)
@@ -626,10 +626,10 @@ def _finalize_photo(client_uuid):
         with open(os.path.join(path, name), "rb") as handle:
             parts.append(handle.read())
     content = b"".join(parts)
-    plant_name = frappe.db.get_value("Tanaman", {"client_uuid": client_uuid}, "name")
+    plant_name = frappe.db.get_value("Plant Geotag", {"client_uuid": client_uuid}, "name")
     row = frappe.db.get_value(
         "Foto Tanaman",
-        {"parent": plant_name, "parenttype": "Tanaman", "client_uuid": client_uuid},
+        {"parent": plant_name, "parenttype": "Plant Geotag", "client_uuid": client_uuid},
         ["name", "sha256"],
         as_dict=True,
     )
@@ -646,7 +646,7 @@ def _finalize_photo(client_uuid):
             "reason": "sha256_mismatch",
         }
 
-    plant = frappe.get_doc("Tanaman", plant_name)
+    plant = frappe.get_doc("Plant Geotag", plant_name)
     child = next(item for item in plant.foto if item.client_uuid == client_uuid)
     if child.foto:
         _mobile.remove_chunk_dir(client_uuid)
@@ -666,7 +666,7 @@ def _finalize_photo(client_uuid):
             "file_name": f"{client_uuid}{suffix}",
             "is_private": 1,
             "content": content,
-            "attached_to_doctype": "Tanaman",
+            "attached_to_doctype": "Plant Geotag",
             "attached_to_name": plant_name,
         }
     ).insert(ignore_permissions=True)
