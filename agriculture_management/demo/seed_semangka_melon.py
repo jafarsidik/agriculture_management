@@ -56,39 +56,63 @@ def ins(doc):
 	)
 
 
+def goc(doctype, filters, doc):
+	"""Get-or-create master: reuse existing record to satisfy unique fields."""
+	name = frappe.db.get_value(doctype, filters, "name")
+	if name:
+		return frappe.get_doc(doctype, name)
+	return ins(doc)
+
+
 def run():
 	if frappe.db.exists("Farm", {"farm_code": MARKER_CODE}):
 		print("Seed dilewati: data studi kasus semangka/melon sudah ada.")
 		return
 
-	# ── Master ──────────────────────────────────────────────
-	customer = ins({"doctype": "Customer", "customer_name": "PT Agro Nusantara"})
-	supplier = ins({"doctype": "Supplier", "supplier_name": "CV Sarana Tani"})
-	perizinan = ins(
+	# ── Master (get-or-create, idempoten) ───────────────────
+	customer = goc(
+		"Customer",
+		{"customer_name": "PT Agro Nusantara"},
+		{"doctype": "Customer", "customer_name": "PT Agro Nusantara"},
+	)
+	supplier = goc(
+		"Supplier",
+		{"supplier_name": "CV Sarana Tani"},
+		{"doctype": "Supplier", "supplier_name": "CV Sarana Tani"},
+	)
+	perizinan = goc(
+		"Perizinan",
+		{"nomor_sk": "LAHAN-JABAR-2026"},
 		{
 			"doctype": "Perizinan",
 			"nomor_sk": "LAHAN-JABAR-2026",
 			"jenis": "Lainnya",
 			"entitas": "PT Agro Nusantara",
 			"luas_ha": 50,
-		}
+		},
 	)
 
 	soil = {}
 	for name, texture in [("Andosol", "Loamy"), ("Latosol", "Clay"), ("Regosol", "Sandy")]:
-		soil[name] = ins(
-			{"doctype": "Soil Type", "soil_type_name": name, "texture": texture}
+		soil[name] = goc(
+			"Soil Type",
+			{"soil_type_name": name},
+			{"doctype": "Soil Type", "soil_type_name": name, "texture": texture},
 		).name
 
-	crop_cat = ins(
-		{"doctype": "Crop Category", "category_name": "Hortikultura"}
+	crop_cat = goc(
+		"Crop Category",
+		{"category_name": "Hortikultura"},
+		{"doctype": "Crop Category", "category_name": "Hortikultura"},
 	).name
 	crops = {}
 	for name, code, days, expected in [
 		("Semangka", "CRP-SEMANGKA", 70, 20000),
 		("Melon", "CRP-MELON", 65, 18000),
 	]:
-		crops[name] = ins(
+		crops[name] = goc(
+			"Crop",
+			{"crop_code": code},
 			{
 				"doctype": "Crop",
 				"crop_name": name,
@@ -98,7 +122,7 @@ def run():
 				"growth_duration": days,
 				"expected_yield": expected,
 				"yield_unit": "Kg",
-			}
+			},
 		).name
 
 	input_cats = {}
@@ -107,8 +131,10 @@ def run():
 		("Pupuk", "Fertilizer"),
 		("Pestisida", "Pesticide"),
 	]:
-		input_cats[itype] = ins(
-			{"doctype": "Farm Input Category", "category_name": name, "input_type": itype}
+		input_cats[itype] = goc(
+			"Farm Input Category",
+			{"category_name": name},
+			{"doctype": "Farm Input Category", "category_name": name, "input_type": itype},
 		).name
 
 	inputs = {}
@@ -119,7 +145,9 @@ def run():
 		("Pupuk Kandang", "IN-KANDANG", "Fertilizer", 3000),
 		("Pestisida", "IN-PEST", "Pesticide", 85000),
 	]:
-		inputs[code] = ins(
+		inputs[code] = goc(
+			"Farm Input",
+			{"input_code": code},
 			{
 				"doctype": "Farm Input",
 				"input_name": name,
@@ -130,7 +158,7 @@ def run():
 				"default_uom": "Kg",
 				"supplier": supplier.name,
 				"min_stock": 10,
-			}
+			},
 		).name
 
 	activity_types = {}
@@ -141,35 +169,43 @@ def run():
 		("Penyemprotan", "Pesticide Application"),
 		("Panen", "Harvesting"),
 	]:
-		activity_types[cat] = ins(
+		activity_types[cat] = goc(
+			"Farm Activity Type",
+			{"activity_name": name},
 			{
 				"doctype": "Farm Activity Type",
 				"activity_name": name,
 				"activity_category": cat,
-			}
+			},
 		).name
 
 	equip_cat = {}
 	for name in ["Alat Berat", "Pompa", "Alat Semprot"]:
-		equip_cat[name] = ins(
-			{"doctype": "Equipment Category", "equipment_category": name}
+		equip_cat[name] = goc(
+			"Equipment Category",
+			{"equipment_category": name},
+			{"doctype": "Equipment Category", "equipment_category": name},
 		).name
 
 	grades = {}
 	for name, code, mult in [("Grade A", "A", 1.2), ("Grade B", "B", 1.0)]:
-		grades[code] = ins(
+		grades[code] = goc(
+			"Harvest Grade",
+			{"grade_code": code},
 			{
 				"doctype": "Harvest Grade",
 				"grade_name": name,
 				"grade_code": code,
 				"price_multiplier": mult,
-			}
+			},
 		).name
 
 	workers = []
 	for i in range(1, 7):
 		workers.append(
-			ins(
+			goc(
+				"Farm Worker",
+				{"worker_code": f"WRK-DEMO-{i}"},
 				{
 					"doctype": "Farm Worker",
 					"worker_name": f"Pekerja {i}",
@@ -183,7 +219,7 @@ def run():
 					"hourly_rate": 15000,
 					"overtime_rate": 22500,
 					"status": "Active",
-				}
+				},
 			).name
 		)
 
