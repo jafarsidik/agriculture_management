@@ -4,3 +4,4 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+agriculture_management.patches.v1_0.consolidate_rehab_into_agriculture

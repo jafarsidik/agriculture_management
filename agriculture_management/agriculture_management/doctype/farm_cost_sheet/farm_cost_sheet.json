@@ -28,7 +28,8 @@
   "gross_profit",
   "profit_margin",
   "roi",
-  "notes"
+  "notes",
+  "amended_from"
  ],
  "fields": [
   {
@@ -67,7 +68,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Crop",
-   "options": "Farm Plot",
+   "options": "Crop",
    "reqd": 1
   },
   {
@@ -201,12 +202,23 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Farm Cost Sheet",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
- "modified": "2026-04-28 20:46:28.062848",
+ "modified": "2026-12-13 17:20:00.000000",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Farm Cost Sheet",

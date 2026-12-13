@@ -1,22 +1,14 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # See license.txt
 
-# import frappe
-from frappe.tests import IntegrationTestCase
+import frappe
+from frappe.tests import UnitTestCase
 
 
-# On IntegrationTestCase, the doctype test records and all
-# link-field test record dependencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+class TestFarmPlot(UnitTestCase):
+	"""Schema tests for Farm Plot geometry fields."""
 
-
-
-class IntegrationTestFarmPlot(IntegrationTestCase):
-	"""
-	Integration tests for FarmPlot.
-	Use this class for testing interactions between multiple components.
-	"""
-
-	pass
+	def test_farm_plot_has_geometry_fields(self):
+		meta = frappe.get_meta("Farm Plot")
+		assert meta.has_field("boundary")
+		assert meta.has_field("bbox")

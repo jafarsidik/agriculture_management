@@ -18,6 +18,9 @@
   "irrigation_type",
   "latitude",
   "longitude",
+  "boundary",
+  "bbox",
+  "target_plants",
   "last_harvest_date",
   "notes"
  ],
@@ -99,6 +102,22 @@
    "fieldname": "longitude",
    "fieldtype": "Float",
    "label": "GPS Longitude"
+  },
+  {
+   "fieldname": "boundary",
+   "fieldtype": "Code",
+   "label": "Boundary (GeoJSON)",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "bbox",
+   "fieldtype": "Small Text",
+   "label": "BBox"
+  },
+  {
+   "fieldname": "target_plants",
+   "fieldtype": "Int",
+   "label": "Target Tanaman"
   },
   {
    "fieldname": "last_harvest_date",

@@ -19,6 +19,9 @@
   "total_revenue",
   "total_cost",
   "gross_profit",
+  "target_plants",
+  "realized_plants",
+  "progress_percent",
   "description"
  ],
  "fields": [
@@ -112,6 +115,21 @@
    "fieldname": "gross_profit",
    "fieldtype": "Currency",
    "label": "Gross Profit"
+  },
+  {
+   "fieldname": "target_plants",
+   "fieldtype": "Int",
+   "label": "Target Tanaman"
+  },
+  {
+   "fieldname": "realized_plants",
+   "fieldtype": "Int",
+   "label": "Realisasi Tanaman"
+  },
+  {
+   "fieldname": "progress_percent",
+   "fieldtype": "Percent",
+   "label": "Progres (%)"
   },
   {
    "fieldname": "description",

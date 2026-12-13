@@ -1,0 +1,1 @@
+"""Endpoint kustom Geotag DAS (whitelisted Frappe methods)."""

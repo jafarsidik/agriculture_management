@@ -11,15 +11,15 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "agriculture_management",
-# 		"logo": "/assets/agriculture_management/logo.png",
-# 		"title": "Agriculture Management",
-# 		"route": "/agriculture_management",
-# 		"has_permission": "agriculture_management.api.permission.has_app_permission"
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "agriculture_management",
+		"logo": "/assets/agriculture_management/LogoAgricultureFix.png",
+		"title": "Agriculture Management",
+		"route": "/desk/agriculture-management",
+		#"has_permission": "agriculture_management.api.permission.has_app_permission"
+	}
+]
 
 # Includes in <head>
 # ------------------
@@ -155,9 +155,9 @@ scheduler_events = {
 # 	],
  	"daily": [
 # 		"agriculture_management.tasks.daily",
-        "agriculture_management.tasks.check_maintenance_due",		
-        "agriculture_management.tasks.fetch_weather_data",		
-        "agriculture_management.tasks.check_low_stock",
+	"agriculture_management.tasks.check_maintenance_due",		
+	"agriculture_management.tasks.fetch_weather_data",		
+	"agriculture_management.tasks.check_low_stock",
 	],
 # 	"hourly": [
 # 		"agriculture_management.tasks.hourly"
@@ -259,3 +259,35 @@ scheduler_events = {
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+website_route_rules = [
+	{"from_route": "/agriculture-management/<path:app_path>", "to_route": "agriculture-management"},
+	{"from_route": "/agriculture-management", "to_route": "agriculture-management"},
+	{"from_route": "/share/<path:app_path>", "to_route": "share"},
+]
+
+# Geotag DAS API
+# --------------
+# Frontend memanggil namespace `geotag_das.api.*`. Implementasinya berada di
+# app `hse_qita` (aplikasi yang benar-benar terpasang di site) agar Frappe mau
+# memuatnya; nama method publik dipertahankan lewat override berikut.
+override_whitelisted_methods = {
+	"geotag_das.api.gis.get_features": "agriculture_management.geotag_das.api.gis.get_features",
+	"geotag_das.api.gis.get_feature_detail": "agriculture_management.geotag_das.api.gis.get_feature_detail",
+	"geotag_das.api.gis.get_devices": "agriculture_management.geotag_das.api.gis.get_devices",
+	"geotag_das.api.gis.review_validation": "agriculture_management.geotag_das.api.gis.review_validation",
+	"geotag_das.api.gis.get_surveyor_live": "agriculture_management.geotag_das.api.gis.get_surveyor_live",
+	"geotag_das.api.gis.get_surveyor_route": "agriculture_management.geotag_das.api.gis.get_surveyor_route",
+	"geotag_das.api.gis.get_surveyor_sessions": "agriculture_management.geotag_das.api.gis.get_surveyor_sessions",
+	"geotag_das.api.gis.import_boundary": "agriculture_management.geotag_das.api.gis.import_boundary",
+	"geotag_das.api.gis.import_status": "agriculture_management.geotag_das.api.gis.import_status",
+	"geotag_das.api.dashboard.get_progress": "agriculture_management.geotag_das.api.dashboard.get_progress",
+	"geotag_das.api.dashboard.get_overview": "agriculture_management.geotag_das.api.dashboard.get_overview",
+	"geotag_das.api.surveyor.decide_device": "agriculture_management.geotag_das.api.surveyor.decide_device",
+	"geotag_das.api.report.export_status": "agriculture_management.geotag_das.api.report.export_status",
+	"geotag_das.api.share.get_public_view": "agriculture_management.geotag_das.api.share.get_public_view",
+	"geotag_das.api.share.get_public_features": "agriculture_management.geotag_das.api.share.get_public_features",
+	"geotag_das.api.auth.login_device": "agriculture_management.geotag_das.api.mobile.login_device",
+	"geotag_das.api.mobile.get_bundle": "agriculture_management.geotag_das.api.mobile.get_bundle",
+	"geotag_das.api.mobile.sync_batch": "agriculture_management.geotag_das.api.mobile.sync_batch",
+	"geotag_das.api.mobile.upload_photo": "agriculture_management.geotag_das.api.mobile.upload_photo",
+}

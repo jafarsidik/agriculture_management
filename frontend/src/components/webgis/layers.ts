@@ -1,0 +1,150 @@
+import type { MapLayerId } from '@/api/gis'
+import type { ListFilter } from '@/api/types'
+
+/** Satu baris legenda: label nilai + warna yang dipakai di peta. */
+export interface LayerLegendItem {
+  label: string
+  color: string
+}
+
+/**
+ * Definisi statis sebuah layer peta. Warna, legenda, dan aturan filter parent
+ * berasal dari satu sumber ini agar konsisten di peta, legenda, dan kueri.
+ */
+export interface LayerDef {
+  id: MapLayerId
+  label: string
+  doctype: string
+  geometry: 'point' | 'polygon'
+  /** Warna yang dipakai Maplibre (dari properti fitur). */
+  color(properties: Record<string, unknown>): string
+  /** Properti yang menentukan warna untuk ekspresi `match` Maplibre; null = warna tetap. */
+  colorField: string | null
+  /** Warna garis tepi poligon; bawaan abu-abu gelap. */
+  outlineColor?: string
+  /** `false` = poligon tanpa fill (mis. Farm Plot: garis di atas Farm). */
+  fill?: boolean
+  legend: LayerLegendItem[]
+  /** Filter parent berdasarkan Farm/Plot terpilih; `null` = tanpa filter. */
+  filters(parent: string | null): ListFilter[]
+  /** Field yang boleh difilter lewat dropdown. */
+  filterFields: string[]
+}
+
+const FALLBACK_COLOR = '#6b7280'
+
+/** Warna cadangan saat nilai properti tak ada di legenda. */
+export const COLOR_FALLBACK = FALLBACK_COLOR
+
+/** Urutan warna untuk daftar nilai (kondisi/status) + legenda. */
+interface ColorScale {
+  colorFor(properties: Record<string, unknown>): string
+  legend: LayerLegendItem[]
+}
+
+/** Bangun skala warna dari peta nilai → warna; legenda dari sumber yang sama. */
+function colorScale(
+  field: string,
+  entries: Array<[value: string, color: string]>,
+): ColorScale {
+  const map = new Map(entries)
+  return {
+    colorFor: (properties) => map.get(String(properties[field])) ?? FALLBACK_COLOR,
+    legend: entries.map(([label, color]) => ({ label, color })),
+  }
+}
+
+/** Warna tetap untuk layer tanpa kategori. */
+function constantColor(color: string, label: string): ColorScale {
+  return {
+    colorFor: () => color,
+    legend: [{ label, color }],
+  }
+}
+
+const FARM_COLORS = colorScale('status', [
+  ['Active', '#16a34a'],
+  ['Inactive', '#6b7280'],
+  ['Fallow', '#f59e0b'],
+])
+
+const PLANT_COLORS = colorScale('kondisi', [
+  ['Baik', '#16a34a'],
+  ['Tumbuh', '#84cc16'],
+  ['Sedang', '#f59e0b'],
+  ['Mati', '#dc2626'],
+])
+
+const PLOT_COLORS = constantColor('#0ea5e9', 'Batas plot')
+
+const WAYPOINT_COLORS = constantColor('#7c3aed', 'Waypoint')
+
+const DEVICE_COLORS = constantColor('#ef4444', 'Perangkat')
+
+/** Definisi kelima layer, urut sesuai tampilan di panel. */
+export const LAYER_DEFS: LayerDef[] = [
+  {
+    id: 'farm',
+    label: 'Farm',
+    doctype: 'Farm',
+    geometry: 'polygon',
+    color: FARM_COLORS.colorFor,
+    colorField: 'status',
+    legend: FARM_COLORS.legend,
+    filters: () => [],
+    filterFields: ['status'],
+  },
+  {
+    id: 'farm_plot',
+    label: 'Farm Plot',
+    doctype: 'Farm Plot',
+    geometry: 'polygon',
+    color: PLOT_COLORS.colorFor,
+    colorField: null,
+    fill: false,
+    outlineColor: PLOT_COLORS.legend[0].color,
+    legend: PLOT_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: [],
+  },
+  {
+    id: 'plant_geotag',
+    label: 'Tanaman',
+    doctype: 'Plant Geotag',
+    geometry: 'point',
+    color: PLANT_COLORS.colorFor,
+    colorField: 'kondisi',
+    legend: PLANT_COLORS.legend,
+    filters: () => [],
+    filterFields: ['kondisi', 'status_validasi', 'crop'],
+  },
+  {
+    id: 'waypoint',
+    label: 'Waypoint',
+    doctype: 'Waypoint',
+    geometry: 'point',
+    color: WAYPOINT_COLORS.colorFor,
+    colorField: null,
+    legend: WAYPOINT_COLORS.legend,
+    filters: () => [],
+    filterFields: [],
+  },
+  {
+    id: 'device',
+    label: 'Perangkat',
+    doctype: 'Device',
+    geometry: 'point',
+    color: DEVICE_COLORS.colorFor,
+    colorField: null,
+    legend: DEVICE_COLORS.legend,
+    filters: () => [],
+    filterFields: [],
+  },
+]
+
+/** Definisi layer berdasarkan id (dijamin ada). */
+export function layerDef(id: MapLayerId): LayerDef {
+  const def = LAYER_DEFS.find((item) => item.id === id)
+  if (!def) throw new Error(`Layer peta tidak dikenal: ${id}`)
+  return def
+}

@@ -23,6 +23,10 @@
   "country",
   "latitude",
   "longitude",
+  "section_break_geo",
+  "boundary",
+  "bbox",
+  "perizinan",
   "notes"
  ],
  "fields": [
@@ -136,6 +140,28 @@
    "fieldname": "farm_image",
    "fieldtype": "Attach Image",
    "label": "Farm Image"
+  },
+  {
+   "fieldname": "section_break_geo",
+   "fieldtype": "Section Break",
+   "label": "Geospasial & Legalitas"
+  },
+  {
+   "fieldname": "boundary",
+   "fieldtype": "Code",
+   "label": "Boundary (GeoJSON)",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "bbox",
+   "fieldtype": "Small Text",
+   "label": "BBox"
+  },
+  {
+   "fieldname": "perizinan",
+   "fieldtype": "Link",
+   "label": "Perizinan",
+   "options": "Perizinan"
   },
   {
    "fieldname": "notes",

@@ -9,6 +9,7 @@
   "crop_name",
   "crop_code",
   "crop_category",
+  "kategori",
   "scientific_name",
   "season_type",
   "growth_duration",
@@ -54,6 +55,12 @@
    "label": "Crop Category",
    "options": "Crop Category",
    "reqd": 1
+  },
+  {
+   "fieldname": "kategori",
+   "fieldtype": "Select",
+   "label": "Kategori",
+   "options": "\nKayu Keras\nKayu Cepat Tumbuh\nMPTS"
   },
   {
    "fieldname": "column_break_ixzu",

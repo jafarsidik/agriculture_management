@@ -1,0 +1,137 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "field:kode",
+ "creation": "2026-12-13 10:05:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "kode",
+  "farm_plot",
+  "crop",
+  "kondisi",
+  "status_validasi",
+  "column_break_plant",
+  "latitude",
+  "longitude",
+  "waktu_tanam",
+  "device",
+  "client_uuid",
+  "section_break_plant_foto",
+  "foto"
+ ],
+ "fields": [
+  {
+   "fieldname": "kode",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Kode",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "farm_plot",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Farm Plot",
+   "options": "Farm Plot",
+   "reqd": 1
+  },
+  {
+   "fieldname": "crop",
+   "fieldtype": "Link",
+   "label": "Crop",
+   "options": "Crop"
+  },
+  {
+   "fieldname": "kondisi",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kondisi",
+   "options": "\nBaik\nTumbuh\nSedang\nMati"
+  },
+  {
+   "default": "Perlu Review",
+   "fieldname": "status_validasi",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status Validasi",
+   "options": "Perlu Review\nDisetujui\nDitolak"
+  },
+  {
+   "fieldname": "column_break_plant",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "6"
+  },
+  {
+   "fieldname": "waktu_tanam",
+   "fieldtype": "Datetime",
+   "label": "Waktu Tanam"
+  },
+  {
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "label": "Device",
+   "options": "Device"
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "unique": 1
+  },
+  {
+   "fieldname": "section_break_plant_foto",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "foto",
+   "fieldtype": "Table",
+   "label": "Foto",
+   "options": "Foto Tanaman"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-13 10:05:00.000000",
+ "modified_by": "Administrator",
+ "module": "Agriculture Management",
+ "name": "Plant Geotag",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "kode"
+}

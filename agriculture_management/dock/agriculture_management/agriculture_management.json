@@ -1,0 +1,40 @@
+{
+ "app": "agriculture_management",
+ "creation": "2026-12-13 16:51:18.436356",
+ "docstatus": 0,
+ "doctype": "Dock",
+ "idx": 0,
+ "items": [
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "home",
+   "link_to": "Agriculture Management",
+   "link_type": "Workspace",
+   "title": "Home"
+  },
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "chart",
+   "link_to": "Reporting",
+   "link_type": "Workspace",
+   "title": "Reporting"
+  },
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "book-open",
+   "link_type": "URL",
+   "title": "Documentation",
+   "url": "/desk/agriculture-docs"
+  }
+ ],
+ "modified": "2026-12-13 16:51:18.436356",
+ "modified_by": "Administrator",
+ "mount_on": "",
+ "name": "agriculture_management",
+ "owner": "Administrator",
+ "standard": 1,
+ "user": ""
+}
