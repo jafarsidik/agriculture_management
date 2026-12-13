@@ -165,13 +165,13 @@ def _section(label, icon):
 def _ensure_sidebar():
 	items = [_link("Home", "Workspace", WORKSPACE, indent=0)]
 	groups = {
-		"Eksekutif": ["Farm Management Summary", "Cost Breakdown Analysis", "Budget vs Actual", "Cost per Ha Kg Trend", "Farm Profitability"],
-		"Produksi": ["Harvest Summary Report", "Crop Yield Analysis", "Planting Register", "Harvest Grade Quality", "Land Utilization", "Crop Season Progress"],
-		"Keuangan": ["Sales Revenue Report", "Sales by Customer Crop", "AR Payment Status", "Farm Expense Recap", "Procurement Register"],
-		"Tenaga Kerja": ["Labor Cost Recap", "Worker Productivity"],
-		"Inventori": ["Input Stock Balance Report", "Stock Movement Ledger", "Input Consumption vs Stock", "Input Usage and Cost"],
-		"Alat": ["Equipment Utilization", "Equipment Maintenance History"],
-		"Lapangan": ["Farm Activity Cost", "Irrigation Summary"],
+		"Executive": ["Farm Management Summary", "Cost Breakdown Analysis", "Budget vs Actual", "Cost per Ha Kg Trend", "Farm Profitability"],
+		"Production": ["Harvest Summary Report", "Crop Yield Analysis", "Planting Register", "Harvest Grade Quality", "Land Utilization", "Crop Season Progress"],
+		"Finance": ["Sales Revenue Report", "Sales by Customer Crop", "AR Payment Status", "Farm Expense Recap", "Procurement Register"],
+		"Labor": ["Labor Cost Recap", "Worker Productivity"],
+		"Inventory": ["Input Stock Balance Report", "Stock Movement Ledger", "Input Consumption vs Stock", "Input Usage and Cost"],
+		"Equipment": ["Equipment Utilization", "Equipment Maintenance History"],
+		"Field Operations": ["Farm Activity Cost", "Irrigation Summary"],
 		"WebGIS": ["Plant Geotag Validation", "Surveyor Productivity"],
 		"Master": ["Farm and Plot Master", "Perizinan Register"],
 	}
@@ -198,7 +198,7 @@ def _ensure_sidebar():
 
 def _ensure_workspace():
 	chart_rows = [{"chart_name": name, "label": name} for name, *_ in CHARTS]
-	links = [{"hidden": 0, "is_query_report": 0, "label": "Laporan", "link_count": len(REPORTS), "link_type": "DocType", "onboard": 0, "type": "Card Break"}]
+	links = [{"hidden": 0, "is_query_report": 0, "label": "Reports", "link_count": len(REPORTS), "link_type": "DocType", "onboard": 0, "type": "Card Break"}]
 	for report, _ref in REPORTS:
 		links.append(
 			{
@@ -217,7 +217,7 @@ def _ensure_workspace():
 	for name, *_ in CHARTS:
 		content.append({"id": "chart-" + name.replace(" ", "-").lower(), "type": "chart", "data": {"chart_name": name, "col": 6}})
 	content.append({"id": "rpt-spacer", "type": "spacer", "data": {"col": 12}})
-	content.append({"id": "rpt-reports", "type": "card", "data": {"card_name": "Laporan", "col": 12}})
+	content.append({"id": "rpt-reports", "type": "card", "data": {"card_name": "Reports", "col": 12}})
 
 	data = {
 		"doctype": "Workspace",

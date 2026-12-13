@@ -15,11 +15,12 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Home",
-   "link_to": "Agriculture Management",
    "link_type": "Workspace",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Agriculture Management",
+   "icon": "home"
   },
   {
    "added": 0,
@@ -30,7 +31,7 @@
    "indent": 1,
    "is_default_module": 0,
    "keep_closed": 1,
-   "label": "Peta & Wilayah",
+   "label": "Mapping & Area",
    "link_type": "DocType",
    "open_in_new_tab": 1,
    "show_arrow": 0,
@@ -45,11 +46,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm",
-   "link_to": "Farm",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm"
   },
   {
    "added": 0,
@@ -60,11 +61,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Plot",
-   "link_to": "Farm Plot",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Plot"
   },
   {
    "added": 0,
@@ -75,11 +76,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Plant Geotag",
-   "link_to": "Plant Geotag",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Plant Geotag"
   },
   {
    "added": 0,
@@ -90,11 +91,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Waypoint",
-   "link_to": "Waypoint",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Waypoint"
   },
   {
    "added": 0,
@@ -105,7 +106,7 @@
    "indent": 1,
    "is_default_module": 0,
    "keep_closed": 1,
-   "label": "Lapangan",
+   "label": "Field Operations",
    "link_type": "DocType",
    "open_in_new_tab": 1,
    "show_arrow": 0,
@@ -120,11 +121,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Surveyor",
-   "link_to": "Surveyor",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Surveyor"
   },
   {
    "added": 0,
@@ -135,11 +136,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Device",
-   "link_to": "Device",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Device"
   },
   {
    "added": 0,
@@ -150,11 +151,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Penugasan",
-   "link_to": "Penugasan",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Penugasan"
   },
   {
    "added": 0,
@@ -165,11 +166,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Sesi Surveyor",
-   "link_to": "Sesi Surveyor",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Sesi Surveyor"
   },
   {
    "added": 0,
@@ -180,7 +181,7 @@
    "indent": 1,
    "is_default_module": 0,
    "keep_closed": 1,
-   "label": "WebGIS & Legalitas",
+   "label": "WebGIS & Legal",
    "link_type": "DocType",
    "open_in_new_tab": 1,
    "show_arrow": 0,
@@ -194,12 +195,28 @@
    "indent": 1,
    "is_default_module": 0,
    "keep_closed": 0,
+   "label": "WebGIS",
+   "link_type": "URL",
+   "open_in_new_tab": 1,
+   "show_arrow": 0,
+   "type": "Link",
+   "icon": "map",
+   "url": "/agriculture-management/webgis"
+  },
+  {
+   "added": 0,
+   "child": 1,
+   "collapsible": 1,
+   "hidden": 0,
+   "indent": 1,
+   "is_default_module": 0,
+   "keep_closed": 0,
    "label": "Share WebGIS",
-   "link_to": "Share WebGIS",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Share WebGIS"
   },
   {
    "added": 0,
@@ -210,11 +227,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Export Job",
-   "link_to": "Export Job",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Export Job"
   },
   {
    "added": 0,
@@ -225,11 +242,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Perizinan",
-   "link_to": "Perizinan",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Perizinan"
   },
   {
    "added": 0,
@@ -240,7 +257,7 @@
    "indent": 1,
    "is_default_module": 0,
    "keep_closed": 1,
-   "label": "Transaksi",
+   "label": "Transactions",
    "link_type": "DocType",
    "open_in_new_tab": 1,
    "show_arrow": 0,
@@ -255,11 +272,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Planting Record",
-   "link_to": "Planting Record",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Planting Record"
   },
   {
    "added": 0,
@@ -270,11 +287,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Activity",
-   "link_to": "Farm Activity",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Activity"
   },
   {
    "added": 0,
@@ -285,11 +302,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Harvest Record",
-   "link_to": "Harvest Record",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Harvest Record"
   },
   {
    "added": 0,
@@ -300,11 +317,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Purchase Order",
-   "link_to": "Farm Purchase Order",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Purchase Order"
   },
   {
    "added": 0,
@@ -315,11 +332,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Sales Order",
-   "link_to": "Farm Sales Order",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Sales Order"
   },
   {
    "added": 0,
@@ -330,11 +347,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Cost Sheet",
-   "link_to": "Farm Cost Sheet",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Cost Sheet"
   },
   {
    "added": 0,
@@ -345,11 +362,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Input Stock Record",
-   "link_to": "Input Stock Record",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Input Stock Record"
   },
   {
    "added": 0,
@@ -360,11 +377,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Input Stock Balance",
-   "link_to": "Input Stock Balance",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Input Stock Balance"
   },
   {
    "added": 0,
@@ -375,11 +392,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Equipment Maintenance",
-   "link_to": "Equipment Maintenance",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Equipment Maintenance"
   },
   {
    "added": 0,
@@ -390,11 +407,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Labor Attendance",
-   "link_to": "Labor Attendance",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Labor Attendance"
   },
   {
    "added": 0,
@@ -405,11 +422,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Irrigation Log",
-   "link_to": "Irrigation Log",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Irrigation Log"
   },
   {
    "added": 0,
@@ -420,11 +437,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Expense",
-   "link_to": "Farm Expense",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Expense"
   },
   {
    "added": 0,
@@ -435,11 +452,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Pest and Disease Log",
-   "link_to": "Pest and Disease Log",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Pest and Disease Log"
   },
   {
    "added": 0,
@@ -465,11 +482,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm",
-   "link_to": "Farm",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm"
   },
   {
    "added": 0,
@@ -480,11 +497,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Plot",
-   "link_to": "Farm Plot",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Plot"
   },
   {
    "added": 0,
@@ -495,11 +512,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Crop",
-   "link_to": "Crop",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Crop"
   },
   {
    "added": 0,
@@ -510,11 +527,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Crop Season",
-   "link_to": "Crop Season",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Crop Season"
   },
   {
    "added": 0,
@@ -525,11 +542,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Input",
-   "link_to": "Farm Input",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Input"
   },
   {
    "added": 0,
@@ -540,11 +557,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Equipment",
-   "link_to": "Farm Equipment",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Equipment"
   },
   {
    "added": 0,
@@ -555,11 +572,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Worker",
-   "link_to": "Farm Worker",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Worker"
   },
   {
    "added": 0,
@@ -585,11 +602,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Soil Type",
-   "link_to": "Soil Type",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Soil Type"
   },
   {
    "added": 0,
@@ -600,11 +617,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Crop Category",
-   "link_to": "Crop Category",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Crop Category"
   },
   {
    "added": 0,
@@ -615,11 +632,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Activity Type",
-   "link_to": "Farm Activity Type",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Activity Type"
   },
   {
    "added": 0,
@@ -630,11 +647,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Farm Input Category",
-   "link_to": "Farm Input Category",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Farm Input Category"
   },
   {
    "added": 0,
@@ -645,11 +662,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Harvest Grade",
-   "link_to": "Harvest Grade",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Harvest Grade"
   },
   {
    "added": 0,
@@ -660,11 +677,11 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Equipment Category",
-   "link_to": "Equipment Category",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Equipment Category"
   },
   {
    "added": 0,
@@ -675,14 +692,14 @@
    "is_default_module": 0,
    "keep_closed": 0,
    "label": "Agriculture Settings",
-   "link_to": "Agriculture Settings",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
-   "type": "Link"
+   "type": "Link",
+   "link_to": "Agriculture Settings"
   }
  ],
- "modified": "2026-12-13 17:00:00.000000",
+ "modified": "2026-12-13 20:30:00.000000",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",
