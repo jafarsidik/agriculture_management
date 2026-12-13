@@ -273,6 +273,7 @@ website_route_rules = [
 override_whitelisted_methods = {
 	"geotag_das.api.gis.get_features": "agriculture_management.geotag_das.api.gis.get_features",
 	"geotag_das.api.gis.get_feature_detail": "agriculture_management.geotag_das.api.gis.get_feature_detail",
+	"geotag_das.api.gis.get_devices": "agriculture_management.geotag_das.api.gis.get_devices",
 	"geotag_das.api.gis.review_validation": "agriculture_management.geotag_das.api.gis.review_validation",
 	"geotag_das.api.gis.get_surveyor_live": "agriculture_management.geotag_das.api.gis.get_surveyor_live",
 	"geotag_das.api.gis.get_surveyor_route": "agriculture_management.geotag_das.api.gis.get_surveyor_route",
