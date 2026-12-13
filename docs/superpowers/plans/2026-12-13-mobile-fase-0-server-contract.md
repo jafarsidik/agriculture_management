@@ -16,7 +16,7 @@
 - All `frappe.db.sql` uses parameterized `%(key)s` bindings — no f-strings/`.format()`.
 - Server and mobile client ship in lockstep; mobile payload keys are `farm_plot_id` / `crop_id`.
 - New idempotency key on every syncable doctype is `client_uuid` (Data, unique).
-- Backend test runner: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`.
+- Backend test runner: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`.
 - After any backend Python change: restart web by `kill -TERM <gunicorn master pid>` then `bench --site dev16.local clear-cache` (bench execute hides real errors; read the full log's first traceback).
 - Reject reasons are Bahasa-facing codes; unknown doctype stays terminal (`unsupported_doctype`).
 
@@ -53,7 +53,7 @@ def test_syncable_doctypes_have_unique_client_uuid():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: FAIL — `field is None` for `Farm Activity`.
 
 - [ ] **Step 3: Implement the field**
@@ -62,7 +62,7 @@ Add a `client_uuid` field (fieldtype `Data`, `unique: 1`, `read_only: 1`, `no_co
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
@@ -96,7 +96,7 @@ def test_farm_has_owner_user():
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: FAIL — `field is None`.
 
 - [ ] **Step 3: Implement the field**
@@ -105,7 +105,7 @@ Add `owner_user` (Link, options `User`, in the main/owner section, near `owner_n
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
@@ -149,7 +149,7 @@ def test_duplicate_is_per_doctype(mobile_ctx):
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: FAIL — `Plant Geotag` path still hard-codes the doctype gate (or the registry does not exist).
 
 - [ ] **Step 3: Implement the registry**
@@ -158,7 +158,7 @@ Refactor `_sync_one`: after validating `client_uuid`, look up `handler = _SYNC_H
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: PASS (all existing `test_mobile_api` cases still pass).
 
 - [ ] **Step 5: Restart web + clear cache**
@@ -218,7 +218,7 @@ def test_farm_activity_foreign_farm_rejected(mobile_ctx):
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: FAIL — `Farm Activity` still reports `unsupported_doctype`.
 
 - [ ] **Step 3: Implement `_sync_farm_activity`**
@@ -227,7 +227,7 @@ Expected: FAIL — `Farm Activity` still reports `unsupported_doctype`.
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: PASS.
 
 - [ ] **Step 5: Restart web + clear cache, then commit**
@@ -279,7 +279,7 @@ def test_harvest_record_missing_required_link_rejected(mobile_ctx):
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: FAIL — `unsupported_doctype`.
 
 - [ ] **Step 3: Implement `_sync_harvest_record`**
@@ -288,7 +288,7 @@ Expected: FAIL — `unsupported_doctype`.
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: PASS.
 
 - [ ] **Step 5: Restart web + clear cache, then commit**
@@ -329,7 +329,7 @@ def test_farmer_with_no_farms_gets_empty_bundle(mobile_ctx):
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: FAIL — `KeyError: 'role'` / bundle still surveyor-shaped.
 
 - [ ] **Step 3: Implement the branch**
@@ -338,7 +338,7 @@ At the top of `get_bundle`, resolve `owned = frappe.get_all("Farm", filters={"ow
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `bench --site dev16.local run-tests --module agriculture_management.geotag_das.tests.test_mobile_api`
+Run: `bench --site dev16.local run-tests --module agriculture_management.field_api.tests.test_mobile_api`
 Expected: PASS (surveyor cases unchanged, `role` present).
 
 - [ ] **Step 5: Restart web + clear cache, then commit**
