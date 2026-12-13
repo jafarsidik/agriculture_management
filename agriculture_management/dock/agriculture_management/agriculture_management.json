@@ -1,6 +1,6 @@
 {
  "app": "agriculture_management",
- "creation": "2026-12-13 16:16:29.397716",
+ "creation": "2026-12-13 16:41:58.992791",
  "docstatus": 0,
  "doctype": "Dock",
  "idx": 0,
@@ -11,15 +11,15 @@
    "icon": "home",
    "link_to": "Agriculture Management",
    "link_type": "Workspace",
-   "title": "Agriculture Management"
+   "title": "Home"
   },
   {
    "added": 1,
    "hidden": 0,
-   "icon": "book-open",
+   "icon": "map",
    "link_type": "URL",
-   "title": "Dokumentasi",
-   "url": "/desk/agriculture-docs"
+   "title": "WebGIS",
+   "url": "/agriculture-management/webgis"
   },
   {
    "added": 1,
@@ -28,9 +28,17 @@
    "link_to": "Reporting",
    "link_type": "Workspace",
    "title": "Reporting"
+  },
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "book-open",
+   "link_type": "URL",
+   "title": "Dokumentasi",
+   "url": "/desk/agriculture-docs"
   }
  ],
- "modified": "2026-12-13 16:16:29.397716",
+ "modified": "2026-12-13 16:41:58.992791",
  "modified_by": "Administrator",
  "mount_on": "",
  "name": "agriculture_management",

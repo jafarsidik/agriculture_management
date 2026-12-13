@@ -10,7 +10,7 @@
     <a href="#alat" data-target="alat">7. Alat &amp; Pemeliharaan</a>
     <a href="#biaya" data-target="biaya">8. Biaya, Irigasi &amp; Hama</a>
     <a href="#kpi" data-target="kpi">9. Cost Sheet &amp; KPI</a>
-    <a href="#laporan" data-target="laporan">10. Laporan</a>
+    <a href="#laporan" data-target="laporan">10. Laporan &amp; Reporting</a>
     <a href="#webgis" data-target="webgis">11. WebGIS &amp; Peta Publik</a>
     <a href="#mobile" data-target="mobile">12. Aplikasi Mobile</a>
     <a href="#demo" data-target="demo">13. Data Demo</a>
@@ -27,11 +27,18 @@
     </p>
 
     <h2 id="akses">1. Akses &amp; Navigasi</h2>
-    <ul>
-      <li>Buka <code>/agriculture-management</code> untuk WebGIS (setelah login).</li>
-      <li>Seluruh data master &amp; transaksi dikelola lewat sidebar Desk <b>Agriculture Management</b>:
-        <b>Peta &amp; Wilayah</b>, <b>Lapangan</b>, <b>WebGIS &amp; Legalitas</b>, <b>Transaksi</b>, <b>Master Data</b>, <b>Setup</b>.</li>
-    </ul>
+    <p><b>Dock</b> aplikasi berisi 4 pintu masuk:</p>
+    <table>
+      <thead><tr><th>Dock</th><th>Membuka</th></tr></thead>
+      <tbody>
+        <tr><td><b>Home</b></td><td>Workspace Agriculture Management (master &amp; transaksi)</td></tr>
+        <tr><td><b>WebGIS</b></td><td>Peta interaktif <code>/agriculture-management/webgis</code></td></tr>
+        <tr><td><b>Reporting</b></td><td>Workspace Reporting (chart + 30 laporan)</td></tr>
+        <tr><td><b>Dokumentasi</b></td><td>Halaman ini (<code>/desk/agriculture-docs</code>)</td></tr>
+      </tbody>
+    </table>
+    <p>Data master &amp; transaksi dikelola lewat sidebar Desk <b>Agriculture Management</b>:
+      <b>Peta &amp; Wilayah</b>, <b>Lapangan</b>, <b>WebGIS &amp; Legalitas</b>, <b>Transaksi</b>, <b>Master Data</b>, <b>Setup</b>.</p>
 
     <h2 id="master">2. Master Data</h2>
     <table>
@@ -122,13 +129,28 @@
       <li>Tombol <b>Refresh Data</b> menarik ulang angka dari dokumen sumber.</li>
     </ul>
 
-    <h2 id="laporan">10. Laporan</h2>
-    <ul>
-      <li><b>Harvest Summary Report</b> — ringkasan panen.</li>
-      <li><b>Crop Yield Analysis</b> — estimasi vs aktual, yield/ha, revenue (chart).</li>
-      <li><b>Farm Profitability</b> — profitabilitas per kebun/musim.</li>
-      <li><b>Sales Revenue Report</b> — pendapatan penjualan.</li>
-    </ul>
+    <h2 id="laporan">10. Laporan &amp; Reporting</h2>
+    <p><b>Reporting</b> punya shell sendiri: item dock <b>Reporting</b> membuka Workspace Reporting yang
+      menampilkan <b>chart lebih dulu</b> (Panen per Kebun, Pendapatan per Kebun, Biaya per Kebun,
+      Status Validasi Tanaman, Luas Kebun per Status), lalu kartu <b>Laporan</b>. Sidebar Reporting
+      dikelompokkan menjadi 9 grup.</p>
+    <table>
+      <thead><tr><th>Grup</th><th>Laporan</th></tr></thead>
+      <tbody>
+        <tr><td><b>Eksekutif</b></td><td>Farm Management Summary · Cost Breakdown Analysis · Budget vs Actual · Cost per Ha Kg Trend · Farm Profitability</td></tr>
+        <tr><td><b>Produksi</b></td><td>Harvest Summary Report · Crop Yield Analysis · Planting Register · Harvest Grade Quality · Land Utilization · Crop Season Progress</td></tr>
+        <tr><td><b>Keuangan</b></td><td>Sales Revenue Report · Sales by Customer Crop · AR Payment Status · Farm Expense Recap · Procurement Register</td></tr>
+        <tr><td><b>Tenaga Kerja</b></td><td>Labor Cost Recap · Worker Productivity</td></tr>
+        <tr><td><b>Inventori</b></td><td>Input Stock Balance Report · Stock Movement Ledger · Input Consumption vs Stock · Input Usage and Cost</td></tr>
+        <tr><td><b>Alat</b></td><td>Equipment Utilization · Equipment Maintenance History</td></tr>
+        <tr><td><b>Lapangan</b></td><td>Farm Activity Cost · Irrigation Summary</td></tr>
+        <tr><td><b>WebGIS</b></td><td>Plant Geotag Validation · Surveyor Productivity</td></tr>
+        <tr><td><b>Master</b></td><td>Farm and Plot Master · Perizinan Register</td></tr>
+      </tbody>
+    </table>
+    <p>Setiap laporan mendukung filter (Farm/Plot/Crop/Season/Periode) dan export (Excel/CSV/PDF).
+      Filter <b>Include Draft</b> aktif secara default agar data draft (termasuk data demo) ikut tampil;
+      matikan untuk hanya menampilkan data yang sudah submitted.</p>
 
     <h2 id="webgis">11. WebGIS &amp; Peta Publik</h2>
     <h4>Layer</h4>
