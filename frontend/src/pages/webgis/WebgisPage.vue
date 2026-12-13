@@ -10,9 +10,7 @@ import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
 import MapExtras from '@/components/webgis/controls/MapExtras.vue'
 import MeasureTool from '@/components/webgis/controls/MeasureTool.vue'
-import NdviPanel from '@/components/webgis/controls/NdviPanel.vue'
 import SearchBox from '@/components/webgis/controls/SearchBox.vue'
-import SpatialQuery from '@/components/webgis/controls/SpatialQuery.vue'
 import { layerDef } from '@/components/webgis/layers'
 import { useMapData } from '@/components/webgis/useMapData'
 import { useMeasure } from '@/components/webgis/useMeasure'
@@ -23,8 +21,6 @@ import type {
   MapMoveEvent,
   MapOverlayState,
   MapSelection,
-  SpatialHit,
-  SpatialMode,
 } from '@/components/webgis/types'
 import {
   getFeatureDetail,
@@ -42,12 +38,6 @@ import { searchFarm as searchSkList, farmExtent as skExtent, farmRegionRows as s
 import { useSessionStore } from '@/stores/session'
 import { friendlyError } from '@/utils/errors'
 import type { CollectionStats } from '@/utils/geojson'
-import {
-  featureCentroid,
-  featureName,
-  featuresContaining,
-  featuresWithin,
-} from '@/utils/spatial'
 import type { ListFilter } from '@/api/types'
 import type { BboxTuple } from '@/utils/geo'
 
@@ -93,7 +83,6 @@ const mapKey = ref(0)
 /** Tata letak sidebar: sembunyikan/ringkas/ubah lebar. */
 const mapWrapRef = ref<HTMLElement | null>(null)
 const sidebarOpen = ref(true)
-const compact = ref(false)
 const sidebarWidth = ref(320)
 const wide = ref(true)
 let mediaQuery: MediaQueryList | null = null
@@ -114,15 +103,6 @@ const anchor = ref<{ x: number; y: number } | null>(null)
 const hover = ref<MapHover | null>(null)
 const status = ref('')
 const mode = ref<MapMode>('browse')
-
-/** Kueri spasial sisi klien atas fitur yang sudah dimuat pada tampilan ini. */
-const spatialMode = ref<SpatialMode | null>(null)
-const spatialRadius = ref(500)
-const spatialPoint = ref<[number, number] | null>(null)
-const spatialResults = ref<SpatialHit[]>([])
-const spatialHint = ref<string | null>(null)
-/** Layer titik yang dipakai mode "sekitar" (poligon tidak punya satu titik). */
-const POINT_LAYERS: MapLayerId[] = ['plant_geotag', 'waypoint']
 
 const reviewOpen = ref(false)
 const reviewTarget = ref<{ doctype: string; name: string } | null>(null)
@@ -456,85 +436,8 @@ function retryDetail(): void {
   if (selection.value) void loadDetail(selection.value)
 }
 
-function onMapClick(lngLat: [number, number]): void {
-  if (mode.value === 'spatial') {
-    runSpatialQuery(lngLat)
-    return
-  }
-  if (mode.value === 'browse') closeDetail()
-}
-
-/** Jalankan kueri spasial atas fitur yang sudah dimuat (tidak memuat data baru). */
-function runSpatialQuery(point: [number, number]): void {
-  spatialPoint.value = point
-  const hits: SpatialHit[] = []
-  for (const layer of layers.value) {
-    const data = layer.data
-    if (!layer.visible || !data) continue
-    if (spatialMode.value === 'identify') {
-      for (const feature of featuresContaining(data.features, point)) {
-        hits.push({
-          layer: layer.id,
-          name: featureName(feature),
-          doctype: layerDef(layer.id).doctype,
-          lngLat: featureCentroid(feature) ?? point,
-        })
-      }
-    } else if (spatialMode.value === 'nearby' && POINT_LAYERS.includes(layer.id)) {
-      for (const item of featuresWithin(data.features, point, spatialRadius.value)) {
-        hits.push({
-          layer: layer.id,
-          name: featureName(item.feature),
-          doctype: layerDef(layer.id).doctype,
-          lngLat: featureCentroid(item.feature) ?? point,
-          distanceMeters: item.distanceMeters,
-        })
-      }
-    }
-  }
-  spatialResults.value = hits
-}
-
-function onSpatialMode(next: SpatialMode | null): void {
-  spatialMode.value = next
-  spatialResults.value = []
-  spatialPoint.value = null
-  spatialHint.value =
-    next === 'nearby' ? 'Fitur titik (tanaman, perangkat) yang termuat pada radius ini.' : null
-  mode.value = next ? 'spatial' : 'browse'
-  if (next) closeDetail()
-}
-
-function onSpatialRadius(meters: number): void {
-  spatialRadius.value = meters
-  if (spatialPoint.value) runSpatialQuery(spatialPoint.value)
-}
-
-function clearSpatial(): void {
-  spatialMode.value = null
-  spatialResults.value = []
-  spatialPoint.value = null
-  spatialHint.value = null
-  if (mode.value === 'spatial') mode.value = 'browse'
-}
-
-function onSpatialSelect(hit: SpatialHit): void {
-  mapRef.value?.flyTo?.(hit.lngLat, 16)
-  void loadDetail({
-    layer: hit.layer,
-    name: hit.name,
-    doctype: hit.doctype,
-    lngLat: hit.lngLat,
-    featureId: hit.name,
-  })
-}
-
-function cancelMode(): void {
-  mode.value = 'browse'
-  spatialMode.value = null
-  spatialResults.value = []
-  spatialPoint.value = null
-  spatialHint.value = null
+function onMapClick(): void {
+  closeDetail()
 }
 
 function onLegendSelect(id: MapLayerId, label: string): void {
@@ -576,9 +479,7 @@ async function onReviewDone(): Promise<void> {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== 'Escape') return
-  if (mode.value !== 'browse') cancelMode()
-  else closeDetail()
+  if (event.key === 'Escape') closeDetail()
 }
 
 async function onSelectSk(value: string): Promise<void> {
@@ -726,18 +627,8 @@ onBeforeUnmount(() => {
       v-show="sidebarOpen"
       :style="asideStyle"
       class="relative w-full shrink-0 space-y-5 overflow-y-auto border-b border-gray-200 p-4 lg:h-full lg:border-b-0 lg:border-r"
-      :class="compact ? 'lg:p-3' : ''"
     >
-      <div class="flex items-center justify-between gap-2">
-        <label class="flex items-center gap-1.5 text-[11px] text-gray-600">
-          <input
-            v-model="compact"
-            type="checkbox"
-            class="rounded border-gray-300"
-            aria-label="Mode ringkas"
-          />
-          Ringkas
-        </label>
+      <div class="flex justify-end">
         <button
           type="button"
           class="rounded border border-gray-300 px-2 py-0.5 text-[11px] font-medium text-gray-600 hover:bg-gray-50"
@@ -749,52 +640,19 @@ onBeforeUnmount(() => {
       </div>
 
       <section>
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-semibold text-gray-900">Layer</h2>
-          <span class="text-[11px] text-gray-500">
-            {{ layers.filter((layer) => layer.visible).length }} aktif
-          </span>
-        </div>
+        <h2 class="text-sm font-semibold text-gray-900">Layer</h2>
         <div class="mt-3">
           <LayerPanel
             :layers="layers"
             :stats-by-id="statsById"
             :surveyor-live="surveyorLive"
             :loading="layersLoading"
-            :compact="compact"
             @toggle-layer="onLayerToggle"
             @opacity-layer="onOpacityLayer"
             @zoom-layer="onZoomLayer"
             @legend-select="onLegendSelect"
             @toggle-overlay="onToggleOverlay"
           />
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-sm font-semibold text-gray-900">Kueri Spasial</h2>
-        <p class="mt-1 text-[11px] text-gray-500">
-          Kueri atas fitur yang sudah termuat pada tampilan ini.
-        </p>
-        <div class="mt-2">
-          <SpatialQuery
-            :active="spatialMode"
-            :radius="spatialRadius"
-            :results="spatialResults"
-            :query-point="spatialPoint"
-            :hint="spatialHint"
-            @set-mode="onSpatialMode"
-            @update:radius="onSpatialRadius"
-            @select="onSpatialSelect"
-            @clear="clearSpatial"
-          />
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-sm font-semibold text-gray-900">Analisis Lingkungan &amp; NDVI</h2>
-        <div class="mt-2">
-          <NdviPanel />
         </div>
       </section>
 
@@ -926,25 +784,6 @@ onBeforeUnmount(() => {
         @retry="retryDetail"
         @review="openReview"
       />
-
-      <div
-        v-if="mode !== 'browse'"
-        class="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 flex-col items-center gap-2"
-      >
-        <div
-          class="flex items-center gap-2 rounded-md bg-white/95 px-3 py-1.5 text-xs text-gray-700 shadow"
-          role="status"
-        >
-          <span>Klik peta untuk menjalankan kueri spasial</span>
-          <button
-            type="button"
-            class="rounded border border-gray-300 px-2 py-0.5 font-medium hover:bg-gray-50"
-            @click="cancelMode"
-          >
-            Batal
-          </button>
-        </div>
-      </div>
 
       <div
         v-if="hover"

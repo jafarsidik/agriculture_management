@@ -7,42 +7,30 @@ import {
 } from './layerCatalog'
 
 describe('webgis/layerCatalog', () => {
-  it('lima grup sesuai spec', () => {
-    expect(LAYER_GROUPS.map((group) => group.id)).toEqual([
-      'administratif',
-      'das',
-      'rehabilitasi',
-      'lingkungan',
-      'remote-sensing',
-    ])
-    for (const group of LAYER_GROUPS) {
-      expect(group.entries.length).toBeGreaterThan(0)
-    }
+  it('satu grup Pertanian', () => {
+    expect(LAYER_GROUPS.map((group) => group.id)).toEqual(['pertanian'])
+    expect(LAYER_GROUPS[0].label).toBe('Pertanian')
   })
 
-  it('grup rehabilitasi memuat layer data nyata', () => {
-    const ids = LAYER_GROUPS.find((g) => g.id === 'rehabilitasi')!.entries.map((e) => e.layer)
+  it('grup pertanian memuat layer data nyata', () => {
+    const ids = LAYER_GROUPS[0].entries.map((e) => e.layer).filter(Boolean)
     expect(ids).toContain('farm')
     expect(ids).toContain('farm_plot')
     expect(ids).toContain('plant_geotag')
+    expect(ids).toContain('waypoint')
+    expect(ids).toContain('device')
   })
 
-  it('setiap entri tanpa sumber nyata wajib punya alasan tidak tersedia', () => {
+  it('semua entri punya sumber nyata', () => {
     for (const group of LAYER_GROUPS) {
       for (const entry of group.entries) {
-        const hasSource = Boolean(entry.layer || entry.overlay)
-        if (!hasSource) {
-          expect(entry.unavailable, `${entry.id} harus punya alasan`).toBeTruthy()
-        }
-        // Entri tersedia tidak boleh sekaligus menyatakan unavailable.
-        if (hasSource) expect(entry.unavailable).toBeFalsy()
+        expect(isCatalogAvailable(entry), entry.id).toBe(true)
       }
     }
   })
 
-  it('isCatalogAvailable memisahkan nyata dan belum tersedia', () => {
-    expect(isCatalogAvailable(findCatalogEntry('rehab-farm')!)).toBe(true)
-    expect(isCatalogAvailable(findCatalogEntry('rs-ndvi')!)).toBe(false)
+  it('isCatalogAvailable membedakan nyata dan bukan', () => {
+    expect(isCatalogAvailable(findCatalogEntry('layer-farm')!)).toBe(true)
   })
 
   it('findCatalogEntry mengembalikan undefined untuk id asing', () => {
@@ -51,7 +39,7 @@ describe('webgis/layerCatalog', () => {
 
   it('hitung entri tersedia', () => {
     const { total, available } = availableCatalogCount()
-    expect(total).toBeGreaterThan(available)
+    expect(total).toBe(available)
     expect(available).toBeGreaterThanOrEqual(5)
   })
 })

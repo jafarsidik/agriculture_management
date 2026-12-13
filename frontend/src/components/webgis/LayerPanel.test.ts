@@ -16,23 +16,18 @@ const layers: MapLayerState[] = [
 ]
 
 describe('webgis/LayerPanel', () => {
-  it('menampilkan lima grup dan layer rehabilitasi nyata', () => {
+  it('menampilkan grup Pertanian dengan layer nyata', () => {
     const w = mount(LayerPanel, { props: { layers } })
     const text = w.text()
-    expect(text).toContain('Batas Administratif')
-    expect(text).toContain('Daerah Aliran Sungai')
     expect(text).toContain('Pertanian')
-    expect(text).toContain('Analisis Lingkungan')
-    expect(text).toContain('Penginderaan Jauh')
     expect(text).toContain('Farm')
+    expect(text).not.toContain('Daerah Aliran Sungai')
+    expect(text).not.toContain('Penginderaan Jauh')
+    expect(text).not.toContain('Belum tersedia')
   })
 
-  it('menandai layer yang belum tersedia dan tidak mengaktifkannya', () => {
+  it('punya checkbox untuk 5 layer data + 1 overlay surveyor', () => {
     const w = mount(LayerPanel, { props: { layers } })
-    expect(w.text()).toContain('Belum tersedia')
-    expect(w.text()).toContain('NDVI')
-    // Hanya entri nyata (4 layer data + 1 overlay surveyor) yang punya checkbox;
-    // entri "belum tersedia" tidak.
     expect(w.findAll('input[type="checkbox"]').length).toBe(6)
   })
 
