@@ -53,6 +53,35 @@ LAYER_FIELDS = {
         ["name", "kode", "nama", "tipe", "longitude", "latitude", "catatan"],
         "point",
     ),
+    "farm_activity": (
+        "Farm Activity",
+        [
+            "name",
+            "activity_type",
+            "farm",
+            "farm_plot",
+            "activity_date",
+            "status",
+            "longitude",
+            "latitude",
+        ],
+        "point",
+    ),
+    "harvest_record": (
+        "Harvest Record",
+        [
+            "name",
+            "crop",
+            "farm",
+            "farm_plot",
+            "harvest_date",
+            "status",
+            "total_net_weight",
+            "longitude",
+            "latitude",
+        ],
+        "point",
+    ),
 }
 
 
@@ -89,9 +118,91 @@ def _display_name(doctype, row):
         return cstr(g("kode") or g("name") or "")
     if doctype == "Waypoint":
         return cstr(g("nama") or g("kode") or g("name") or "")
+    if doctype == "Farm Activity":
+        return cstr(g("activity_type") or g("name") or "")
+    if doctype == "Harvest Record":
+        return cstr(g("crop") or g("name") or "")
     if doctype == "Device":
         return cstr(g("device_id") or g("name") or "")
     return cstr(g("name") or "")
+
+
+def _is_missing_coordinate(lng, lat):
+    """(0,0) dipakai sebagai sentinel data kosong pada data lama."""
+    return abs(lng) < 1e-9 and abs(lat) < 1e-9
+
+
+def _first_ring(boundary):
+    """Ring terluar dari GeoJSON Polygon/MultiPolygon (atau None)."""
+    if not isinstance(boundary, dict):
+        return None
+    coords = boundary.get("coordinates")
+    if isinstance(coords, list) and coords and isinstance(coords[0], list):
+        ring = coords[0]
+        if len(ring) > 0 and isinstance(ring[0], list):
+            return ring
+        # MultiPolygon: [[[ [x,y], ... ]]]
+        if ring and isinstance(ring[0], list) and ring[0] and isinstance(ring[0][0], list):
+            return ring[0]
+    return None
+
+
+def _plot_centroid(plot_name):
+    """Titik tengah plot untuk aktivitas tanpa koordinat: pusat bbox, lalu rata-rata ring."""
+    if not plot_name:
+        return None
+    row = frappe.db.get_value("Farm Plot", plot_name, ["boundary", "bbox"], as_dict=True)
+    if not row:
+        return None
+    box = valid_bbox(row.get("bbox"))
+    if box:
+        return [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
+    boundary = parse_json(row.get("boundary")) if row.get("boundary") else None
+    ring = _first_ring(boundary)
+    if not ring:
+        return None
+    try:
+        lon = sum(float(point[0]) for point in ring) / len(ring)
+        lat = sum(float(point[1]) for point in ring) / len(ring)
+    except (TypeError, ValueError, IndexError):
+        return None
+    return [lon, lat]
+
+
+def _translate_farm_filter(doctype, filters):
+    """Petakan filter `farm` ke kolom yang benar.
+
+    Plant Geotag tidak punya kolom `farm`; agar scope Farm/Provinsi konsisten,
+    terjemahkan `farm = X` / `farm in [..]` menjadi `farm_plot in [plot X]`.
+    """
+    if not isinstance(filters, (list, tuple)) or not filters:
+        return filters
+    farm_filter = None
+    rest = []
+    for item in filters:
+        if isinstance(item, (list, tuple)) and len(item) == 3 and item[0] == "farm":
+            farm_filter = item
+        else:
+            rest.append(item)
+    if farm_filter is None or doctype != "Plant Geotag":
+        return list(filters)
+
+    op, value = farm_filter[1], farm_filter[2]
+    if op == "=":
+        farms = [value]
+    elif op == "in":
+        farms = list(value or [])
+    else:
+        return list(filters)
+
+    plots = []
+    for farm in farms:
+        plots.extend(_plot_names_for_farm(farm))
+    if not plots:
+        rest.append(["farm_plot", "=", "__none__"])
+    else:
+        rest.append(["farm_plot", "in", plots])
+    return rest
 
 
 def collect_features(
@@ -113,6 +224,7 @@ def collect_features(
 
     doctype, default_fields, geometry = LAYER_FIELDS[layer]
     limit_value = clamp_limit(limit_value)
+    filters = _translate_farm_filter(doctype, filters)
     records = rows(
         doctype,
         fields or default_fields,
@@ -140,6 +252,13 @@ def collect_features(
 
         lng = flt(row.get("longitude"))
         lat = flt(row.get("latitude"))
+        # Aktivitas/panen boleh tidak menyimpan koordinat: pakai pusat plotnya.
+        if _is_missing_coordinate(lng, lat):
+            centroid = _plot_centroid(row.get("farm_plot"))
+            if centroid:
+                lng, lat = centroid
+        if _is_missing_coordinate(lng, lat):
+            continue
         if not point_in_bbox(lng, lat, box):
             continue
         props["posisi"] = [lng, lat]
@@ -272,6 +391,29 @@ def get_feature_detail(doctype, name):
             "status_validasi": _validasi_summary("Plant Geotag", plant_filter),
             "foto": [],
         }
+
+    if doctype in ("Farm Activity", "Harvest Record"):
+        data = doc.as_dict()
+        lng = flt(doc.get("longitude"))
+        lat = flt(doc.get("latitude"))
+        if _is_missing_coordinate(lng, lat):
+            centroid = _plot_centroid(doc.get("farm_plot"))
+            if centroid:
+                lng, lat = centroid
+        if not _is_missing_coordinate(lng, lat):
+            data["posisi"] = [lng, lat]
+        data["label"] = _display_name(doctype, doc)
+        data.setdefault("foto", [])
+        if doc.get("farm_plot"):
+            data["farm_plot_label"] = cstr(
+                frappe.db.get_value("Farm Plot", doc.get("farm_plot"), "plot_name")
+                or doc.get("farm_plot")
+            )
+        if doc.get("farm"):
+            data["farm_label"] = cstr(
+                frappe.db.get_value("Farm", doc.get("farm"), "farm_name") or doc.get("farm")
+            )
+        return data
 
     data = doc.as_dict()
     if doctype == "Waypoint":

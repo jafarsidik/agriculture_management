@@ -31,7 +31,9 @@
   "attachment",
   "quality_notes",
   "notes",
-  "client_uuid"
+  "client_uuid",
+  "latitude",
+  "longitude"
  ],
  "fields": [
   {
@@ -224,6 +226,18 @@
    "read_only": 1,
    "search_index": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "9"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "9"
   }
  ],
  "grid_page_length": 50,

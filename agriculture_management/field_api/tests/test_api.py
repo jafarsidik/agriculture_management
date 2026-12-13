@@ -184,6 +184,49 @@ class TestGisLayers(IntegrationTestCase):
 		names = [f["properties"]["plot_name"] for f in fc["features"]]
 		assert "PLOT-UJI" in names
 
+	def test_new_activity_layers_registered(self):
+		assert "farm_activity" in self.gis.LAYER_FIELDS
+		assert "harvest_record" in self.gis.LAYER_FIELDS
+
+	def _activity(self):
+		return frappe.get_doc(
+			{
+				"doctype": "Farm Activity",
+				"activity_type": "AGRI-TEST",
+				"farm": self.farm.name,
+				"farm_plot": self.plot.name,
+				"activity_date": "2026-12-13",
+				"status": "Completed",
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+
+	def test_farm_activity_layer_falls_back_to_plot_centroid(self):
+		activity = self._activity()
+		fc = self.gis.get_features(layer="farm_activity", bbox=BBOX, zoom=15)
+		props = {f["properties"]["name"]: f["properties"] for f in fc["features"]}
+		assert activity.name in props
+		# Tanpa lat/lon, aktivitas muncul di dalam batas plot (pusat plot).
+		pos = props[activity.name]["posisi"]
+		assert 114.0 <= pos[0] <= 114.1 and -3.0 <= pos[1] <= -2.9
+
+	def test_farm_filter_scopes_plant_geotag_through_plot(self):
+		matched = self.gis.get_features(
+			layer="plant_geotag", bbox=BBOX, zoom=15, filters=[["farm", "=", self.farm.name]]
+		)
+		assert "PG-UJI" in [f["properties"]["name"] for f in matched["features"]]
+		empty = self.gis.get_features(
+			layer="plant_geotag", bbox=BBOX, zoom=15, filters=[["farm", "=", "FARM-LAIN"]]
+		)
+		assert empty["features"] == []
+
+	def test_feature_detail_farm_activity(self):
+		activity = self._activity()
+		detail = self.gis.get_feature_detail("Farm Activity", activity.name)
+		assert detail["doctype"] == "Farm Activity"
+		pos = detail["posisi"]
+		assert 114.0 <= pos[0] <= 114.1 and -3.0 <= pos[1] <= -2.9
+		assert detail["farm_plot_label"]
+
 	def test_export_job_fields_use_farm(self):
 		from agriculture_management.field_api.api import report
 

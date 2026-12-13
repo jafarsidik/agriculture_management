@@ -41,9 +41,10 @@ describe('webgis/FeaturePanel', () => {
     expect(w.text()).toContain('Aman')
   })
 
-  it('menampilkan state kosong tanpa detail', () => {
+  it('tidak merender empty-state saat tidak ada detail (section Data disembunyikan induk)', () => {
     const w = mountPanel(null)
-    expect(w.text()).toContain('Belum ada fitur dipilih')
+    expect(w.text()).not.toContain('Belum ada fitur dipilih')
+    expect(w.text()).toBe('')
   })
 
   it('menampilkan aksi review/pindah sesuai kapabilitas dan tipe', async () => {

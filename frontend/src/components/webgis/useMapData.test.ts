@@ -61,7 +61,7 @@ describe('webgis/useMapData', () => {
   it('memuat layer terlihat dan menyimpan data', async () => {
     const data = useMapData()
     const p = data.load([99, -3, 101, -2], 11)
-    expect(api.calls.map((c) => c.layer)).toEqual(['farm_plot', 'plant_geotag'])
+    expect(api.calls.map((c) => c.layer)).toEqual(['farm_plot', 'plant_geotag', 'farm_activity'])
     api.calls.forEach((c) => c.resolve(collection))
     await p
     expect(data.layers.value.find((l) => l.id === 'farm_plot')?.data).toEqual(collection)
@@ -104,7 +104,7 @@ describe('webgis/useMapData', () => {
     const p = data.load([99, -3, 101, -2], 11)
     api.calls.forEach((c) => c.resolve(collection))
     await p
-    expect(api.calls.map((c) => c.layer)).toEqual(['plant_geotag'])
+    expect(api.calls.map((c) => c.layer)).toEqual(['plant_geotag', 'farm_activity'])
     expect(data.layers.value.find((l) => l.id === 'farm_plot')?.data).toBeNull()
   })
 
@@ -120,7 +120,7 @@ describe('webgis/useMapData', () => {
     await p0
 
     const p1 = data.load(bboxB, 11)
-    const pending = [...api.calls].slice(-2)
+    const pending = [...api.calls].slice(-3)
     const p2 = data.load(bboxA, 11)
 
     expect(pending.every((c) => c.aborted)).toBe(true)
@@ -141,7 +141,7 @@ describe('webgis/useMapData', () => {
 
     const p2 = data.reload()
     expect(api.calls.length).toBeGreaterThan(before)
-    expect(api.calls.at(-1)?.layer).toBe('plant_geotag')
+    expect(api.calls.at(-1)?.layer).toBe('farm_activity')
     api.calls.slice(before).forEach((c) => c.resolve(collection))
     await p2
   })

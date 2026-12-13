@@ -2,11 +2,13 @@ import { describe, it, expect } from 'vitest'
 import { LAYER_DEFS, layerDef } from './layers'
 
 describe('webgis/layers', () => {
-  it('lima layer agriculture dengan legenda', () => {
+  it('tujuh layer agriculture dengan legenda', () => {
     expect(LAYER_DEFS.map((d) => d.id)).toEqual([
       'farm',
       'farm_plot',
       'plant_geotag',
+      'farm_activity',
+      'harvest_record',
       'waypoint',
       'device',
     ])
@@ -21,10 +23,12 @@ describe('webgis/layers', () => {
     expect(layerDef('plant_geotag').colorField).toBe('kondisi')
   })
 
-  it('filter parent: plot mengikuti farm', () => {
+  it('filter parent: semua layer ber-farm mengikuti farm terpilih', () => {
     expect(layerDef('farm_plot').filters('FARM-1')).toEqual([['farm', '=', 'FARM-1']])
-    expect(layerDef('plant_geotag').filters('X')).toEqual([])
-    expect(layerDef('farm').filters('X')).toEqual([])
+    expect(layerDef('plant_geotag').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('farm_activity').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('harvest_record').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('farm').filters('X')).toEqual([['name', '=', 'X']])
     expect(layerDef('waypoint').filters('X')).toEqual([])
     expect(layerDef('device').filters('X')).toEqual([])
     for (const def of LAYER_DEFS) expect(def.filters(null)).toEqual([])

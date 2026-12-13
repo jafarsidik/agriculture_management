@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import EmptyState from '@/components/common/EmptyState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import LoadingState from '@/components/common/LoadingState.vue'
 import type { FeatureDetail, MapPhoto } from '@/api/gis'
@@ -102,12 +101,7 @@ const showReview = computed(
   <div>
     <LoadingState v-if="props.loading" label="Memuat detail..." />
     <ErrorState v-else-if="props.error" :message="props.error" />
-    <EmptyState
-      v-else-if="!props.detail"
-      title="Belum ada fitur dipilih"
-      note="Klik salah satu fitur di peta untuk melihat detailnya."
-    />
-    <div v-else class="space-y-3">
+    <div v-else-if="props.detail" class="space-y-3">
       <div>
         <p class="text-sm font-semibold text-gray-900">{{ props.detail.label ?? props.detail.name }}</p>
         <p v-if="props.detail.doctype" class="text-xs text-gray-500">

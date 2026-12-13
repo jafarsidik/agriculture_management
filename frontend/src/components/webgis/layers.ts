@@ -81,7 +81,11 @@ const WAYPOINT_COLORS = constantColor('#7c3aed', 'Waypoint')
 
 const DEVICE_COLORS = constantColor('#ef4444', 'Perangkat')
 
-/** Definisi kelima layer, urut sesuai tampilan di panel. */
+const ACTIVITY_COLORS = constantColor('#0891b2', 'Aktivitas Lapangan')
+
+const HARVEST_COLORS = constantColor('#d97706', 'Panen')
+
+/** Definisi layer, urut sesuai tampilan di panel. */
 export const LAYER_DEFS: LayerDef[] = [
   {
     id: 'farm',
@@ -91,7 +95,7 @@ export const LAYER_DEFS: LayerDef[] = [
     color: FARM_COLORS.colorFor,
     colorField: 'status',
     legend: FARM_COLORS.legend,
-    filters: () => [],
+    filters: (parent) => (parent ? [['name', '=', parent]] : []),
     filterFields: ['status'],
   },
   {
@@ -115,8 +119,30 @@ export const LAYER_DEFS: LayerDef[] = [
     color: PLANT_COLORS.colorFor,
     colorField: 'kondisi',
     legend: PLANT_COLORS.legend,
-    filters: () => [],
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
     filterFields: ['kondisi', 'status_validasi', 'crop'],
+  },
+  {
+    id: 'farm_activity',
+    label: 'Aktivitas Lapangan',
+    doctype: 'Farm Activity',
+    geometry: 'point',
+    color: ACTIVITY_COLORS.colorFor,
+    colorField: null,
+    legend: ACTIVITY_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: ['status'],
+  },
+  {
+    id: 'harvest_record',
+    label: 'Panen',
+    doctype: 'Harvest Record',
+    geometry: 'point',
+    color: HARVEST_COLORS.colorFor,
+    colorField: null,
+    legend: HARVEST_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: ['status'],
   },
   {
     id: 'waypoint',

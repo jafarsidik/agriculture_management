@@ -11,6 +11,8 @@ const layers: MapLayerState[] = [
   layerState({ id: 'farm', label: 'Farm' }),
   layerState({ id: 'farm_plot', label: 'Farm Plot' }),
   layerState({ id: 'plant_geotag', label: 'Plant Geotag' }),
+  layerState({ id: 'farm_activity', label: 'Aktivitas Lapangan' }),
+  layerState({ id: 'harvest_record', label: 'Panen' }),
   layerState({ id: 'waypoint', label: 'Waypoint' }),
   layerState({ id: 'device', label: 'Perangkat' }),
 ]
@@ -26,9 +28,9 @@ describe('webgis/LayerPanel', () => {
     expect(text).not.toContain('Belum tersedia')
   })
 
-  it('punya checkbox untuk 5 layer data + 1 overlay surveyor', () => {
+  it('punya checkbox untuk 7 layer data + 1 overlay surveyor', () => {
     const w = mount(LayerPanel, { props: { layers } })
-    expect(w.findAll('input[type="checkbox"]').length).toBe(6)
+    expect(w.findAll('input[type="checkbox"]').length).toBe(8)
   })
 
   it('memancarkan toggle, opasitas, dan zoom untuk layer nyata', async () => {

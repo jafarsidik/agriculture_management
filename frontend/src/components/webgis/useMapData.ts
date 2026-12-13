@@ -91,7 +91,7 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
     defs.map((def) => ({
       id: def.id,
       label: def.label,
-      visible: def.id === 'farm_plot' || def.id === 'plant_geotag',
+      visible: def.id === 'farm_plot' || def.id === 'plant_geotag' || def.id === 'farm_activity',
       opacity: 1,
       data: null,
     })),
@@ -114,16 +114,22 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
     return layers.value.find((layer) => layer.id === id)
   }
 
-  /** Layer yang difilter langsung oleh `sk_rehab_das` (bukan lewat `blok`). */
-  const SK_SCOPED_IDS: MapLayerId[] = ['farm_plot']
+  /** Filter cakupan Farm/Provinsi/Lokasi untuk layer yang punya konsep farm. */
+  function scopeFilters(def: LayerDef): ListFilter[] {
+    const scope = skScope.value
+    if (scope === null) return []
+    // Device tidak terikat farm; Waypoint tidak punya kolom farm.
+    if (def.id === 'device' || def.id === 'waypoint') return []
+    // Layer Farm difilter menurut namanya; layer lain menurut `farm` (Plant
+    // Geotag diterjemahkan server menjadi farm_plot).
+    if (def.id === 'farm') return [['name', 'in', scope]]
+    return [['farm', 'in', scope]]
+  }
 
   function filtersFor(def: LayerDef): ListFilter[] {
     let filters: ListFilter[]
     if (skScope.value !== null) {
-      // Filter wilayah/DAS: cakupan SK menggantikan filter parent tunggal.
-      filters = SK_SCOPED_IDS.includes(def.id)
-        ? [['farm', 'in', skScope.value]]
-        : def.filters(sk.value)
+      filters = scopeFilters(def)
     } else {
       filters = def.filters(sk.value)
     }

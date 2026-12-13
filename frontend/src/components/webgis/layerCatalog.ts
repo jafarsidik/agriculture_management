@@ -47,6 +47,18 @@ export const LAYER_GROUPS: LayerGroup[] = [
         layer: 'plant_geotag',
       },
       {
+        id: 'layer-aktivitas',
+        label: 'Aktivitas Lapangan',
+        description: 'Catatan aktivitas yang dikirim mobile (koordinat atau pusat plot).',
+        layer: 'farm_activity',
+      },
+      {
+        id: 'layer-panen',
+        label: 'Panen',
+        description: 'Catatan panen yang dikirim mobile (koordinat atau pusat plot).',
+        layer: 'harvest_record',
+      },
+      {
         id: 'layer-waypoint',
         label: 'Waypoint',
         description: 'Titik penanda lapangan.',

@@ -10,6 +10,7 @@ import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
 import MapExtras from '@/components/webgis/controls/MapExtras.vue'
 import MeasureTool from '@/components/webgis/controls/MeasureTool.vue'
+import MapLegendOverlay from '@/components/webgis/controls/MapLegendOverlay.vue'
 import SearchBox from '@/components/webgis/controls/SearchBox.vue'
 import { layerDef } from '@/components/webgis/layers'
 import { useMapData } from '@/components/webgis/useMapData'
@@ -239,7 +240,7 @@ let skToken = 0
 const sk = ref('')
 const skQuery = ref('')
 const skOptions = ref<Array<{ value: string; label: string }>>([
-  { value: '', label: 'Semua SK' },
+  { value: '', label: 'Semua Farm' },
 ])
 const kondisi = ref('')
 const validasi = ref('')
@@ -283,7 +284,7 @@ async function loadSkOptions(): Promise<void> {
       value: String(row.name ?? ''),
       label: `${String(row.farm_name ?? row.name ?? '')} — ${String(row.farm_code ?? '')}`,
     }))
-    skOptions.value = [{ value: '', label: 'Semua SK' }, ...options]
+    skOptions.value = [{ value: '', label: 'Semua Farm' }, ...options]
   } catch {
     // Daftar SK hanya pelengkap; pencarian tetap bisa dipakai.
   }
@@ -708,12 +709,12 @@ onBeforeUnmount(() => {
             class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
             @click="resetWilayah"
           >
-            Reset filter wilayah/DAS
+            Reset filter wilayah
           </button>
         </div>
       </section>
 
-      <section>
+      <section v-if="selection">
         <h2 class="text-sm font-semibold text-gray-900">Data</h2>
         <div class="mt-3">
           <FeaturePanel
@@ -784,6 +785,8 @@ onBeforeUnmount(() => {
         @retry="retryDetail"
         @review="openReview"
       />
+
+      <MapLegendOverlay :layers="layers" />
 
       <div
         v-if="hover"
