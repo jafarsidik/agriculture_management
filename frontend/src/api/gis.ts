@@ -229,3 +229,19 @@ export async function getPlotMetrics(farm = ''): Promise<{ plots: PlotMetric[] }
   const data = await methodResource(apiMethod('gis', 'get_plot_metrics')).submit({ farm })
   return data as { plots: PlotMetric[] }
 }
+
+export interface GeofenceAlert {
+  surveyor: string
+  nama: string
+  waktu: string
+  longitude: number
+  latitude: number
+  farms: string[]
+  message: string
+}
+
+/** Peringatan surveyor di luar kebun penugasan (`gis.get_geofence_alerts`). */
+export async function getGeofenceAlerts(): Promise<{ alerts: GeofenceAlert[] }> {
+  const data = await methodResource(apiMethod('gis', 'get_geofence_alerts')).submit({})
+  return data as { alerts: GeofenceAlert[] }
+}

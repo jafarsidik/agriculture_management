@@ -738,6 +738,60 @@ def get_plot_metrics(farm=None):
     return {"plots": result}
 
 
+@frappe.whitelist()
+def get_geofence_alerts():
+    """Peringatan bila posisi terakhir surveyor aktif di luar kebun penugasannya."""
+    alerts = []
+    for surveyor in rows("Surveyor", ["name", "nama", "status"], order_by="name asc"):
+        if surveyor.get("status") != "Aktif":
+            continue
+        farm_names = [
+            item.get("farm")
+            for item in rows(
+                "Penugasan",
+                ["farm"],
+                filters={"surveyor": surveyor.get("name"), "status": "Berjalan"},
+            )
+            if item.get("farm")
+        ]
+        if not farm_names:
+            continue
+        track = _last_track(surveyor.get("name"))
+        if not track:
+            continue
+        lng, lat = flt(track.get("longitude")), flt(track.get("latitude"))
+        if _is_missing_coordinate(lng, lat):
+            continue
+
+        inside = False
+        has_boundary = False
+        for farm_name in farm_names:
+            value = frappe.db.get_value("Farm", farm_name, "boundary")
+            boundary = parse_json(value) if value else None
+            if not boundary:
+                continue
+            has_boundary = True
+            if point_in_polygon(lng, lat, boundary):
+                inside = True
+                break
+        # Kebun tanpa boundary tidak bisa dipakai sebagai geofence.
+        if not has_boundary or inside:
+            continue
+
+        alerts.append(
+            {
+                "surveyor": surveyor.get("name"),
+                "nama": cstr(surveyor.get("nama")),
+                "waktu": cstr(track.get("waktu")),
+                "longitude": lng,
+                "latitude": lat,
+                "farms": farm_names,
+                "message": "Posisi surveyor di luar area penugasan.",
+            }
+        )
+    return {"alerts": alerts}
+
+
 def _surveyor_doc(name):
     if not frappe.db.exists("Surveyor", name):
         frappe.throw(f"Surveyor {name} tidak ditemukan.", frappe.DoesNotExistError)

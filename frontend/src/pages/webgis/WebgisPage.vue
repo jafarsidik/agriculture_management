@@ -9,6 +9,7 @@ import ReviewDialog from '@/components/webgis/ReviewDialog.vue'
 import QualityDialog from '@/components/webgis/QualityDialog.vue'
 import PenugasanDialog from '@/components/webgis/PenugasanDialog.vue'
 import RouteDialog from '@/components/webgis/RouteDialog.vue'
+import GeofenceDialog from '@/components/webgis/GeofenceDialog.vue'
 import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
 import MapExtras from '@/components/webgis/controls/MapExtras.vue'
@@ -144,6 +145,7 @@ const penugasanNotice = ref<string | null>(null)
 const routeOpen = ref(false)
 const routeData = ref<MapFeatureCollection | null>(null)
 const routePoint = ref<LngLat | null>(null)
+const geofenceOpen = ref(false)
 
 /** Choropleth analitik per plot. */
 const metric = ref<'none' | 'yield' | 'cost' | 'progress'>('none')
@@ -1161,6 +1163,13 @@ onBeforeUnmount(() => {
           >
             Rute Surveyor
           </button>
+          <button
+            type="button"
+            class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            @click="geofenceOpen = true"
+          >
+            Geofence
+          </button>
         </div>
       </section>
 
@@ -1442,6 +1451,8 @@ onBeforeUnmount(() => {
     />
 
     <RouteDialog v-model="routeOpen" @pick="onRoutePick" />
+
+    <GeofenceDialog v-model="geofenceOpen" />
 
   </div>
 </template>

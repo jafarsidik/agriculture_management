@@ -357,3 +357,41 @@ class TestGisLayers(IntegrationTestCase):
 		assert by_id[self.plot.name]["yield_kg"] == 120
 		assert by_id[self.plot.name]["cost"] == 500
 		assert by_id[self.plot.name]["planted"] >= 1
+
+	def test_geofence_alerts_when_outside_assignment(self):
+		penugasan = frappe.get_doc(
+			{
+				"doctype": "Penugasan",
+				"surveyor": self.surveyor.name,
+				"farm": self.farm.name,
+				"status": "Berjalan",
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		inside = [
+			alert
+			for alert in self.gis.get_geofence_alerts()["alerts"]
+			if alert["surveyor"] == self.surveyor.name
+		]
+		assert inside == []
+
+		outside = frappe.get_doc(
+			{
+				"doctype": "Titik Track",
+				"surveyor": self.surveyor.name,
+				"waktu": "2026-12-03 10:00:00",
+				"longitude": 114.5,
+				"latitude": -2.5,
+				"akurasi": 5,
+				"kecepatan": 1,
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		alerts = [
+			alert
+			for alert in self.gis.get_geofence_alerts()["alerts"]
+			if alert["surveyor"] == self.surveyor.name
+		]
+		assert alerts
+		assert alerts[0]["farms"] == [self.farm.name]
+
+		frappe.delete_doc("Titik Track", outside.name, force=True)
+		frappe.delete_doc("Penugasan", penugasan.name, force=True)
