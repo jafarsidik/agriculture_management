@@ -25,7 +25,7 @@ def get_data(filters):
         if filters.get(k): cond.append(c+" = %("+k+")s"); params[k]=filters[k]
     if filters.get("from_date"): cond.append("po.order_date >= %(from_date)s"); params["from_date"]=filters["from_date"]
     if filters.get("to_date"): cond.append("po.order_date <= %(to_date)s"); params["to_date"]=filters["to_date"]
-    cond.append("po.docstatus < 2" if filters.get("include_draft") else "po.docstatus = 1")
+    cond.append("po.docstatus < 2" if filters.get("include_draft", 1) else "po.docstatus = 1")
     return frappe.db.sql("""
         SELECT po.name AS po, po.order_date, po.supplier, po.farm, pol.input_item, pol.quantity, pol.unit_price, pol.amount, po.status
         FROM `tabFarm Purchase Order` po

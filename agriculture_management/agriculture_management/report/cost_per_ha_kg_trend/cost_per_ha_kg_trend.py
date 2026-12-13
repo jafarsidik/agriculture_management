@@ -21,7 +21,7 @@ def get_data(filters):
     cond=[]; params={}
     if filters.get("farm"): cond.append("fcs.farm = %(farm)s"); params["farm"]=filters["farm"]
     if filters.get("crop"): cond.append("fcs.crop = %(crop)s"); params["crop"]=filters["crop"]
-    cond.append("fcs.docstatus < 2" if filters.get("include_draft") else "fcs.docstatus = 1")
+    cond.append("fcs.docstatus < 2" if filters.get("include_draft", 1) else "fcs.docstatus = 1")
     return frappe.db.sql("""
         SELECT fcs.season, cs.start_date, fcs.farm, fcs.crop, fcs.cost_per_ha, fcs.cost_per_kg, fcs.profit_margin
         FROM `tabFarm Cost Sheet` fcs

@@ -20,7 +20,7 @@ def _c(filters):
     if filters.get("farm"): cond.append("so.farm = %(farm)s"); params["farm"]=filters["farm"]
     if filters.get("from_date"): cond.append("so.order_date >= %(from_date)s"); params["from_date"]=filters["from_date"]
     if filters.get("to_date"): cond.append("so.order_date <= %(to_date)s"); params["to_date"]=filters["to_date"]
-    cond.append("so.docstatus < 2" if filters.get("include_draft") else "so.docstatus = 1")
+    cond.append("so.docstatus < 2" if filters.get("include_draft", 1) else "so.docstatus = 1")
     return " AND ".join(cond), params
 
 def get_data(filters):

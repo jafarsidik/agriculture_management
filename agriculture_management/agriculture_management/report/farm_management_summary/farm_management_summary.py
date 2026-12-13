@@ -24,7 +24,7 @@ def get_data(filters):
     cond, params = [], {}
     if filters.get("farm"):
         cond.append("f.name = %(farm)s"); params["farm"] = filters["farm"]
-    ds = "< 2" if filters.get("include_draft") else "= 1"
+    ds = "< 2" if filters.get("include_draft", 1) else "= 1"
     rows = frappe.db.sql("""
         SELECT f.name AS farm, f.farm_name, f.total_area,
           (SELECT COUNT(*) FROM `tabFarm Plot` p WHERE p.farm=f.name) AS plots,

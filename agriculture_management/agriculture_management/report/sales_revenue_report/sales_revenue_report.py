@@ -52,7 +52,7 @@ def _conditions(filters):
 	if filters.get("payment_status"):
 		cond.append("so.payment_status = %(payment_status)s")
 		params["payment_status"] = filters["payment_status"]
-	cond.append("so.docstatus < 2" if filters.get("include_draft") else "so.docstatus = 1")
+	cond.append("so.docstatus < 2" if filters.get("include_draft", 1) else "so.docstatus = 1")
 	return (" AND ".join(cond)) if cond else "1=1", params
 
 

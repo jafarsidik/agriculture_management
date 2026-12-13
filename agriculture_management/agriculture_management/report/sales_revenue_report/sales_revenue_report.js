@@ -10,6 +10,6 @@ frappe.query_reports["Sales Revenue Report"] = {
 		{ fieldname: "from_date", label: __("From Date"), fieldtype: "Date" },
 		{ fieldname: "to_date", label: __("To Date"), fieldtype: "Date" },
 		{ fieldname: "payment_status", label: __("Payment"), fieldtype: "Select", options: "\nUnpaid\nPartial\nPaid" },
-		{ fieldname: "include_draft", label: __("Include Draft"), fieldtype: "Check", default: 0 },
+		{ fieldname: "include_draft", label: __("Include Draft"), fieldtype: "Check", default: 1 },
 	],
 };

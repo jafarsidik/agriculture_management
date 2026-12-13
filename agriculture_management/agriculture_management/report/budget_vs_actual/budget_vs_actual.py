@@ -20,7 +20,7 @@ def get_columns():
 def get_data(filters):
     cond=[]; params={}
     if filters.get("farm"): cond.append("cs.farm = %(farm)s"); params["farm"]=filters["farm"]
-    ds = "< 2" if filters.get("include_draft") else "= 1"
+    ds = "< 2" if filters.get("include_draft", 1) else "= 1"
     rows=frappe.db.sql("""
         SELECT cs.name, cs.season_name, cs.farm, cs.budget,
           (SELECT IFNULL(SUM(fcs.total_cost),0) FROM `tabFarm Cost Sheet` fcs WHERE fcs.season=cs.name AND fcs.docstatus """+ds+""") AS actual_cost,

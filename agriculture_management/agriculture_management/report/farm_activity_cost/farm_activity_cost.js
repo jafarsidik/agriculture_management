@@ -8,6 +8,6 @@ frappe.query_reports["Farm Activity Cost"] = {
 		{ fieldname: "activity_type", label: __("Activity Type"), fieldtype: "Link", options: "Farm Activity Type" },
 		{ fieldname: "from_date", label: __("From Date"), fieldtype: "Date" },
 		{ fieldname: "to_date", label: __("To Date"), fieldtype: "Date" },
-		{ fieldname: "include_draft", label: __("Include Draft"), fieldtype: "Check", default: 0 },
+		{ fieldname: "include_draft", label: __("Include Draft"), fieldtype: "Check", default: 1 },
 	],
 };

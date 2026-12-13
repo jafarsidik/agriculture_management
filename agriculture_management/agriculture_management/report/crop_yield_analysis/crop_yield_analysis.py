@@ -47,7 +47,7 @@ def _conditions(filters):
 	if filters.get("to_date"):
 		cond.append("hr.harvest_date <= %(to_date)s")
 		params["to_date"] = filters["to_date"]
-	cond.append("hr.docstatus < 2" if filters.get("include_draft") else "hr.docstatus = 1")
+	cond.append("hr.docstatus < 2" if filters.get("include_draft", 1) else "hr.docstatus = 1")
 	return (" AND ".join(cond)) if cond else "1=1", params
 
 

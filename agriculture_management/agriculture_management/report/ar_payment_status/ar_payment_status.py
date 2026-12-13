@@ -9,7 +9,7 @@ def execute(filters=None):
         if filters.get(k): cond.append(c+" = %("+k+")s"); params[k]=filters[k]
     if filters.get("from_date"): cond.append("so.order_date >= %(from_date)s"); params["from_date"]=filters["from_date"]
     if filters.get("to_date"): cond.append("so.order_date <= %(to_date)s"); params["to_date"]=filters["to_date"]
-    cond.append("so.docstatus < 2" if filters.get("include_draft") else "so.docstatus = 1")
+    cond.append("so.docstatus < 2" if filters.get("include_draft", 1) else "so.docstatus = 1")
     rows=frappe.db.sql("""
         SELECT so.name, so.customer, so.order_date, so.delivery_date, so.grand_total, so.payment_status, so.status
         FROM `tabFarm Sales Order` so WHERE """+" AND ".join(cond)+""" ORDER BY so.order_date DESC

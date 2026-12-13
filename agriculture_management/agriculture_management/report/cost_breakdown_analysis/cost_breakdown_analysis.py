@@ -22,7 +22,7 @@ def _c(filters):
     cond=[]; params={}
     for k,c in (("farm","fcs.farm"),("season","fcs.season")):
         if filters.get(k): cond.append(c+" = %("+k+")s"); params[k]=filters[k]
-    cond.append("fcs.docstatus < 2" if filters.get("include_draft") else "fcs.docstatus = 1")
+    cond.append("fcs.docstatus < 2" if filters.get("include_draft", 1) else "fcs.docstatus = 1")
     return " AND ".join(cond), params
 
 def get_data(filters):

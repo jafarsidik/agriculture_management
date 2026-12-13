@@ -39,7 +39,7 @@ def _conditions(filters):
 	if filters.get("to_date"):
 		cond.append("fa.activity_date <= %(to_date)s")
 		params["to_date"] = filters["to_date"]
-	cond.append("fa.docstatus < 2" if filters.get("include_draft") else "fa.docstatus = 1")
+	cond.append("fa.docstatus < 2" if filters.get("include_draft", 1) else "fa.docstatus = 1")
 	return (" AND ".join(cond)) if cond else "1=1", params
 
 

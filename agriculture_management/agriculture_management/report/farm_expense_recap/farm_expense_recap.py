@@ -37,7 +37,7 @@ def _conditions(filters):
 	if filters.get("to_date"):
 		cond.append("fe.expense_date <= %(to_date)s")
 		params["to_date"] = filters["to_date"]
-	cond.append("fe.docstatus < 2" if filters.get("include_draft") else "fe.docstatus = 1")
+	cond.append("fe.docstatus < 2" if filters.get("include_draft", 1) else "fe.docstatus = 1")
 	return (" AND ".join(cond)) if cond else "1=1", params
 
 

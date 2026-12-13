@@ -41,7 +41,7 @@ def _conditions(filters):
 		if filters.get(key):
 			cond.append(f"{col} = %({key})s")
 			params[key] = filters[key]
-	cond.append("fcs.docstatus < 2" if filters.get("include_draft") else "fcs.docstatus = 1")
+	cond.append("fcs.docstatus < 2" if filters.get("include_draft", 1) else "fcs.docstatus = 1")
 	return (" AND ".join(cond)) if cond else "1=1", params
 
 
