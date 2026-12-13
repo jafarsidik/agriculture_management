@@ -90,11 +90,11 @@ function maplibreWorkerAsJsPlugin(): Plugin {
 export default defineConfig({
   plugins: [
     frappeui({
-      frontendRoute: '/geotag-das',
+      frontendRoute: '/agriculture-management',
       // Port dev eksplisit agar tidak bentrok dengan app lain di bench ini.
       frappeProxy: { port: 5175 },
       buildConfig: {
-        outDir: '../agriculture_management/public/geotag_das',
+        outDir: '../agriculture_management/public/agriculture_management',
       },
     }),
     vue(),
@@ -104,7 +104,7 @@ export default defineConfig({
   ],
   // Base dev. Di produksi `buildConfig` menimpanya dengan
   // `/assets/hse_qita/geotag_das/` (diturunkan dari `outDir`).
-  base: '/geotag-das/',
+  base: '/agriculture-management/',
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

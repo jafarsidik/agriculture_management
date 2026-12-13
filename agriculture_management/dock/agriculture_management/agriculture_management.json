@@ -16,13 +16,21 @@
   {
    "added": 1,
    "hidden": 0,
+   "icon": "map-pinned",
+   "link_to": "Rehab DAS",
+   "link_type": "Workspace",
+   "title": "Rehab DAS"
+  },
+  {
+   "added": 1,
+   "hidden": 0,
    "icon": "map-minus",
    "link_type": "URL",
-   "title": "WebGIS",
-   "url": "/geotag-das/webgis"
+   "title": "Web GIS",
+   "url": "/webgis"
   }
  ],
- "modified": "2026-12-13 14:29:45.702749",
+ "modified": "2026-12-13 14:35:00.411665",
  "modified_by": "Administrator",
  "mount_on": "",
  "name": "agriculture_management",

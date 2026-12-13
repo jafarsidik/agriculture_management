@@ -4,7 +4,7 @@ import AppShell from '@/components/layout/AppShell.vue'
 import { useSessionStore } from '@/stores/session'
 
 /** Base SPA di Frappe. Halaman publik `/share/:token` tidak memakainya. */
-export const APP_BASE = '/geotag-das/'
+export const APP_BASE = '/agriculture-management/'
 
 const routes: RouteRecordRaw[] = [
   {
