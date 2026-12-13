@@ -85,6 +85,8 @@ export interface MapPhoto {
 export interface FeatureDetail {
   name: string
   doctype?: string
+  /** Nama tampilan manusiawi (mis. kode tanaman / nama plot). */
+  label?: string
   foto?: MapPhoto[]
   [key: string]: unknown
 }

@@ -73,6 +73,27 @@ def _with_doctype(row, doctype):
     return data
 
 
+def _display_name(doctype, row):
+    """Nama tampilan manusiawi (bukan `name` hash) untuk label marker/popup."""
+
+    def g(key):
+        if isinstance(row, dict):
+            return row.get(key)
+        return getattr(row, key, None)
+
+    if doctype == "Farm":
+        return cstr(g("farm_name") or g("name") or "")
+    if doctype == "Farm Plot":
+        return cstr(g("plot_name") or g("plot_code") or g("name") or "")
+    if doctype == "Plant Geotag":
+        return cstr(g("kode") or g("name") or "")
+    if doctype == "Waypoint":
+        return cstr(g("nama") or g("kode") or g("name") or "")
+    if doctype == "Device":
+        return cstr(g("device_id") or g("name") or "")
+    return cstr(g("name") or "")
+
+
 def collect_features(
     layer,
     box=None,
@@ -106,6 +127,7 @@ def collect_features(
     features = []
     for row in records:
         props = _with_doctype(row, doctype)
+        props["label"] = _display_name(doctype, row)
 
         if geometry == "polygon":
             row_box = valid_bbox(row.get("bbox"))
@@ -195,6 +217,26 @@ def get_feature_detail(doctype, name):
         data = doc.as_dict()
         data["posisi"] = [flt(doc.longitude), flt(doc.latitude)]
         data["foto"] = _foto_rows(doc)
+        data["label"] = cstr(doc.kode)
+        if doc.crop:
+            data["crop_label"] = cstr(
+                frappe.db.get_value("Crop", doc.crop, "crop_name") or doc.crop
+            )
+        if doc.farm_plot:
+            plot = frappe.db.get_value(
+                "Farm Plot",
+                doc.farm_plot,
+                ["plot_name", "plot_code", "farm"],
+                as_dict=True,
+            )
+            if plot:
+                data["farm_plot_label"] = cstr(
+                    plot.plot_name or plot.plot_code or doc.farm_plot
+                )
+                if plot.farm:
+                    data["farm_label"] = cstr(
+                        frappe.db.get_value("Farm", plot.farm, "farm_name") or plot.farm
+                    )
         return data
 
     if doctype == "Farm":
@@ -203,6 +245,7 @@ def get_feature_detail(doctype, name):
         return {
             "name": name,
             "doctype": "Farm",
+            "label": cstr(doc.farm_name),
             "farm_name": doc.farm_name,
             "total_area": flt(doc.total_area),
             "status": doc.status,
@@ -217,7 +260,13 @@ def get_feature_detail(doctype, name):
         return {
             "name": name,
             "doctype": "Farm Plot",
+            "label": cstr(doc.plot_name),
             "farm": doc.farm,
+            "farm_label": cstr(
+                frappe.db.get_value("Farm", doc.farm, "farm_name") or doc.farm
+            )
+            if doc.farm
+            else None,
             "area": flt(doc.area),
             "plant_count": _count("Plant Geotag", plant_filter),
             "status_validasi": _validasi_summary("Plant Geotag", plant_filter),
@@ -227,6 +276,7 @@ def get_feature_detail(doctype, name):
     data = doc.as_dict()
     if doctype == "Waypoint":
         data["posisi"] = [flt(doc.longitude), flt(doc.latitude)]
+    data["label"] = _display_name(doctype, doc)
     data.setdefault("foto", [])
     return data
 

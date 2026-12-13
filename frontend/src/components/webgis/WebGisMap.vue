@@ -268,6 +268,7 @@ function selectionFromFeature(feature: {
     layer: layerId,
     name,
     doctype: layerDef(layerId).doctype,
+    label: String(feature.properties?.label ?? name),
     featureId,
   }
 }

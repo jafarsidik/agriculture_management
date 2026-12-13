@@ -790,7 +790,7 @@ onBeforeUnmount(() => {
         class="pointer-events-none absolute z-10 max-w-48 truncate rounded bg-gray-900/90 px-2 py-0.5 text-xs text-white shadow"
         :style="{ left: `${hover.point.x}px`, top: `${hover.point.y}px` }"
       >
-        {{ hover.selection.name }}
+        {{ hover.selection.label ?? hover.selection.name }}
       </div>
 
       <div v-if="kondisi || status" class="absolute left-3 top-24 z-10 flex flex-wrap gap-1">

@@ -41,8 +41,9 @@ const FIELDS: Array<[field: string, label: string, format: 'text' | 'area' | 'nu
   ['jumlah_tanaman', 'Jumlah tanaman', 'number'],
   ['kondisi', 'Kondisi', 'text'],
   ['status_validasi', 'Validasi', 'text'],
-  ['crop', 'Crop', 'text'],
-  ['farm_plot', 'Farm Plot', 'text'],
+  ['crop_label', 'Crop', 'text'],
+  ['farm_plot_label', 'Farm Plot', 'text'],
+  ['farm_label', 'Farm', 'text'],
   ['tipe', 'Tipe', 'text'],
   ['catatan', 'Catatan', 'text'],
 ]
@@ -78,13 +79,13 @@ const showReview = computed(() => props.canReview && isTanaman.value && !!props.
   <div
     v-if="target && anchor"
     role="dialog"
-    :aria-label="`Detail ${target.name}`"
+    :aria-label="`Detail ${detail?.label ?? target.label ?? target.name}`"
     class="absolute z-20 w-[280px] max-w-[calc(100%-1rem)] -translate-x-1/2 rounded-lg border border-gray-200 bg-white p-3 shadow-lg"
     :style="{ left: `${anchor.x}px`, top: `${anchor.y}px`, transform: 'translate(-50%, calc(-100% - 12px))' }"
   >
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
-        <p class="truncate text-sm font-semibold text-gray-900">{{ target.name }}</p>
+        <p class="truncate text-sm font-semibold text-gray-900">{{ detail?.label ?? target.label ?? target.name }}</p>
         <p class="text-xs text-gray-500">{{ target.doctype }}</p>
       </div>
       <button

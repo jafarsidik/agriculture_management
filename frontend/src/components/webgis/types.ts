@@ -42,6 +42,8 @@ export interface MapSelection {
   layer: MapLayerId
   name: string
   doctype: string
+  /** Nama tampilan manusiawi (mis. kode tanaman / nama plot). */
+  label?: string
   /** Koordinat fitur, dipakai untuk anchor popup dan fly-to setelah tulis. */
   lngLat?: [number, number]
   /** Id stabil fitur (name) untuk feature-state. */

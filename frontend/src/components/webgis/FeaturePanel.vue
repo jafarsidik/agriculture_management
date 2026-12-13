@@ -45,13 +45,13 @@ const KNOWN_FIELDS: Array<[field: string, label: string, format: FieldFormat]> =
   ['jumlah_tanaman', 'Jumlah tanaman', 'number'],
   ['status_validasi', 'Validasi', 'text'],
   ['kondisi', 'Kondisi', 'text'],
-  ['crop', 'Crop', 'text'],
-  ['farm_plot', 'Farm Plot', 'text'],
-  ['farm', 'Farm', 'text'],
+  ['crop_label', 'Crop', 'text'],
+  ['farm_plot_label', 'Farm Plot', 'text'],
+  ['farm_label', 'Farm', 'text'],
 ]
 
 /** Field teknis yang tidak ditampilkan sebagai baris. */
-const RESERVED_FIELDS = new Set(['name', 'doctype', 'foto', 'boundary', 'bbox', 'posisi'])
+const RESERVED_FIELDS = new Set(['name', 'doctype', 'foto', 'boundary', 'bbox', 'posisi', 'label', 'crop', 'farm_plot', 'farm', 'device'])
 
 function formatField(value: unknown, format: FieldFormat): string | null {
   if (value === null || value === undefined || value === '') return null
@@ -109,7 +109,7 @@ const showReview = computed(
     />
     <div v-else class="space-y-3">
       <div>
-        <p class="text-sm font-semibold text-gray-900">{{ props.detail.name }}</p>
+        <p class="text-sm font-semibold text-gray-900">{{ props.detail.label ?? props.detail.name }}</p>
         <p v-if="props.detail.doctype" class="text-xs text-gray-500">
           {{ props.detail.doctype }}
         </p>
