@@ -1,8 +1,7 @@
 {
- "app": "agriculture_management",
  "charts": [],
- "content": "[{\"id\":\"K-gjbgk0yG\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Welcome to the Agriculture Management workspace</span>\",\"col\":12}},{\"id\":\"MJ6f8XxSvJ\",\"type\":\"paragraph\",\"data\":{\"text\":\" FARM OVERVIEW DASHBOARD\",\"col\":12}},{\"id\":\"0bUZfJaH5c\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Total Lahan Aktif (Ha)\",\"col\":3}},{\"id\":\"roEUK118Tj\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Jumlah Petak Ditanam\",\"col\":3}},{\"id\":\"69emv5eSiJ\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Jumlah Penanaman Aktif\",\"col\":3}},{\"id\":\"_I_ofIg-UX\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Panen Bulan Ini (Kg)\",\"col\":3}},{\"id\":\"BSlGlQg6N-\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"QvucBq6Jyc\",\"type\":\"paragraph\",\"data\":{\"text\":\"<b>Reporting</b>\",\"col\":12}},{\"id\":\"hKGVEu-c7c\",\"type\":\"card\",\"data\":{\"card_name\":\"Production\",\"col\":3}},{\"id\":\"gLT0MVXu5m\",\"type\":\"card\",\"data\":{\"card_name\":\"Financial\",\"col\":3}},{\"id\":\"qjIJ5Cyw\",\"type\":\"card\",\"data\":{\"card_name\":\"Peta & Wilayah\",\"col\":4}},{\"id\":\"CFSfliv9\",\"type\":\"card\",\"data\":{\"card_name\":\"Lapangan\",\"col\":4}},{\"id\":\"2aWSNsKQ\",\"type\":\"card\",\"data\":{\"card_name\":\"WebGIS & Legalitas\",\"col\":4}}]",
- "creation": "2026-04-22 14:27:09.389910",
+ "content": "[{\"id\": \"K-gjbgk0yG\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eWelcome to the Agriculture Management workspace\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"p7oiRAmqsk\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"WebGIS Agriculture\", \"col\": 3}}, {\"id\": \"MJ6f8XxSvJ\", \"type\": \"paragraph\", \"data\": {\"text\": \" FARM OVERVIEW DASHBOARD\", \"col\": 12}}, {\"id\": \"0bUZfJaH5c\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Lahan Aktif (Ha)\", \"col\": 3}}, {\"id\": \"roEUK118Tj\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jumlah Petak Ditanam\", \"col\": 3}}, {\"id\": \"69emv5eSiJ\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jumlah Penanaman Aktif\", \"col\": 3}}, {\"id\": \"_I_ofIg-UX\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Panen Bulan Ini (Kg)\", \"col\": 3}}, {\"id\": \"BSlGlQg6N-\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"QvucBq6Jyc\", \"type\": \"paragraph\", \"data\": {\"text\": \"\\u003cb\\u003eReporting\\u003c/b\\u003e\", \"col\": 12}}, {\"id\": \"hKGVEu-c7c\", \"type\": \"card\", \"data\": {\"card_name\": \"Production\", \"col\": 3}}, {\"id\": \"gLT0MVXu5m\", \"type\": \"card\", \"data\": {\"card_name\": \"Financial\", \"col\": 3}}, {\"id\": \"zDAWVRLfQe\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"qjIJ5Cyw\", \"type\": \"card\", \"data\": {\"card_name\": \"Peta & Wilayah\", \"col\": 3}}, {\"id\": \"2aWSNsKQ\", \"type\": \"card\", \"data\": {\"card_name\": \"WebGIS & Legalitas\", \"col\": 3}}, {\"id\": \"CFSfliv9\", \"type\": \"card\", \"data\": {\"card_name\": \"Lapangan\", \"col\": 3}}]",
+ "creation": "2026-12-13 14:49:21.185362",
  "custom_blocks": [],
  "docstatus": 0,
  "doctype": "Workspace",
@@ -200,7 +199,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-13 17:00:00.000000",
+ "modified": "2026-12-13 14:58:19.947989",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",
@@ -227,7 +226,16 @@
  "quick_lists": [],
  "roles": [],
  "sequence_id": 0.0,
- "shortcuts": [],
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "WebGIS Agriculture",
+   "type": "URL",
+   "url": "/agriculture-management/webgis"
+  }
+ ],
+ "standard": 1,
  "title": "Agriculture Management",
  "type": "Workspace"
 }

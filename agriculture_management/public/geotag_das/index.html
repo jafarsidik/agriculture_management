@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/assets/agriculture_management/geotag_das/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Geotag DAS — dashboard WebGIS pemantauan Rehab DAS"
+    />
+    <title>Geotag DAS</title>
+    <script type="module" crossorigin src="/assets/agriculture_management/geotag_das/assets/index-BvTrtdeW.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/agriculture_management/geotag_das/assets/index-D1Yg__T6.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  
+          <script>
+              {% for key in boot %}
+              window["{{ key }}"] = {{ boot[key] | tojson }};
+              {% endfor %}
+          </script>
+          </body>
+          
+</html>
