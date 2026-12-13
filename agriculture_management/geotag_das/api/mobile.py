@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import time
+from dataclasses import dataclass
 
 import frappe
 from frappe.auth import get_login_attempt_tracker
@@ -320,6 +321,7 @@ def sync_batch(items=None):
     surveyor = _mobile.resolve_surveyor()
     farm_names = set(_mobile.active_farm_names(surveyor["name"]))
     settings = _mobile.validation_settings()
+    ctx = SyncContext(user=surveyor, farm_names=farm_names, settings=settings)
 
     results = []
     for item in items:
@@ -327,7 +329,7 @@ def sync_batch(items=None):
         # meninggalkan Tanaman setengah jadi yang mengunci client_uuid.
         frappe.db.savepoint("sync_item")
         try:
-            results.append(_sync_one(item, surveyor, farm_names, settings))
+            results.append(_sync_one(item, ctx))
         except Exception:
             frappe.db.rollback(save_point="sync_item")
             client_uuid = cstr(item.get("client_uuid")).strip() if isinstance(item, dict) else ""
@@ -342,7 +344,16 @@ def sync_batch(items=None):
     return {"results": results}
 
 
-def _sync_one(item, surveyor, farm_names, settings):
+@dataclass
+class SyncContext:
+    """Konteks satu batch: user yang login, farm yang berhak, dan setelan validasi."""
+
+    user: object
+    farm_names: set
+    settings: dict
+
+
+def _sync_one(item, ctx):
     if not isinstance(item, dict):
         return {"client_uuid": "", "status": "rejected", "reasons": ["invalid_item"]}
     client_uuid = cstr(item.get("client_uuid")).strip()
@@ -358,7 +369,18 @@ def _sync_one(item, surveyor, farm_names, settings):
             "reasons": ["invalid_client_uuid"],
         }
 
-    existing = frappe.db.get_value("Plant Geotag", {"client_uuid": client_uuid}, "name")
+    # Registry per doctype: tiap jenis dokumen punya validasi & materialisasi sendiri,
+    # dan idempotensi (client_uuid) dicek pada doctype yang benar.
+    handler = _SYNC_HANDLERS.get(doctype)
+    if handler is None:
+        _mobile.mark_rejected(client_uuid, ["unsupported_doctype"])
+        return {
+            "client_uuid": client_uuid,
+            "status": "rejected",
+            "reasons": ["unsupported_doctype"],
+        }
+
+    existing = frappe.db.get_value(doctype, {"client_uuid": client_uuid}, "name")
     if existing:
         _mobile.clear_rejected(client_uuid)
         return {
@@ -368,22 +390,15 @@ def _sync_one(item, surveyor, farm_names, settings):
             "reasons": ["duplicate_client_uuid"],
         }
 
-    if doctype != "Plant Geotag":
-        _mobile.mark_rejected(client_uuid, ["unsupported_doctype"])
-        return {"client_uuid": client_uuid, "status": "rejected", "reasons": ["unsupported_doctype"]}
-
     if not isinstance(payload, dict):
         _mobile.mark_rejected(client_uuid, ["invalid_payload"])
         return {"client_uuid": client_uuid, "status": "rejected", "reasons": ["invalid_payload"]}
 
-    device, reasons = _mobile.device_reasons(surveyor, payload.get("device_id"))
-    reasons.extend(_validate_payload(payload, surveyor, farm_names, settings, device))
-
+    reasons, name = handler(payload, ctx, client_uuid)
     if reasons:
         _mobile.mark_rejected(client_uuid, reasons)
         return {"client_uuid": client_uuid, "status": "rejected", "reasons": reasons}
 
-    name = _create_plant(payload, surveyor, client_uuid)
     _mobile.clear_rejected(client_uuid)
     return {"client_uuid": client_uuid, "server_name": name, "status": "accepted", "reasons": []}
 
@@ -518,6 +533,22 @@ def _create_plant(payload, surveyor, client_uuid):
     doc.insert(ignore_permissions=True)
     doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
     return doc.name
+
+
+def _apply_plant_geotag(payload, ctx, client_uuid):
+    """Validasi + materialisasi satu Plant Geotag (aturan geotag lengkap)."""
+    device, reasons = _mobile.device_reasons(ctx.user, payload.get("device_id"))
+    reasons = list(reasons)
+    reasons.extend(_validate_payload(payload, ctx.user, ctx.farm_names, ctx.settings, device))
+    if reasons:
+        return reasons, None
+    return [], _create_plant(payload, ctx.user, client_uuid)
+
+
+# Registry doctype -> handler(payload, ctx, client_uuid) -> (reasons, created_name).
+_SYNC_HANDLERS = {
+    "Plant Geotag": _apply_plant_geotag,
+}
 
 
 AUTO_PRUNE_SECONDS = 24 * 3600
