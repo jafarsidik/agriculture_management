@@ -1,0 +1,496 @@
+"""Endpoint peta & monitoring Geotag DAS, membaca DocType nyata."""
+
+import json
+import os
+
+import frappe
+from frappe.utils import add_days, cstr, flt, getdate
+
+from ._utils import (
+    bbox_intersects,
+    clamp_limit,
+    cluster_points,
+    gdal_available,
+    parse_json,
+    point_feature,
+    point_in_bbox,
+    polygon_feature,
+    rows,
+    valid_bbox,
+)
+
+# Role yang boleh memutuskan validasi geotag. Surveyor boleh menulis data
+# tanaman, tetapi tidak boleh menyetujui/menolak hasil kerjanya sendiri.
+REVIEW_ROLES = frozenset({"Administrator", "System Manager", "Master Admin", "Admin"})
+
+LAYER_FIELDS = {
+    "farm": (
+        "Farm",
+        ["name", "farm_name", "farm_code", "total_area", "status", "boundary", "bbox"],
+        "polygon",
+    ),
+    "farm_plot": (
+        "Farm Plot",
+        ["name", "plot_name", "plot_code", "farm", "area", "boundary", "bbox"],
+        "polygon",
+    ),
+    "plant_geotag": (
+        "Plant Geotag",
+        [
+            "name",
+            "kode",
+            "farm_plot",
+            "crop",
+            "kondisi",
+            "status_validasi",
+            "longitude",
+            "latitude",
+        ],
+        "point",
+    ),
+    "waypoint": (
+        "Waypoint",
+        ["name", "kode", "nama", "tipe", "longitude", "latitude", "catatan"],
+        "point",
+    ),
+}
+
+
+def _normalise_filters(filters):
+    """Terima list/dict filter Frappe; teruskan apa adanya bila valid."""
+    if not filters:
+        return None
+    if isinstance(filters, (list, tuple)):
+        return list(filters)
+    if isinstance(filters, dict):
+        return filters
+    return None
+
+
+def _with_doctype(row, doctype):
+    data = dict(row)
+    data["doctype"] = doctype
+    return data
+
+
+def collect_features(
+    layer,
+    box=None,
+    zoom_value=12,
+    filters=None,
+    limit_value=None,
+    fields=None,
+    ignore_permissions=False,
+):
+    """Bangun FeatureCollection untuk satu layer.
+
+    Dipakai endpoint privat (`get_features`) dan endpoint publik
+    (`share.get_public_features`) agar logika bbox/klaster tidak berbeda.
+    """
+    if layer not in LAYER_FIELDS:
+        frappe.throw(f"Layer peta tidak dikenal: {layer}", frappe.ValidationError)
+
+    doctype, default_fields, geometry = LAYER_FIELDS[layer]
+    limit_value = clamp_limit(limit_value)
+    records = rows(
+        doctype,
+        fields or default_fields,
+        filters=filters,
+        limit=limit_value,
+        ignore_permissions=ignore_permissions,
+    )
+    # `rows` dibatasi sebelum penyaringan bbox; penanda ini memberi tahu klien
+    # bahwa hasil mungkin terpotong, bukan bahwa seluruh viewport sudah termuat.
+    truncated = len(records) >= limit_value
+
+    features = []
+    for row in records:
+        props = _with_doctype(row, doctype)
+
+        if geometry == "polygon":
+            row_box = valid_bbox(row.get("bbox"))
+            if box and not bbox_intersects(row_box, box):
+                continue
+            feature = polygon_feature(row.get("boundary"), props)
+            if feature:
+                features.append(feature)
+            continue
+
+        lng = flt(row.get("longitude"))
+        lat = flt(row.get("latitude"))
+        if not point_in_bbox(lng, lat, box):
+            continue
+        props["posisi"] = [lng, lat]
+        features.append(point_feature(lng, lat, props))
+
+    if geometry == "point":
+        collection = cluster_points(features, zoom_value or 12)
+    else:
+        collection = {"type": "FeatureCollection", "features": features}
+    collection["meta"] = {"limit": limit_value, "truncated": truncated}
+    return collection
+
+
+@frappe.whitelist()
+def get_features(layer="plant_geotag", bbox=None, zoom=12, filters=None, limit=None):
+    """GeoJSON fitur untuk satu layer pada viewport + zoom tertentu."""
+    box = None
+    if bbox not in (None, "", []):
+        box = valid_bbox(bbox)
+        if box is None:
+            frappe.throw(
+                "BBox tidak valid; gunakan [barat, selatan, timur, utara] pada EPSG:4326.",
+                frappe.ValidationError,
+            )
+    return collect_features(
+        layer,
+        box=box,
+        zoom_value=flt(zoom) or 12,
+        filters=_normalise_filters(filters),
+        limit_value=clamp_limit(limit),
+    )
+
+
+def _count(doctype, filters):
+    return frappe.db.count(doctype, filters or None)
+
+
+def _validasi_summary(doctype, filters):
+    total = _count(doctype, filters)
+    if not total:
+        return None
+    if _count(doctype, {**(filters or {}), "status_validasi": "Disetujui"}) == total:
+        return "Disetujui"
+    return "Perlu Review"
+
+
+def _foto_rows(doc):
+    photos = []
+    for row in doc.get("foto") or []:
+        item = row.as_dict() if hasattr(row, "as_dict") else dict(row)
+        photos.append(
+            {
+                "url": item.get("foto"),
+                "tanggal": cstr(item.get("waktu") or "")[:10] or None,
+                "status_validasi": doc.get("status_validasi"),
+                "catatan": item.get("keterangan") or "",
+            }
+        )
+    return photos
+
+
+@frappe.whitelist()
+def get_feature_detail(doctype, name):
+    """Detail satu fitur; bentuknya menyesuaikan doctype."""
+    if not frappe.has_permission(doctype, "read", doc=name):
+        frappe.throw("Tidak punya akses membaca data ini.", frappe.PermissionError)
+
+    doc = frappe.get_doc(doctype, name)
+
+    if doctype == "Tanaman":
+        data = doc.as_dict()
+        data["posisi"] = [flt(doc.longitude), flt(doc.latitude)]
+        data["foto"] = _foto_rows(doc)
+        return data
+
+    if doctype == "Blok":
+        tanaman_filter = {"blok": name}
+        return {
+            "name": name,
+            "doctype": "Blok",
+            "sk_rehab_das": doc.sk_rehab_das,
+            "luas_ha": flt(doc.luasan_ha),
+            "pemilik": doc.pemilik,
+            "jumlah_tanaman": _count("Tanaman", tanaman_filter),
+            "status_validasi": _validasi_summary("Tanaman", tanaman_filter),
+            "foto": [],
+        }
+
+    if doctype == "Petak":
+        parent = frappe.get_doc("Blok", doc.blok) if doc.blok else None
+        tanaman_filter = {"petak": name}
+        return {
+            "name": name,
+            "doctype": "Petak",
+            "sk_rehab_das": parent.sk_rehab_das if parent else None,
+            "blok": doc.blok,
+            "luas_ha": flt(doc.luasan_ha),
+            "pemilik": parent.pemilik if parent else "",
+            "jumlah_tanaman": _count("Tanaman", tanaman_filter),
+            "status_validasi": _validasi_summary("Tanaman", tanaman_filter),
+            "foto": [],
+        }
+
+    if doctype == "SK Rehab DAS":
+        tanaman_filter = {"sk_rehab_das": name}
+        blok_names = [
+            item.name for item in rows("Blok", ["name"], filters={"sk_rehab_das": name})
+        ]
+        return {
+            "name": name,
+            "doctype": "SK Rehab DAS",
+            "nomor_sk": doc.nomor_sk,
+            "nama_das": doc.nama_das,
+            "provinsi": doc.provinsi,
+            "kabupaten": doc.kabupaten,
+            "status": doc.status,
+            "luas_kewajiban_ha": flt(doc.luas_kewajiban_ha),
+            "jumlah_blok": len(blok_names),
+            "jumlah_petak": _count("Petak", {"blok": ["in", blok_names]}) if blok_names else 0,
+            "jumlah_tanaman": _count("Tanaman", tanaman_filter),
+            "status_validasi": _validasi_summary("Tanaman", tanaman_filter),
+            "foto": [],
+        }
+
+    data = doc.as_dict()
+    if doctype == "Waypoint":
+        data["posisi"] = [flt(doc.longitude), flt(doc.latitude)]
+    data.setdefault("foto", [])
+    return data
+
+
+@frappe.whitelist()
+def review_validation(doctype, name, keputusan, catatan=""):
+    """Setujui/tolak validasi geotag Tanaman (review ulang diperbolehkan).
+
+    Otorisasi diperiksa di server: pemilik role tulis (mis. Surveyor) tidak
+    otomatis boleh menyetujui hasil kerjanya sendiri. Setiap keputusan dicatat
+    sebagai komentar agar jejak audit terbaca di timeline dokumen.
+    """
+    if doctype != "Tanaman":
+        frappe.throw("Review validasi hanya untuk Tanaman.", frappe.ValidationError)
+    if not frappe.has_permission("Tanaman", "write", doc=name):
+        frappe.throw("Tidak punya akses mengubah validasi.", frappe.PermissionError)
+    roles = set(frappe.get_roles())
+    if not roles.intersection(REVIEW_ROLES):
+        frappe.throw(
+            "Hanya Admin/Master Admin yang boleh menyetujui atau menolak validasi.",
+            frappe.PermissionError,
+        )
+    if keputusan not in ("setujui", "tolak"):
+        frappe.throw(f"Keputusan validasi tidak dikenal: {keputusan}", frappe.ValidationError)
+
+    status = "Disetujui" if keputusan == "setujui" else "Ditolak"
+    doc = frappe.get_doc("Tanaman", name)
+    previous = doc.status_validasi
+    doc.status_validasi = status
+    doc.save()
+    note = f"Validasi: {previous or '-'} → {status} oleh {frappe.session.user}."
+    if catatan:
+        note = f"{note} Catatan: {catatan}"
+    doc.add_comment(comment_type="Info", text=note)
+    return {"doctype": doctype, "name": name, "status_validasi": status, "catatan": catatan}
+
+
+def _surveyor_doc(name):
+    if not frappe.db.exists("Surveyor", name):
+        frappe.throw(f"Surveyor {name} tidak ditemukan.", frappe.DoesNotExistError)
+    return frappe.get_doc("Surveyor", name)
+
+
+def _last_track(surveyor):
+    tracks = rows(
+        "Titik Track",
+        ["name", "waktu", "longitude", "latitude", "kecepatan"],
+        filters={"surveyor": surveyor},
+        order_by="waktu desc",
+        limit=1,
+    )
+    return tracks[0] if tracks else None
+
+
+@frappe.whitelist()
+def get_surveyor_live():
+    """Posisi terakhir setiap surveyor dari Titik Track."""
+    result = []
+    for surveyor in rows("Surveyor", ["name", "nama", "status"], order_by="name asc"):
+        track = _last_track(surveyor.name)
+        result.append(
+            {
+                "surveyor": surveyor.name,
+                "nama": surveyor.nama or surveyor.name,
+                "posisi": [flt(track.longitude), flt(track.latitude)] if track else None,
+                "kecepatan": flt(track.kecepatan) if track else 0,
+                "status_online": surveyor.status == "Aktif",
+                "waktu": cstr(track.waktu) if track else "",
+            }
+        )
+    return result
+
+
+def _iso_date(value, label):
+    try:
+        return getdate(value)
+    except Exception:
+        frappe.throw(f"Tanggal {label} tidak valid: {value}", frappe.ValidationError)
+
+
+@frappe.whitelist()
+def get_surveyor_route(surveyor, tanggal):
+    """Rute harian surveyor sebagai satu LineString + ringkasan."""
+    doc = _surveyor_doc(surveyor)
+    day = _iso_date(tanggal, "rute")
+    start = f"{day} 00:00:00"
+    end = f"{day} 23:59:59"
+
+    sessions = rows(
+        "Sesi Surveyor",
+        ["name", "mulai", "selesai", "durasi_menit", "jarak_km", "jumlah_titik"],
+        filters={"surveyor": surveyor, "tanggal": day},
+        order_by="mulai asc",
+    )
+    points = rows(
+        "Titik Track",
+        ["waktu", "longitude", "latitude"],
+        filters={"surveyor": surveyor, "waktu": ["between", [start, end]]},
+        order_by="waktu asc",
+    )
+    coordinates = [[flt(point.longitude), flt(point.latitude)] for point in points]
+
+    features = []
+    if len(coordinates) >= 2:
+        features.append(
+            {
+                "type": "Feature",
+                "properties": {"surveyor": surveyor, "tanggal": cstr(day)},
+                "geometry": {"type": "LineString", "coordinates": coordinates},
+            }
+        )
+
+    return {
+        "surveyor": surveyor,
+        "nama": doc.nama or surveyor,
+        "tanggal": cstr(day),
+        "geojson": {"type": "FeatureCollection", "features": features},
+        "ringkasan": {
+            "jarak_km": round(sum(flt(item.jarak_km) for item in sessions), 1),
+            "durasi_menit": sum(int(flt(item.durasi_menit)) for item in sessions),
+            "jumlah_titik": sum(int(flt(item.jumlah_titik)) for item in sessions),
+            "mulai": cstr(sessions[0].mulai) if sessions else None,
+            "selesai": cstr(sessions[-1].selesai) if sessions else None,
+        },
+    }
+
+
+@frappe.whitelist()
+def get_surveyor_sessions(surveyor, dari, sampai):
+    """Daftar sesi + cakupan harian dalam rentang tanggal (maks. 366 hari)."""
+    _surveyor_doc(surveyor)
+    start = _iso_date(dari, "awal")
+    end = _iso_date(sampai, "akhir")
+    if end < start:
+        frappe.throw("Rentang tanggal terbalik.", frappe.ValidationError)
+    span = (end - start).days + 1
+    if span > 366:
+        frappe.throw("Rentang tanggal maksimum 366 hari.", frappe.ValidationError)
+
+    sessions = rows(
+        "Sesi Surveyor",
+        ["name", "surveyor", "tanggal", "mulai", "selesai", "status", "durasi_menit", "jarak_km", "jumlah_titik"],
+        filters={"surveyor": surveyor, "tanggal": ["between", [start, end]]},
+        order_by="mulai desc",
+    )
+
+    dates = []
+    cursor = start
+    while cursor <= end:
+        dates.append(cursor)
+        cursor = add_days(cursor, 1)
+
+    cakupan = []
+    for day in dates:
+        items = [item for item in sessions if getdate(item.tanggal) == day]
+        cakupan.append(
+            {
+                "tanggal": cstr(day),
+                "sesi": len(items),
+                "jarak_km": round(sum(flt(item.jarak_km) for item in items), 1),
+                "durasi_menit": sum(int(flt(item.durasi_menit)) for item in items),
+                "jumlah_titik": sum(int(flt(item.jumlah_titik)) for item in items),
+            }
+        )
+
+    return {
+        "sesi": [
+            {
+                "name": item.name,
+                "surveyor": item.surveyor,
+                "tanggal": cstr(item.tanggal),
+                "mulai": cstr(item.mulai),
+                "selesai": cstr(item.selesai) if item.selesai else None,
+                "durasi_menit": int(flt(item.durasi_menit)),
+                "jarak_km": flt(item.jarak_km),
+                "jumlah_titik": int(flt(item.jumlah_titik)),
+                "status": item.status,
+            }
+            for item in sessions
+        ],
+        "cakupan": cakupan,
+    }
+
+
+def _job_key(job_id):
+    return f"geotag_das:import:{job_id}"
+
+
+ALLOWED_IMPORT_SUFFIXES = frozenset({".zip", ".geojson", ".json", ".kml", ".shp", ".gpkg"})
+ALLOWED_IMPORT_CRS = frozenset({"EPSG:4326", "EPSG:32750"})
+
+
+@frappe.whitelist()
+def import_boundary(file=None, crs=None, farm=None):
+    """Validasi metadata unggahan boundary lalu buat job.
+
+    Implementasi ini **tidak** mengubah geometri: parser GDAL belum tersedia.
+    `import_status` akan melaporkan kegagalan dengan alasan yang jelas alih-alih
+    mengaku selesai.
+    """
+    if not frappe.has_permission("Farm", "write"):
+        frappe.throw("Tidak punya akses mengimpor boundary.", frappe.PermissionError)
+    if not farm:
+        frappe.throw("Farm wajib diisi.", frappe.ValidationError)
+    if not frappe.db.exists("Farm", farm):
+        frappe.throw(f"Farm {farm} tidak ditemukan.", frappe.DoesNotExistError)
+    if crs not in ALLOWED_IMPORT_CRS:
+        frappe.throw(f"CRS tidak didukung: {crs}", frappe.ValidationError)
+    suffix = os.path.splitext(cstr(file))[1].lower()
+    if suffix not in ALLOWED_IMPORT_SUFFIXES:
+        frappe.throw(
+            "Format berkas tidak didukung. Gunakan .zip, .geojson, .json, .kml, .shp, atau .gpkg.",
+            frappe.ValidationError,
+        )
+
+    job_id = f"IMP-{frappe.generate_hash(length=8).upper()}"
+    frappe.cache.set_value(
+        _job_key(job_id),
+        {"step": 0, "total": 4, "farm": farm, "file": cstr(file), "crs": crs},
+        expires_in_sec=3600,
+    )
+    return {"job_id": job_id}
+
+
+@frappe.whitelist()
+def import_status(job_id):
+    """Status job impor; jujur melaporkan dependency yang belum ada."""
+    job = frappe.cache.get_value(_job_key(job_id))
+    if not job:
+        frappe.throw(f"Job impor {job_id} tidak ditemukan.", frappe.DoesNotExistError)
+
+    total = int(job.get("total") or 4)
+    if gdal_available():
+        pesan = (
+            "GDAL terdeteksi, tetapi pipeline impor boundary belum diimplementasikan; "
+            "geometri existing tidak diubah."
+        )
+    else:
+        pesan = (
+            "Impor boundary membutuhkan GDAL (ogr2ogr) yang belum terpasang di server; "
+            "geometri existing tidak diubah."
+        )
+    return {
+        "job_id": job_id,
+        "status": "gagal",
+        "progress": total,
+        "total": total,
+        "pesan": pesan,
+    }
