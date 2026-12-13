@@ -68,7 +68,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Crop",
-   "options": "Farm Plot",
+   "options": "Crop",
    "reqd": 1
   },
   {
@@ -218,7 +218,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-05-07 09:59:56.523769",
+ "modified": "2026-12-13 17:20:00.000000",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Farm Cost Sheet",
