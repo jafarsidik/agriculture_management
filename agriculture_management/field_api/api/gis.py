@@ -22,6 +22,7 @@ from ._utils import (
 # Role yang boleh memutuskan validasi geotag. Surveyor boleh menulis data
 # tanaman, tetapi tidak boleh menyetujui/menolak hasil kerjanya sendiri.
 REVIEW_ROLES = frozenset({"Administrator", "System Manager", "Master Admin", "Admin"})
+BOUNDARY_WRITE_ROLES = frozenset({"Administrator", "System Manager", "Master Admin", "Admin"})
 
 LAYER_FIELDS = {
     "farm": (
@@ -421,6 +422,100 @@ def get_feature_detail(doctype, name):
     data["label"] = _display_name(doctype, doc)
     data.setdefault("foto", [])
     return data
+
+
+@frappe.whitelist()
+def save_boundary(doctype, name, boundary):
+    """Simpan batas Farm/Farm Plot yang digambar di WebGIS.
+
+    Hanya Admin/Master Admin. Mengembalikan bbox + peringatan tumpang tindih
+    (perkiraan bbox) untuk plot dalam farm yang sama.
+    """
+    if doctype not in ("Farm", "Farm Plot"):
+        frappe.throw("Hanya batas Farm/Farm Plot yang bisa disimpan.", frappe.ValidationError)
+    if not frappe.has_permission(doctype, "write", doc=name):
+        frappe.throw("Tidak punya akses mengubah batas ini.", frappe.PermissionError)
+    if not set(frappe.get_roles()).intersection(BOUNDARY_WRITE_ROLES):
+        frappe.throw(
+            "Hanya Admin/Master Admin yang boleh mengubah batas.", frappe.PermissionError
+        )
+
+    polygon = _normalise_polygon(boundary)
+    west, south, east, north = _ring_bbox(polygon["coordinates"][0])
+    warnings = []
+    if doctype == "Farm Plot":
+        warnings = _boundary_overlap_warnings(name, [west, south, east, north])
+
+    frappe.db.set_value(
+        doctype,
+        name,
+        {"boundary": json.dumps(polygon), "bbox": f"{west},{south},{east},{north}"},
+    )
+    frappe.get_doc(doctype, name).add_comment(
+        "Info", f"Batas diperbarui dari WebGIS oleh {frappe.session.user}."
+    )
+    frappe.clear_cache(doctype=doctype)
+    return {
+        "doctype": doctype,
+        "name": name,
+        "bbox": [west, south, east, north],
+        "warnings": warnings,
+    }
+
+
+def _normalise_polygon(value):
+    """Validasi + rapikan GeoJSON Polygon (ring ditutup, koordinat wajar)."""
+    data = parse_json(value) if isinstance(value, str) else value
+    if isinstance(data, dict) and data.get("type") == "Feature":
+        data = data.get("geometry")
+    if not isinstance(data, dict) or data.get("type") != "Polygon":
+        frappe.throw("Batas harus GeoJSON Polygon.", frappe.ValidationError)
+    coords = data.get("coordinates")
+    if not isinstance(coords, list) or not coords or not isinstance(coords[0], list):
+        frappe.throw("Koordinat polygon tidak valid.", frappe.ValidationError)
+    points = []
+    for point in coords[0]:
+        if not isinstance(point, (list, tuple)) or len(point) < 2:
+            frappe.throw("Titik polygon tidak valid.", frappe.ValidationError)
+        lng, lat = flt(point[0]), flt(point[1])
+        if not (-180 <= lng <= 180 and -90 <= lat <= 90):
+            frappe.throw("Koordinat di luar rentang EPSG:4326.", frappe.ValidationError)
+        points.append([lng, lat])
+    if len(points) >= 2 and points[0] == points[-1]:
+        points = points[:-1]
+    if len(points) < 3:
+        frappe.throw("Polygon butuh minimal 3 titik.", frappe.ValidationError)
+    points.append([points[0][0], points[0][1]])
+    return {"type": "Polygon", "coordinates": [points]}
+
+
+def _ring_bbox(ring):
+    lngs = [point[0] for point in ring]
+    lats = [point[1] for point in ring]
+    return min(lngs), min(lats), max(lngs), max(lats)
+
+
+def _boundary_overlap_warnings(name, box):
+    plot = frappe.db.get_value("Farm Plot", name, ["farm"], as_dict=True)
+    if not plot or not plot.farm:
+        return []
+    warnings = []
+    for other in rows(
+        "Farm Plot", ["name", "plot_name", "bbox", "boundary"], filters={"farm": plot.farm}
+    ):
+        if other.get("name") == name:
+            continue
+        other_box = valid_bbox(other.get("bbox"))
+        if not other_box:
+            # bbox bisa tersimpan sebagai teks "w,s,e,n" (bukan JSON): pakai boundary.
+            ring = _first_ring(parse_json(other.get("boundary")) if other.get("boundary") else None)
+            if ring:
+                other_box = _ring_bbox(ring)
+        if other_box and bbox_intersects(other_box, box):
+            warnings.append(
+                f"Tumpang tindih (perkiraan) dengan plot {other.get('plot_name') or other.get('name')}."
+            )
+    return warnings
 
 
 @frappe.whitelist()

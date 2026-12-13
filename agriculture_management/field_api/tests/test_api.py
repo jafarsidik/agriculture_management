@@ -232,3 +232,43 @@ class TestGisLayers(IntegrationTestCase):
 
 		assert "farm" in report.EXPORT_FIELDS
 		assert "sk_rehab_das" not in report.EXPORT_FIELDS
+
+	def test_save_boundary_updates_plot_and_warns_overlap(self):
+		sibling = frappe.get_doc(
+			{
+				"doctype": "Farm Plot",
+				"plot_name": "PLOT-SIB",
+				"plot_code": "PLOT-SIB",
+				"farm": self.farm.name,
+				"area": 1,
+				"boundary": json.dumps(BOUNDARY),
+				"bbox": json.dumps(BBOX),
+			}
+		).insert(ignore_mandatory=True, ignore_links=True)
+		new_boundary = {
+			"type": "Polygon",
+			"coordinates": [[[114.02, -2.98], [114.08, -2.98], [114.08, -2.92], [114.02, -2.92]]],
+		}
+		result = self.gis.save_boundary("Farm Plot", self.plot.name, new_boundary)
+		assert result["bbox"][0] == 114.02
+		stored = json.loads(frappe.db.get_value("Farm Plot", self.plot.name, "boundary"))
+		# Ring ditutup otomatis.
+		assert stored["coordinates"][0][0] == stored["coordinates"][0][-1]
+		# Tumpang tindih dengan PLOT-SIB → peringatan non-blocking.
+		assert any("PLOT-SIB" in warning for warning in result["warnings"])
+
+	def test_save_boundary_rejects_polygon_with_too_few_points(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.gis.save_boundary(
+				"Farm Plot",
+				self.plot.name,
+				{"type": "Polygon", "coordinates": [[[114.0, -3.0], [114.1, -3.0]]]},
+			)
+
+	def test_save_boundary_rejects_unknown_doctype(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.gis.save_boundary(
+				"Waypoint",
+				"anything",
+				{"type": "Polygon", "coordinates": [[[114.0, -3.0], [114.1, -3.0], [114.1, -2.9]]]},
+			)

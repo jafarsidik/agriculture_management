@@ -27,11 +27,13 @@ import type {
 } from '@/components/webgis/types'
 import {
   getFeatureDetail,
+  saveBoundary,
   type FeatureDetail,
   type MapFeature,
   type MapLayerId,
   type ReviewDecision,
 } from '@/api/gis'
+import { ringFromGeometry, toPolygon, type LngLat } from '@/utils/boundary'
 import {
   subscribeSurveyorLive,
   type LiveSubscription,
@@ -114,6 +116,14 @@ const reviewOpen = ref(false)
 const reviewTarget = ref<{ doctype: string; name: string } | null>(null)
 const reviewDecision = ref<ReviewDecision | null>(null)
 const reviewNotice = ref<string | null>(null)
+
+/** Editor batas plot: titik diklik/direkam, lalu disimpan sebagai Polygon. */
+const editingBoundary = ref(false)
+const editPoints = ref<LngLat[]>([])
+const boundaryNotice = ref<string | null>(null)
+const boundaryError = ref<string | null>(null)
+const gpsRecording = ref(false)
+let gpsWatchId: number | null = null
 
 
 /** Ringkasan fitur/luas per layer data, untuk panel layer. */
@@ -235,6 +245,31 @@ const overlays = computed<MapOverlayState[]>(() => {
     kind: 'measure',
     data: { type: 'FeatureCollection', features: measureFeatures },
   })
+
+  // Editor batas: titik + garis + poligon pratinjau (reuse render overlay measure).
+  if (editingBoundary.value && editPoints.value.length > 0) {
+    const features: MapFeature[] = editPoints.value.map((coord, index) => ({
+      type: 'Feature',
+      properties: { index: index + 1 },
+      geometry: { type: 'Point', coordinates: coord },
+    }))
+    if (editPoints.value.length >= 2) {
+      features.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: [...editPoints.value] },
+      })
+    }
+    const polygon = toPolygon(editPoints.value)
+    if (polygon) {
+      features.push({ type: 'Feature', properties: {}, geometry: polygon })
+    }
+    result.push({
+      id: 'boundary-edit',
+      kind: 'measure',
+      data: { type: 'FeatureCollection', features },
+    })
+  }
   return result
 })
 
@@ -442,8 +477,105 @@ function retryDetail(): void {
   if (selection.value) void loadDetail(selection.value)
 }
 
-function onMapClick(): void {
+function onMapClick(lngLat?: [number, number]): void {
+  if (editingBoundary.value) {
+    if (lngLat) editPoints.value = [...editPoints.value, lngLat]
+    return
+  }
   closeDetail()
+}
+
+function selectedPlotFeature(): MapFeature | null {
+  const sel = selection.value
+  if (!sel || sel.layer !== 'farm_plot') return null
+  const data = layers.value.find((layer) => layer.id === 'farm_plot')?.data
+  const feature = data?.features.find(
+    (item) => (item.properties as Record<string, unknown> | null)?.name === sel.name,
+  )
+  return (feature as MapFeature | undefined) ?? null
+}
+
+function startEditBoundary(): void {
+  const feature = selectedPlotFeature()
+  if (!feature) {
+    boundaryError.value = 'Pilih batas plot dulu, lalu tekan Edit batas.'
+    return
+  }
+  editPoints.value = ringFromGeometry(feature.geometry)
+  editingBoundary.value = true
+  mode.value = 'edit-boundary'
+  boundaryNotice.value = null
+  boundaryError.value = null
+}
+
+function stopGps(): void {
+  gpsRecording.value = false
+  if (gpsWatchId !== null && typeof navigator !== 'undefined') {
+    navigator.geolocation.clearWatch(gpsWatchId)
+    gpsWatchId = null
+  }
+}
+
+function stopEditBoundary(): void {
+  stopGps()
+  editingBoundary.value = false
+  editPoints.value = []
+  mode.value = 'browse'
+}
+
+function undoEditPoint(): void {
+  editPoints.value = editPoints.value.slice(0, -1)
+}
+
+function clearEditPoints(): void {
+  editPoints.value = []
+}
+
+function toggleGps(): void {
+  if (gpsRecording.value) {
+    stopGps()
+    return
+  }
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    boundaryError.value = 'Perangkat tidak mendukung geolokasi.'
+    return
+  }
+  gpsRecording.value = true
+  gpsWatchId = navigator.geolocation.watchPosition(
+    (position) => {
+      editPoints.value = [
+        ...editPoints.value,
+        [position.coords.longitude, position.coords.latitude],
+      ]
+    },
+    () => {
+      boundaryError.value = 'Gagal membaca GPS.'
+      stopGps()
+    },
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 },
+  )
+}
+
+async function saveEditBoundary(): Promise<void> {
+  const target = selection.value
+  if (!target || target.layer !== 'farm_plot') return
+  const polygon = toPolygon(editPoints.value)
+  if (!polygon) {
+    boundaryError.value = 'Minimal 3 titik untuk membentuk polygon.'
+    return
+  }
+  boundaryError.value = null
+  try {
+    const result = await saveBoundary('Farm Plot', target.name, polygon)
+    boundaryNotice.value =
+      result.warnings.length > 0
+        ? `Batas tersimpan. ${result.warnings.join(' ')}`
+        : 'Batas plot tersimpan.'
+    stopEditBoundary()
+    await reload()
+  } catch (error) {
+    boundaryError.value = friendlyError(error, 'Gagal menyimpan batas')
+  }
 }
 
 function onLegendSelect(id: MapLayerId, label: string): void {
@@ -659,6 +791,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('fullscreenchange', onFullscreenChange)
   mediaQuery?.removeEventListener?.('change', syncWide)
   stopSurveyorLive()
+  stopGps()
 })
 </script>
 
@@ -798,6 +931,45 @@ onBeforeUnmount(() => {
             :target="selection"
             @review="openReview"
           />
+          <div
+            v-if="selection?.layer === 'farm_plot' && canWrite"
+            class="mt-3 space-y-2 border-t border-gray-100 pt-3"
+          >
+            <button
+              v-if="!editingBoundary"
+              type="button"
+              class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+              @click="startEditBoundary"
+            >
+              Edit batas plot
+            </button>
+            <template v-else>
+              <p class="text-[11px] text-gray-500">
+                Klik peta untuk menambah titik, atau rekam GPS. Titik: {{ editPoints.length }}
+              </p>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" class="rounded border border-gray-300 px-2 py-1 text-[11px] hover:bg-gray-50" @click="undoEditPoint">
+                  Undo
+                </button>
+                <button type="button" class="rounded border border-gray-300 px-2 py-1 text-[11px] hover:bg-gray-50" @click="clearEditPoints">
+                  Kosongkan
+                </button>
+                <button type="button" class="rounded border border-gray-300 px-2 py-1 text-[11px] hover:bg-gray-50" @click="toggleGps">
+                  {{ gpsRecording ? 'Stop GPS' : 'Rekam GPS' }}
+                </button>
+                <button type="button" class="rounded bg-green-600 px-2 py-1 text-[11px] font-medium text-white hover:bg-green-700" @click="saveEditBoundary">
+                  Simpan
+                </button>
+                <button type="button" class="rounded border border-gray-300 px-2 py-1 text-[11px] hover:bg-gray-50" @click="stopEditBoundary">
+                  Batal
+                </button>
+              </div>
+              <p v-if="boundaryError" class="text-xs text-red-600">{{ boundaryError }}</p>
+            </template>
+            <p v-if="boundaryNotice" role="status" class="text-xs text-green-700">
+              {{ boundaryNotice }}
+            </p>
+          </div>
           <p v-if="reviewNotice" role="status" class="mt-2 text-xs text-green-700">
             {{ reviewNotice }}
           </p>

@@ -22,7 +22,7 @@ export interface MapOverlayState {
 }
 
 /** Mode interaksi peta: jelajah, tambah/pindah waypoint, atau kueri spasial. */
-export type MapMode = 'browse' | 'add-waypoint' | 'move-waypoint' | 'spatial'
+export type MapMode = 'browse' | 'add-waypoint' | 'move-waypoint' | 'spatial' | 'edit-boundary'
 
 /** Jenis kueri spasial sisi klien (hanya atas fitur yang sudah dimuat). */
 export type SpatialMode = 'identify' | 'nearby'

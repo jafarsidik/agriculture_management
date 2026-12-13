@@ -142,3 +142,25 @@ export async function reviewValidation(
   })
   return data as ReviewResult
 }
+
+export interface BoundarySaveResult {
+  doctype: string
+  name: string
+  bbox: [number, number, number, number]
+  /** Peringatan non-blocking, mis. tumpang tindih perkiraan dengan plot lain. */
+  warnings: string[]
+}
+
+/** Simpan batas Farm/Farm Plot yang digambar di WebGIS (`gis.save_boundary`). */
+export async function saveBoundary(
+  doctype: string,
+  name: string,
+  boundary: { type: 'Polygon'; coordinates: number[][][] },
+): Promise<BoundarySaveResult> {
+  const data = await methodResource(apiMethod('gis', 'save_boundary')).submit({
+    doctype,
+    name,
+    boundary,
+  })
+  return data as BoundarySaveResult
+}
