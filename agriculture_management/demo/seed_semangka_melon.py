@@ -57,10 +57,12 @@ def ins(doc):
 
 
 def goc(doctype, filters, doc):
-	"""Get-or-create master: reuse existing record to satisfy unique fields."""
-	name = frappe.db.get_value(doctype, filters, "name")
-	if name:
-		return frappe.get_doc(doctype, name)
+	"""Get-or-create master: reuse existing by any candidate filter (name or code)."""
+	candidates = filters if isinstance(filters, list) else [filters]
+	for candidate in candidates:
+		name = frappe.db.get_value(doctype, candidate, "name")
+		if name:
+			return frappe.get_doc(doctype, name)
 	return ins(doc)
 
 
@@ -112,7 +114,7 @@ def run():
 	]:
 		crops[name] = goc(
 			"Crop",
-			{"crop_code": code},
+			[{"crop_name": name}, {"crop_code": code}],
 			{
 				"doctype": "Crop",
 				"crop_name": name,
@@ -147,7 +149,7 @@ def run():
 	]:
 		inputs[code] = goc(
 			"Farm Input",
-			{"input_code": code},
+			[{"input_name": name}, {"input_code": code}],
 			{
 				"doctype": "Farm Input",
 				"input_name": name,
@@ -191,7 +193,7 @@ def run():
 	for name, code, mult in [("Grade A", "A", 1.2), ("Grade B", "B", 1.0)]:
 		grades[code] = goc(
 			"Harvest Grade",
-			{"grade_code": code},
+			[{"grade_name": name}, {"grade_code": code}],
 			{
 				"doctype": "Harvest Grade",
 				"grade_name": name,
@@ -205,7 +207,7 @@ def run():
 		workers.append(
 			goc(
 				"Farm Worker",
-				{"worker_code": f"WRK-DEMO-{i}"},
+				[{"worker_name": f"Pekerja {i}"}, {"worker_code": f"WRK-DEMO-{i}"}],
 				{
 					"doctype": "Farm Worker",
 					"worker_name": f"Pekerja {i}",
