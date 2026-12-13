@@ -143,6 +143,34 @@ class MobileTestBase(IntegrationTestCase):
 				"activity_category": "Fertilizing",
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True)
+		cls.season = frappe.get_doc(
+			{
+				"doctype": "Crop Season",
+				"season_name": "Musim Uji",
+				"season_code": "SEASON-UJI",
+				"farm": cls.farm.name,
+				"year": 2026,
+				"season_type": "Dry Season",
+				"start_date": "2026-01-01",
+				"end_date": "2026-12-31",
+				"status": "Active",
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		cls.planting_record = frappe.get_doc(
+			{
+				"doctype": "Planting Record",
+				"farm": cls.farm.name,
+				"farm_plot": cls.plot.name,
+				"crop": cls.crop.name,
+				"season": cls.season.name,
+				"planting_date": "2026-01-05",
+				"area_planted": 0.5,
+				"planting_method": "Transplanting",
+				"status": "Active",
+				"expected_harvest": "2026-06-01",
+				"seed_qty": 100,
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
 		cls.device = frappe.get_doc(
 			{
 				"doctype": "Device",
@@ -401,6 +429,38 @@ class TestFarmerOwnership(IntegrationTestCase):
 		field = frappe.get_meta("Farm").get_field("owner_user")
 		self.assertIsNotNone(field)
 		self.assertEqual(field.options, "User")
+
+
+class TestHarvestRecordSync(MobileTestBase):
+	def _item(self, client_uuid, **overrides):
+		payload = {
+			"farm": self.farm.name,
+			"farm_plot": self.plot.name,
+			"crop": self.crop.name,
+			"season": self.season.name,
+			"planting_record": self.planting_record.name,
+			"harvest_date": "2026-12-13",
+			"yield_unit": "Kg",
+			"net_weight": 120,
+			"status": "Draft",
+			"device_id": DEVICE_ID,
+		}
+		payload.update(overrides)
+		return {"client_uuid": client_uuid, "doctype": "Harvest Record", "payload": payload}
+
+	def test_harvest_record_synced(self):
+		row = mobile.sync_batch([self._item("hr-1")])["results"][0]
+		self.assertEqual(row["status"], "accepted", row)
+		self.assertTrue(frappe.db.exists("Harvest Record", {"client_uuid": "hr-1"}))
+
+	def test_harvest_record_missing_required_link_rejected(self):
+		item = self._item("hr-2")
+		del item["payload"]["season"]
+		del item["payload"]["planting_record"]
+		row = mobile.sync_batch([item])["results"][0]
+		self.assertEqual(row["status"], "rejected")
+		self.assertIn("missing_required_link", row["reasons"])
+		self.assertFalse(frappe.db.exists("Harvest Record", {"client_uuid": "hr-2"}))
 
 
 class TestFarmActivitySync(MobileTestBase):

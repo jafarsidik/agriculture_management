@@ -594,10 +594,68 @@ def _sync_farm_activity(payload, ctx, client_uuid):
     return [], _create_farm_activity(payload, client_uuid)
 
 
+def _validate_harvest_record(payload, ctx):
+    farm = cstr(payload.get("farm")).strip()
+    if not farm or farm not in ctx.farm_names:
+        return ["farm_not_owned"]
+    plot = cstr(payload.get("farm_plot")).strip()
+    plot_farm = frappe.db.get_value("Farm Plot", plot, "farm") if plot else None
+    if not plot_farm or plot_farm != farm:
+        return ["plot_not_found"]
+    crop = cstr(payload.get("crop")).strip()
+    season = cstr(payload.get("season")).strip()
+    planting = cstr(payload.get("planting_record")).strip()
+    if not crop or not frappe.db.exists("Crop", crop):
+        return ["missing_required_link"]
+    if not season or not frappe.db.exists("Crop Season", season):
+        return ["missing_required_link"]
+    if not planting or not frappe.db.exists("Planting Record", planting):
+        return ["missing_required_link"]
+    raw_date = payload.get("harvest_date")
+    if not raw_date:
+        return ["missing_required_link"]
+    try:
+        getdate(raw_date)
+    except (TypeError, ValueError):
+        return ["invalid_harvest_date"]
+    return []
+
+
+def _create_harvest_record(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Harvest Record",
+            "client_uuid": client_uuid,
+            "farm": cstr(payload.get("farm")).strip(),
+            "farm_plot": cstr(payload.get("farm_plot")).strip(),
+            "crop": cstr(payload.get("crop")).strip(),
+            "season": cstr(payload.get("season")).strip(),
+            "planting_record": cstr(payload.get("planting_record")).strip(),
+            "harvest_date": getdate(payload.get("harvest_date")),
+            "yield_unit": payload.get("yield_unit") or "Kg",
+            "total_net_weight": flt(payload.get("net_weight")),
+            "status": payload.get("status") or "Draft",
+            "notes": payload.get("notes") or None,
+            "attachment": payload.get("attachment") or None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    return doc.name
+
+
+def _sync_harvest_record(payload, ctx, client_uuid):
+    reasons = _validate_harvest_record(payload, ctx)
+    if reasons:
+        return reasons, None
+    return [], _create_harvest_record(payload, client_uuid)
+
+
 # Registry doctype -> handler(payload, ctx, client_uuid) -> (reasons, created_name).
 _SYNC_HANDLERS = {
     "Plant Geotag": _apply_plant_geotag,
     "Farm Activity": _sync_farm_activity,
+    "Harvest Record": _sync_harvest_record,
 }
 
 
