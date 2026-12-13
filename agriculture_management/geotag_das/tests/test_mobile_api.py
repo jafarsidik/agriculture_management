@@ -136,6 +136,13 @@ class MobileTestBase(IntegrationTestCase):
 				"kategori": "Kayu Keras",
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		cls.activity_type = frappe.get_doc(
+			{
+				"doctype": "Farm Activity Type",
+				"activity_name": "Pemupukan Uji",
+				"activity_category": "Fertilizing",
+			}
+		).insert(ignore_permissions=True, ignore_mandatory=True)
 		cls.device = frappe.get_doc(
 			{
 				"doctype": "Device",
@@ -394,3 +401,30 @@ class TestFarmerOwnership(IntegrationTestCase):
 		field = frappe.get_meta("Farm").get_field("owner_user")
 		self.assertIsNotNone(field)
 		self.assertEqual(field.options, "User")
+
+
+class TestFarmActivitySync(MobileTestBase):
+	def _item(self, client_uuid, **overrides):
+		payload = {
+			"farm": self.farm.name,
+			"farm_plot": self.plot.name,
+			"activity_type": self.activity_type.name,
+			"activity_date": "2026-12-13",
+			"status": "Completed",
+			"device_id": DEVICE_ID,
+		}
+		payload.update(overrides)
+		return {"client_uuid": client_uuid, "doctype": "Farm Activity", "payload": payload}
+
+	def test_farm_activity_synced_and_idempotent(self):
+		first = mobile.sync_batch([self._item("fa-1")])["results"][0]
+		self.assertEqual(first["status"], "accepted", first)
+		self.assertTrue(frappe.db.exists("Farm Activity", {"client_uuid": "fa-1"}))
+		again = mobile.sync_batch([self._item("fa-1")])["results"][0]
+		self.assertEqual(again["status"], "duplicate")
+
+	def test_farm_activity_foreign_farm_rejected(self):
+		row = mobile.sync_batch([self._item("fa-2", farm="FARM-LAIN")])["results"][0]
+		self.assertEqual(row["status"], "rejected")
+		self.assertIn("farm_not_owned", row["reasons"])
+		self.assertFalse(frappe.db.exists("Farm Activity", {"client_uuid": "fa-2"}))
