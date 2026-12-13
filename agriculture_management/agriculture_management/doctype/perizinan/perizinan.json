@@ -1,0 +1,94 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "field:nomor_sk",
+ "creation": "2026-12-13 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "nomor_sk",
+  "tanggal_sk",
+  "jenis",
+  "entitas",
+  "column_break_perizinan",
+  "luas_ha",
+  "file_sk",
+  "keterangan"
+ ],
+ "fields": [
+  {
+   "fieldname": "nomor_sk",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Nomor SK",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "tanggal_sk",
+   "fieldtype": "Date",
+   "label": "Tanggal SK"
+  },
+  {
+   "fieldname": "jenis",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Jenis",
+   "options": "\nIPPKH\nPersetujuan Penggunaan Kawasan Hutan\nLainnya"
+  },
+  {
+   "fieldname": "entitas",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Entitas"
+  },
+  {
+   "fieldname": "column_break_perizinan",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "luas_ha",
+   "fieldtype": "Float",
+   "label": "Luas (Ha)",
+   "precision": "2"
+  },
+  {
+   "fieldname": "file_sk",
+   "fieldtype": "Attach",
+   "label": "File SK"
+  },
+  {
+   "fieldname": "keterangan",
+   "fieldtype": "Small Text",
+   "label": "Keterangan"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-13 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Agriculture Management",
+ "name": "Perizinan",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "nomor_sk"
+}
