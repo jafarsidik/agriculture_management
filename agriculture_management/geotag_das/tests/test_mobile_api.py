@@ -194,6 +194,7 @@ class MobileTestBase(IntegrationTestCase):
 				"doctype": "User",
 				"email": "petani-uji@example.com",
 				"first_name": "Petani Uji",
+				"new_password": PASSWORD,
 				"send_welcome_email": 0,
 			}
 		).insert(ignore_permissions=True)
@@ -202,6 +203,7 @@ class MobileTestBase(IntegrationTestCase):
 				"doctype": "User",
 				"email": "petani-kosong@example.com",
 				"first_name": "Petani Kosong",
+				"new_password": PASSWORD,
 				"send_welcome_email": 0,
 			}
 		).insert(ignore_permissions=True)
@@ -547,3 +549,22 @@ class TestFarmerBundle(MobileTestBase):
 
 	def test_surveyor_bundle_has_role(self):
 		self.assertEqual(mobile.get_bundle()["role"], "surveyor")
+
+
+class TestPetaniLogin(MobileTestBase):
+	def test_petani_login_auto_approves_device_and_returns_petani_role(self):
+		result = mobile.login_device(
+			username=self.petani_user.name,
+			password=PASSWORD,
+			device_id="PETANI-DEV-1",
+			device_info={"platform": "android"},
+		)
+		self.assertEqual(result["role"], "Petani")
+		self.assertEqual(result["device"]["status"], "Disetujui")
+		self.assertTrue(result["token"])
+		self.assertEqual(result["user"]["province"], self.farm.province)
+		device = frappe.db.get_value(
+			"Device", {"device_id": "PETANI-DEV-1"}, ["status", "surveyor"], as_dict=True
+		)
+		self.assertEqual(device["status"], "approved")
+		self.assertFalse(device["surveyor"])

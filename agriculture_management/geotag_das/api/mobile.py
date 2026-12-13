@@ -58,63 +58,108 @@ def login_device(username, password, device_id, device_info=None):
     if not user or not user.enabled:
         frappe.throw("Akun tidak aktif.", frappe.PermissionError)
 
-    surveyor = _mobile.resolve_surveyor(user.name)
+    field_user = _mobile.resolve_field_user(user.name)
+    is_petani = field_user.get("kind") == "petani"
+    surveyor = None if is_petani else field_user
 
+    info = ""
+    if isinstance(device_info, dict):
+        info = " · ".join(
+            cstr(device_info.get(key)).strip()
+            for key in ("manufacturer", "model", "os_version", "app_version")
+            if cstr(device_info.get(key)).strip()
+        )
     device = frappe.db.get_value(
         "Device",
         {"device_id": device_id},
         ["name", "device_id", "status", "surveyor"],
         as_dict=True,
     )
-    if device and device["surveyor"] != surveyor["name"]:
-        frappe.throw("Perangkat ini terdaftar untuk surveyor lain.", frappe.PermissionError)
-    if not device:
-        info = ""
-        if isinstance(device_info, dict):
-            info = " · ".join(
-                cstr(device_info.get(key)).strip()
-                for key in ("manufacturer", "model", "os_version", "app_version")
-                if cstr(device_info.get(key)).strip()
-            )
-        doc = frappe.get_doc(
-            {
-                "doctype": "Device",
+    if is_petani:
+        # Perangkat petani tidak terikat Surveyor dan langsung disetujui (design).
+        if device and device["surveyor"]:
+            frappe.throw("Perangkat ini terdaftar untuk surveyor lain.", frappe.PermissionError)
+        if not device:
+            doc = frappe.get_doc(
+                {
+                    "doctype": "Device",
+                    "device_id": device_id,
+                    "status": "approved",
+                    "info": info[:140],
+                }
+            ).insert(ignore_permissions=True)
+            device = {
+                "name": doc.name,
                 "device_id": device_id,
-                "surveyor": surveyor["name"],
-                "status": "pending",
-                "info": info[:140],
+                "status": "approved",
+                "surveyor": None,
             }
-        ).insert(ignore_permissions=True)
-        device = {"name": doc.name, "device_id": device_id, "status": "pending", "surveyor": surveyor["name"]}
+        elif device["status"] != "approved":
+            frappe.db.set_value("Device", device["name"], "status", "approved")
+            device["status"] = "approved"
+    else:
+        if device and device["surveyor"] != surveyor["name"]:
+            frappe.throw("Perangkat ini terdaftar untuk surveyor lain.", frappe.PermissionError)
+        if not device:
+            doc = frappe.get_doc(
+                {
+                    "doctype": "Device",
+                    "device_id": device_id,
+                    "surveyor": surveyor["name"],
+                    "status": "pending",
+                    "info": info[:140],
+                }
+            ).insert(ignore_permissions=True)
+            device = {
+                "name": doc.name,
+                "device_id": device_id,
+                "status": "pending",
+                "surveyor": surveyor["name"],
+            }
 
-    assignment = _mobile.current_assignment(surveyor["name"])
     company = province = kabupaten = ""
-    if assignment:
+    if is_petani:
         farm = frappe.db.get_value(
             "Farm",
-            assignment["farm"],
+            {"owner_user": user.name},
             ["farm_name", "province", "location", "perizinan"],
             as_dict=True,
+            order_by="name asc",
         )
         if farm:
             province = cstr(farm.province)
             kabupaten = cstr(farm.location)
             if farm.perizinan:
-                company = cstr(
-                    frappe.db.get_value("Perizinan", farm.perizinan, "entitas") or ""
-                )
+                company = cstr(frappe.db.get_value("Perizinan", farm.perizinan, "entitas") or "")
+    else:
+        assignment = _mobile.current_assignment(surveyor["name"])
+        if assignment:
+            farm = frappe.db.get_value(
+                "Farm",
+                assignment["farm"],
+                ["farm_name", "province", "location", "perizinan"],
+                as_dict=True,
+            )
+            if farm:
+                province = cstr(farm.province)
+                kabupaten = cstr(farm.location)
+                if farm.perizinan:
+                    company = cstr(
+                        frappe.db.get_value("Perizinan", farm.perizinan, "entitas") or ""
+                    )
 
     roles = frappe.get_roles(user.name)
-    role = "Surveyor" if "Surveyor" in roles else next(
-        (item for item in roles if item not in ("All", "Guest", "Desk User")), ""
-    )
+    if is_petani:
+        role = "Petani"
+    else:
+        role = "Surveyor" if "Surveyor" in roles else next(
+            (item for item in roles if item not in ("All", "Guest", "Desk User")), ""
+        )
 
     token = ""
     if device["status"] == "approved":
-        # Pastikan Surveyor.device_id terikat ke device yang dipakai login ini,
-        # supaya get_bundle/upload_photo (yang resolve via Surveyor.device_id)
-        # langsung mengenalinya.
-        if surveyor.get("device_id") != device_id:
+        # Surveyor: ikat Surveyor.device_id agar get_bundle/upload_photo mengenalinya.
+        if not is_petani and surveyor.get("device_id") != device_id:
             frappe.db.set_value("Surveyor", surveyor["name"], "device_id", device_id)
             surveyor["device_id"] = device_id
         token = _mobile.issue_bearer_token(user.name)
@@ -123,8 +168,8 @@ def login_device(username, password, device_id, device_info=None):
         "token": token,
         "user": {
             "id": user.name,
-            "name": surveyor["nama"],
-            "full_name": user.full_name or surveyor["nama"],
+            "name": field_user["nama"],
+            "full_name": user.full_name or field_user["nama"],
             "role": role,
             "company": company,
             "province": province,
