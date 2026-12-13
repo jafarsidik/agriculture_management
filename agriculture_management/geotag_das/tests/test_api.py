@@ -111,3 +111,15 @@ class TestGisLayers(IntegrationTestCase):
 		assert detail["doctype"] == "Plant Geotag"
 		assert isinstance(detail["foto"], list)
 		assert detail["posisi"] == [114.05, -2.95]
+
+	def test_review_validation_approves_plant_geotag(self):
+		res = self.gis.review_validation("Plant Geotag", self.plant.name, "setujui")
+		assert res["status_validasi"] == "Disetujui"
+		assert (
+			frappe.db.get_value("Plant Geotag", self.plant.name, "status_validasi")
+			== "Disetujui"
+		)
+
+	def test_review_validation_rejects_other_doctype(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.gis.review_validation("Waypoint", "anything", "setujui")

@@ -239,9 +239,9 @@ def review_validation(doctype, name, keputusan, catatan=""):
     otomatis boleh menyetujui hasil kerjanya sendiri. Setiap keputusan dicatat
     sebagai komentar agar jejak audit terbaca di timeline dokumen.
     """
-    if doctype != "Tanaman":
-        frappe.throw("Review validasi hanya untuk Tanaman.", frappe.ValidationError)
-    if not frappe.has_permission("Tanaman", "write", doc=name):
+    if doctype != "Plant Geotag":
+        frappe.throw("Review validasi hanya untuk Plant Geotag.", frappe.ValidationError)
+    if not frappe.has_permission("Plant Geotag", "write", doc=name):
         frappe.throw("Tidak punya akses mengubah validasi.", frappe.PermissionError)
     roles = set(frappe.get_roles())
     if not roles.intersection(REVIEW_ROLES):
@@ -253,7 +253,7 @@ def review_validation(doctype, name, keputusan, catatan=""):
         frappe.throw(f"Keputusan validasi tidak dikenal: {keputusan}", frappe.ValidationError)
 
     status = "Disetujui" if keputusan == "setujui" else "Ditolak"
-    doc = frappe.get_doc("Tanaman", name)
+    doc = frappe.get_doc("Plant Geotag", name)
     previous = doc.status_validasi
     doc.status_validasi = status
     doc.save()
