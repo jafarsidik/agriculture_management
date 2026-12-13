@@ -212,6 +212,24 @@ describe('webgis/useMapData', () => {
     expect(data.layers.value.find((l) => l.id === 'farm_plot')?.data).toBeNull()
   })
 
+  it('setDateRange menambahkan filter tanggal pada layer bertanggal', async () => {
+    const data = useMapData()
+    data.setDateRange('2026-01-01', '2026-12-31')
+    const p = data.load([99, -3, 101, -2], 11)
+    api.calls.forEach((c) => c.resolve(collection))
+    await p
+
+    const activity = api.getFeatures.mock.calls
+      .map((call) => call[0] as { layer: string; filters?: unknown[] })
+      .find((query) => query.layer === 'farm_activity')
+    expect(activity?.filters).toContainEqual(['activity_date', '>=', '2026-01-01'])
+    expect(activity?.filters).toContainEqual([
+      'activity_date',
+      '<=',
+      '2026-12-31 23:59:59',
+    ])
+  })
+
   it('layer Device memuat posisi perangkat dan melewati yang tanpa koordinat', async () => {
     const data = useMapData()
     data.setVisible('device', true)

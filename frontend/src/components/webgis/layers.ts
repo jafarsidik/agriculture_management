@@ -174,3 +174,14 @@ export function layerDef(id: MapLayerId): LayerDef {
   if (!def) throw new Error(`Layer peta tidak dikenal: ${id}`)
   return def
 }
+
+/** Field tanggal per layer untuk filter rentang waktu (null = tanpa tanggal). */
+export const LAYER_DATE_FIELDS: Partial<Record<MapLayerId, string>> = {
+  plant_geotag: 'waktu_tanam',
+  farm_activity: 'activity_date',
+  harvest_record: 'harvest_date',
+}
+
+export function dateFieldFor(id: MapLayerId): string | null {
+  return LAYER_DATE_FIELDS[id] ?? null
+}

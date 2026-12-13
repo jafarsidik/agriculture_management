@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { LAYER_DEFS, layerDef } from './layers'
+import { LAYER_DEFS, layerDef, dateFieldFor } from './layers'
 
 describe('webgis/layers', () => {
   it('tujuh layer agriculture dengan legenda', () => {
@@ -38,6 +38,14 @@ describe('webgis/layers', () => {
     expect(layerDef('plant_geotag').filterFields).toEqual(['kondisi', 'status_validasi', 'crop'])
     expect(layerDef('farm').filterFields).toEqual(['status'])
     expect(layerDef('waypoint').filterFields).toEqual([])
+  })
+
+  it('dateField per layer untuk filter waktu', () => {
+    expect(dateFieldFor('plant_geotag')).toBe('waktu_tanam')
+    expect(dateFieldFor('farm_activity')).toBe('activity_date')
+    expect(dateFieldFor('harvest_record')).toBe('harvest_date')
+    expect(dateFieldFor('farm')).toBeNull()
+    expect(dateFieldFor('waypoint')).toBeNull()
   })
 
   it('warna berbeda per status/kondisi', () => {

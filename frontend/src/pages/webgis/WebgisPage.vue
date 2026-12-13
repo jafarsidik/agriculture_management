@@ -10,8 +10,10 @@ import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
 import MapExtras from '@/components/webgis/controls/MapExtras.vue'
 import MeasureTool from '@/components/webgis/controls/MeasureTool.vue'
+import MapExport from '@/components/webgis/controls/MapExport.vue'
 import MapLegendOverlay from '@/components/webgis/controls/MapLegendOverlay.vue'
 import SearchBox from '@/components/webgis/controls/SearchBox.vue'
+import { download, downloadDataUrl, printLayers, toCsv, toGeoJson } from '@/utils/mapExport'
 import { layerDef } from '@/components/webgis/layers'
 import { useMapData } from '@/components/webgis/useMapData'
 import { useMeasure } from '@/components/webgis/useMeasure'
@@ -56,6 +58,9 @@ const {
   setSk,
   setSkScope,
   setExtraFilter,
+  dateFrom,
+  dateTo,
+  setDateRange,
   setVisible,
   setOpacity,
   layerBbox,
@@ -601,6 +606,43 @@ function resetWilayah(): void {
   void applyRegionScope()
 }
 
+function stamp(): string {
+  return new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')
+}
+
+function onDateFrom(event: Event): void {
+  setDateRange((event.target as HTMLInputElement).value, dateTo.value)
+  void reload()
+}
+
+function onDateTo(event: Event): void {
+  setDateRange(dateFrom.value, (event.target as HTMLInputElement).value)
+  void reload()
+}
+
+function resetDate(): void {
+  setDateRange('', '')
+  void reload()
+}
+
+function exportPngFile(): void {
+  const url = mapRef.value?.exportPng?.()
+  if (url) downloadDataUrl(`peta-${stamp()}.png`, url)
+}
+
+function exportGeoJson(): void {
+  download(`peta-${stamp()}.geojson`, toGeoJson(layers.value), 'application/geo+json')
+}
+
+function exportCsv(): void {
+  download(`peta-${stamp()}.csv`, toCsv(layers.value), 'text/csv')
+}
+
+function printMap(): void {
+  const url = mapRef.value?.exportPng?.()
+  if (url) printLayers(url, layers.value)
+}
+
 onMounted(() => {
   void loadSkOptions()
   window.addEventListener('keydown', onKeydown)
@@ -703,6 +745,36 @@ onBeforeUnmount(() => {
             aria-label="Lokasi"
             @update:model-value="onKabupaten"
           />
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-[11px] text-gray-500">
+              Tanggal dari
+              <input
+                type="date"
+                class="mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm"
+                :value="dateFrom"
+                aria-label="Tanggal dari"
+                @change="onDateFrom"
+              />
+            </label>
+            <label class="text-[11px] text-gray-500">
+              Tanggal sampai
+              <input
+                type="date"
+                class="mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm"
+                :value="dateTo"
+                aria-label="Tanggal sampai"
+                @change="onDateTo"
+              />
+            </label>
+          </div>
+          <button
+            v-if="dateFrom || dateTo"
+            type="button"
+            class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            @click="resetDate"
+          >
+            Reset tanggal
+          </button>
           <button
             v-if="provinsi || kabupaten"
             type="button"
@@ -839,6 +911,12 @@ onBeforeUnmount(() => {
             :locating="locating"
             @locate="locateMe"
             @toggle-fullscreen="toggleFullscreen"
+          />
+          <MapExport
+            @png="exportPngFile"
+            @geojson="exportGeoJson"
+            @csv="exportCsv"
+            @print="printMap"
           />
           <MeasureTool
             :active="measureActive"

@@ -547,7 +547,18 @@ watch(
   },
 )
 
-defineExpose({ flyTo, fitBbox, resetView, clearMeasure })
+/** Snapshot peta sebagai data URL PNG (untuk unduh / cetak). */
+function exportPng(): string | null {
+  const canvas = map?.getCanvas()
+  if (!canvas) return null
+  try {
+    return canvas.toDataURL('image/png')
+  } catch {
+    return null
+  }
+}
+
+defineExpose({ flyTo, fitBbox, resetView, clearMeasure, exportPng })
 </script>
 
 <template>

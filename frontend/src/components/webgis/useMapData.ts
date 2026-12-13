@@ -6,7 +6,7 @@ import { BboxCache, bboxCacheKey } from '@/utils/bboxCache'
 import { friendlyError } from '@/utils/errors'
 import { collectionBbox, collectionStats, type CollectionStats } from '@/utils/geojson'
 import type { BboxTuple } from '@/utils/geo'
-import { LAYER_DEFS, type LayerDef } from './layers'
+import { LAYER_DEFS, dateFieldFor, type LayerDef } from './layers'
 import type { MapLayerState } from './types'
 
 /** Resource minimal yang dipakai `useMapData` (memudahkan pengetesan). */
@@ -29,6 +29,8 @@ export interface UseMapData {
   /** Cakupan SK hasil filter wilayah/DAS; `null` = tanpa cakupan, `[]` = kosong. */
   skScope: Ref<string[] | null>
   extraFilters: Ref<Record<string, string>>
+  dateFrom: Ref<string>
+  dateTo: Ref<string>
   loading: Ref<boolean>
   error: Ref<string | null>
   load(bbox: BboxTuple, zoom: number): Promise<void>
@@ -37,6 +39,8 @@ export interface UseMapData {
   setSk(sk: string | null): void
   setSkScope(names: string[] | null): void
   setExtraFilter(field: string, value: string): void
+  /** Rentang tanggal (YYYY-MM-DD); string kosong = batas itu tidak dipakai. */
+  setDateRange(from: string, to: string): void
   setVisible(id: MapLayerId, visible: boolean): void
   setOpacity(id: MapLayerId, opacity: number): void
   /** Bbox data layer yang termuat (untuk “zoom to layer”); `null` bila kosong. */
@@ -99,6 +103,8 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
   const sk = ref<string | null>(null)
   const skScope = ref<string[] | null>(null)
   const extraFilters = ref<Record<string, string>>({})
+  const dateFrom = ref('')
+  const dateTo = ref('')
   const loading = ref(false)
   const error = ref<string | null>(null)
 
@@ -136,6 +142,12 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
     for (const field of def.filterFields) {
       const value = extraFilters.value[field]
       if (value) filters.push([field, '=', value])
+    }
+    // Rentang waktu: batas atas + ' 23:59:59' agar seluruh hari terakhir ikut.
+    const dateField = dateFieldFor(def.id)
+    if (dateField) {
+      if (dateFrom.value) filters.push([dateField, '>=', dateFrom.value])
+      if (dateTo.value) filters.push([dateField, '<=', `${dateTo.value} 23:59:59`])
     }
     return filters
   }
@@ -241,6 +253,11 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
     }
   }
 
+  function setDateRange(from: string, to: string): void {
+    dateFrom.value = from
+    dateTo.value = to
+  }
+
   function setVisible(id: MapLayerId, visible: boolean): void {
     const state = stateFor(id)
     if (!state) return
@@ -283,6 +300,8 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
     sk,
     skScope,
     extraFilters,
+    dateFrom,
+    dateTo,
     loading,
     error,
     load,
@@ -290,6 +309,7 @@ export function useMapData(options: UseMapDataOptions = {}): UseMapData {
     setSk,
     setSkScope,
     setExtraFilter,
+    setDateRange,
     setVisible,
     setOpacity,
     layerBbox,
