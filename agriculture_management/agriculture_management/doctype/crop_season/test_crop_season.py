@@ -1,22 +1,15 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # See license.txt
 
-# import frappe
-from frappe.tests import IntegrationTestCase
+import frappe
+from frappe.tests import UnitTestCase
 
 
-# On IntegrationTestCase, the doctype test records and all
-# link-field test record dependencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+class TestCropSeason(UnitTestCase):
+	"""Schema tests for Crop Season progress fields."""
 
-
-
-class IntegrationTestCropSeason(IntegrationTestCase):
-	"""
-	Integration tests for CropSeason.
-	Use this class for testing interactions between multiple components.
-	"""
-
-	pass
+	def test_crop_season_has_progress_fields(self):
+		meta = frappe.get_meta("Crop Season")
+		assert meta.has_field("target_plants")
+		assert meta.has_field("realized_plants")
+		assert meta.has_field("progress_percent")
