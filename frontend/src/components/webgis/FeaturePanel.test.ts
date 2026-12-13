@@ -58,17 +58,6 @@ describe('webgis/FeaturePanel', () => {
     await review.findAll('button').find((b) => b.text() === 'Setujui')!.trigger('click')
     expect(review.emitted('review')?.[0]).toEqual(['setujui'])
 
-    const move = mount(FeaturePanel, {
-      props: {
-        detail: { name: 'WP-1', doctype: 'Waypoint' },
-        loading: false,
-        error: null,
-        canWrite: true,
-      },
-    })
-    await move.findAll('button').find((b) => b.text() === 'Pindahkan')!.trigger('click')
-    expect(move.emitted('move-waypoint')).toHaveLength(1)
-
     const readonly = mount(FeaturePanel, {
       props: {
         detail: { name: 'PG-1', doctype: 'Plant Geotag' },

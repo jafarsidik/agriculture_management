@@ -51,18 +51,6 @@ describe('webgis/MapPopup', () => {
     expect(w.emitted('review')?.[1]).toEqual(['tolak'])
   })
 
-  it('pindah waypoint hanya untuk Waypoint + canWrite', async () => {
-    const w = mountPopup({
-      target: { layer: 'waypoint', name: 'WP-1', doctype: 'Waypoint' },
-      detail: { name: 'WP-1', doctype: 'Waypoint', tipe: 'Start', catatan: 'Patok awal' },
-      canWrite: true,
-      canReview: true,
-    })
-    expect(w.text()).toContain('Patok awal')
-    await w.findAll('button').find((b) => b.text() === 'Pindahkan')!.trigger('click')
-    expect(w.emitted('move-waypoint')).toHaveLength(1)
-    expect(w.text()).not.toContain('Setujui')
-  })
 
   it('menutup, memuat ulang, dan menampilkan error', async () => {
     const w = mountPopup({ detail: null, error: 'Server sibuk' })

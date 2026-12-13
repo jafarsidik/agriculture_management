@@ -12,25 +12,9 @@
    "link_to": "Agriculture Management",
    "link_type": "Workspace",
    "title": "Agriculture Management"
-  },
-  {
-   "added": 1,
-   "hidden": 0,
-   "icon": "map-pinned",
-   "link_to": "Rehab DAS",
-   "link_type": "Workspace",
-   "title": "Rehab DAS"
-  },
-  {
-   "added": 1,
-   "hidden": 0,
-   "icon": "map-minus",
-   "link_type": "URL",
-   "title": "Web GIS",
-   "url": "/webgis"
   }
  ],
- "modified": "2026-12-13 14:35:00.411665",
+ "modified": "2026-12-13 14:40:35.952844",
  "modified_by": "Administrator",
  "mount_on": "",
  "name": "agriculture_management",

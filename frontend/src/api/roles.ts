@@ -56,12 +56,3 @@ export interface MenuItem {
   route: string
   cap?: Capability
 }
-
-const MENU: MenuItem[] = [
-  { label: 'WebGIS', route: '/webgis' },
-]
-
-/** Menu yang boleh dilihat untuk daftar role tertentu. */
-export function menuForRoles(roles: string[]): MenuItem[] {
-  return MENU.filter((item) => !item.cap || can(roles, item.cap))
-}

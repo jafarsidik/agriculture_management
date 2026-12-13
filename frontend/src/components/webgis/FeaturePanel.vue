@@ -26,7 +26,6 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   review: [decision: 'setujui' | 'tolak']
-  'move-waypoint': []
 }>()
 
 interface DetailRow {
@@ -97,9 +96,6 @@ const gatingDoctype = computed(() => props.target?.doctype ?? props.detail?.doct
 const showReview = computed(
   () => props.canReview && gatingDoctype.value === 'Plant Geotag' && !!props.detail,
 )
-const showMove = computed(
-  () => props.canWrite && gatingDoctype.value === 'Waypoint' && !!props.detail,
-)
 </script>
 
 <template>
@@ -126,7 +122,7 @@ const showMove = computed(
         </div>
       </dl>
 
-      <div v-if="showReview || showMove" class="flex flex-wrap gap-2 border-t border-gray-100 pt-3">
+      <div v-if="showReview" class="flex flex-wrap gap-2 border-t border-gray-100 pt-3">
         <button
           v-if="showReview"
           type="button"
@@ -142,14 +138,6 @@ const showMove = computed(
           @click="emit('review', 'tolak')"
         >
           Tolak
-        </button>
-        <button
-          v-if="showMove"
-          type="button"
-          class="rounded bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700"
-          @click="emit('move-waypoint')"
-        >
-          Pindahkan
         </button>
       </div>
 

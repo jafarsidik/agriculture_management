@@ -6,7 +6,6 @@ import FeaturePanel from '@/components/webgis/FeaturePanel.vue'
 import LayerPanel from '@/components/webgis/LayerPanel.vue'
 import MapPopup from '@/components/webgis/MapPopup.vue'
 import ReviewDialog from '@/components/webgis/ReviewDialog.vue'
-import WaypointDialog from '@/components/webgis/WaypointDialog.vue'
 import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
 import MapExtras from '@/components/webgis/controls/MapExtras.vue'
@@ -39,8 +38,7 @@ import {
   type LiveSubscription,
   type SurveyorLive,
 } from '@/api/monitoring'
-import { searchFarm as searchSkList, farmExtent as skExtent, farmRegionRows as skRegionRows, distinctValues, farmNamesMatching as skNamesMatching, cropOptions as jenisTanamanOptions, farmOwnerOptions as blokPelaksanaOptions } from '@/api/farm'
-import { waypointPosition } from '@/api/waypoint'
+import { searchFarm as searchSkList, farmExtent as skExtent, farmRegionRows as skRegionRows, distinctValues, farmNamesMatching as skNamesMatching, cropOptions as jenisTanamanOptions } from '@/api/farm'
 import { useSessionStore } from '@/stores/session'
 import { friendlyError } from '@/utils/errors'
 import type { CollectionStats } from '@/utils/geojson'
@@ -131,12 +129,6 @@ const reviewTarget = ref<{ doctype: string; name: string } | null>(null)
 const reviewDecision = ref<ReviewDecision | null>(null)
 const reviewNotice = ref<string | null>(null)
 
-const waypointDialogOpen = ref(false)
-const waypointMode = ref<'create' | 'move'>('create')
-const waypointPos = ref<[number, number] | null>(null)
-const movingName = ref('')
-const movingFrom = ref<[number, number] | null>(null)
-const waypointPosisi = computed<[number, number]>(() => waypointPos.value ?? [0, 0])
 
 /** Ringkasan fitur/luas per layer data, untuk panel layer. */
 const statsById = computed<Record<string, CollectionStats | null>>(() => {
@@ -275,11 +267,6 @@ const statusBlok = ref('')
 const jenisTanaman = ref('')
 const provinsi = ref('')
 const kabupaten = ref('')
-const kecamatan = ref('')
-const desa = ref('')
-const namaDas = ref('')
-const subDas = ref('')
-const pelaksana = ref('')
 
 const kondisiOptions = [
   { value: '', label: 'Semua kondisi' },
@@ -302,18 +289,6 @@ const provinsiOptions = ref<{ value: string; label: string }[]>([
 const kabupatenOptions = ref<{ value: string; label: string }[]>([
   { value: '', label: 'Semua kabupaten' },
 ])
-const kecamatanOptions = ref<{ value: string; label: string }[]>([
-  { value: '', label: 'Semua kecamatan' },
-])
-const desaOptions = ref<{ value: string; label: string }[]>([{ value: '', label: 'Semua desa' }])
-const dasOptions = ref<{ value: string; label: string }[]>([{ value: '', label: 'Semua DAS' }])
-const subDasOptions = ref<{ value: string; label: string }[]>([
-  { value: '', label: 'Semua sub-DAS' },
-])
-const pelaksanaOptions = ref<{ value: string; label: string }[]>([
-  { value: '', label: 'Semua pelaksana' },
-])
-
 /** Tampilan terakhir peta; dipakai saat filter/layer berubah. */
 const view = ref<{ bbox: BboxTuple; zoom: number } | null>(null)
 
@@ -356,14 +331,6 @@ async function loadSkOptions(): Promise<void> {
     // Daftar jenis tanaman hanya pelengkap.
   }
 
-  try {
-    pelaksanaOptions.value = [
-      { value: '', label: 'Semua pelaksana' },
-      ...(await blokPelaksanaOptions()),
-    ]
-  } catch {
-    // Daftar pelaksana hanya pelengkap.
-  }
 }
 
 function onReady(): void {
@@ -490,11 +457,6 @@ function retryDetail(): void {
 }
 
 function onMapClick(lngLat: [number, number]): void {
-  if (mode.value === 'add-waypoint' || mode.value === 'move-waypoint') {
-    waypointPos.value = lngLat
-    waypointDialogOpen.value = true
-    return
-  }
   if (mode.value === 'spatial') {
     runSpatialQuery(lngLat)
     return
@@ -538,7 +500,7 @@ function onSpatialMode(next: SpatialMode | null): void {
   spatialResults.value = []
   spatialPoint.value = null
   spatialHint.value =
-    next === 'nearby' ? 'Fitur titik (tanaman, waypoint) yang termuat pada radius ini.' : null
+    next === 'nearby' ? 'Fitur titik (tanaman, perangkat) yang termuat pada radius ini.' : null
   mode.value = next ? 'spatial' : 'browse'
   if (next) closeDetail()
 }
@@ -567,59 +529,12 @@ function onSpatialSelect(hit: SpatialHit): void {
   })
 }
 
-function startAddWaypoint(): void {
-  if (!canWrite.value) return
-  mode.value = 'add-waypoint'
-  closeDetail()
-  waypointMode.value = 'create'
-  movingName.value = ''
-  movingFrom.value = null
-  waypointPos.value = null
-  waypointDialogOpen.value = false
-}
-
-function startMoveWaypoint(): void {
-  if (!canWrite.value || selection.value?.layer !== 'waypoint') return
-  waypointMode.value = 'move'
-  movingName.value = selection.value.name
-  movingFrom.value = selection.value.lngLat ?? null
-  mode.value = 'move-waypoint'
-  waypointPos.value = null
-  waypointDialogOpen.value = false
-  closeDetail()
-}
-
 function cancelMode(): void {
   mode.value = 'browse'
-  waypointDialogOpen.value = false
-  waypointPos.value = null
-  movingFrom.value = null
   spatialMode.value = null
   spatialResults.value = []
   spatialPoint.value = null
   spatialHint.value = null
-}
-
-async function onWaypointDone(record: Record<string, unknown>): Promise<void> {
-  const name = String(record.name ?? record.kode ?? '')
-  const pos = waypointPosition(record, waypointPos.value)
-  mode.value = 'browse'
-  waypointDialogOpen.value = false
-  waypointPos.value = null
-  movingFrom.value = null
-  // Layer waypoint bisa sedang tidak tampak; pastikan data baru ikut dimuat.
-  setVisible('waypoint', true)
-  await reload()
-  if (pos) mapRef.value?.flyTo?.(pos, 14)
-  if (name && pos) {
-    await loadDetail({
-      layer: 'waypoint',
-      name,
-      doctype: 'Waypoint',
-      lngLat: pos,
-      featureId: name,
-    })
-  }
 }
 
 function onLegendSelect(id: MapLayerId, label: string): void {
@@ -749,11 +664,6 @@ function onJenis(value: unknown): void {
   onFilterChange('crop', jenisTanaman.value)
 }
 
-function onPelaksana(value: unknown): void {
-  pelaksana.value = String(value ?? '')
-  onFilterChange('pelaksana', pelaksana.value)
-}
-
 /** Terapkan filter wilayah/DAS: cari SK yang cocok lalu batasi layer peta. */
 async function applyRegionScope(): Promise<void> {
   const filters: ListFilter[] = []
@@ -780,26 +690,6 @@ function onProvinsi(value: unknown): void {
 
 function onKabupaten(value: unknown): void {
   kabupaten.value = String(value ?? '')
-  void applyRegionScope()
-}
-
-function onKecamatan(value: unknown): void {
-  kecamatan.value = String(value ?? '')
-  void applyRegionScope()
-}
-
-function onDesa(value: unknown): void {
-  desa.value = String(value ?? '')
-  void applyRegionScope()
-}
-
-function onDas(value: unknown): void {
-  namaDas.value = String(value ?? '')
-  void applyRegionScope()
-}
-
-function onSubDas(value: unknown): void {
-  subDas.value = String(value ?? '')
   void applyRegionScope()
 }
 
@@ -976,7 +866,6 @@ onBeforeUnmount(() => {
             :can-review="canReview"
             :target="selection"
             @review="openReview"
-            @move-waypoint="startMoveWaypoint"
           />
           <p v-if="reviewNotice" role="status" class="mt-2 text-xs text-green-700">
             {{ reviewNotice }}
@@ -1036,35 +925,17 @@ onBeforeUnmount(() => {
         @close="closeDetail"
         @retry="retryDetail"
         @review="openReview"
-        @move-waypoint="startMoveWaypoint"
       />
 
       <div
-        v-if="canWrite || mode !== 'browse'"
+        v-if="mode !== 'browse'"
         class="absolute left-1/2 top-3 z-10 flex -translate-x-1/2 flex-col items-center gap-2"
       >
-        <button
-          v-if="canWrite && mode === 'browse'"
-          type="button"
-          class="rounded-md border border-gray-300 bg-white/95 px-3 py-1.5 text-xs font-medium text-gray-700 shadow hover:bg-gray-50"
-          @click="startAddWaypoint"
-        >
-          Tambah waypoint
-        </button>
         <div
-          v-if="mode !== 'browse'"
           class="flex items-center gap-2 rounded-md bg-white/95 px-3 py-1.5 text-xs text-gray-700 shadow"
           role="status"
         >
-          <span>
-            {{
-              mode === 'add-waypoint'
-                ? 'Klik peta untuk menempatkan waypoint'
-                : mode === 'move-waypoint'
-                  ? `Klik lokasi baru untuk waypoint ${movingName}`
-                  : 'Klik peta untuk menjalankan kueri spasial'
-            }}
-          </span>
+          <span>Klik peta untuk menjalankan kueri spasial</span>
           <button
             type="button"
             class="rounded border border-gray-300 px-2 py-0.5 font-medium hover:bg-gray-50"
@@ -1181,14 +1052,5 @@ onBeforeUnmount(() => {
       @done="onReviewDone"
     />
 
-    <WaypointDialog
-      v-if="waypointPos"
-      v-model="waypointDialogOpen"
-      :mode="waypointMode"
-      :posisi="waypointPosisi"
-      :name="movingName"
-      :old-posisi="movingFrom"
-      @done="onWaypointDone"
-    />
   </div>
 </template>

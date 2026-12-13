@@ -24,7 +24,6 @@ const emit = defineEmits<{
   close: []
   retry: []
   review: [decision: 'setujui' | 'tolak']
-  'move-waypoint': []
 }>()
 
 interface PopupRow {
@@ -72,9 +71,7 @@ const photos = computed<MapPhoto[]>(() => {
 })
 
 const isTanaman = computed(() => props.target?.doctype === 'Plant Geotag')
-const isWaypoint = computed(() => props.target?.doctype === 'Waypoint')
 const showReview = computed(() => props.canReview && isTanaman.value && !!props.detail)
-const showMove = computed(() => props.canWrite && isWaypoint.value && !!props.detail)
 </script>
 
 <template>
@@ -123,7 +120,7 @@ const showMove = computed(() => props.canWrite && isWaypoint.value && !!props.de
         </dl>
         <p v-if="photos.length" class="text-xs text-gray-500">{{ photos.length }} foto</p>
 
-        <div v-if="showReview || showMove" class="flex flex-wrap gap-2 border-t border-gray-100 pt-2">
+        <div v-if="showReview" class="flex flex-wrap gap-2 border-t border-gray-100 pt-2">
           <button
             v-if="showReview"
             type="button"
@@ -139,14 +136,6 @@ const showMove = computed(() => props.canWrite && isWaypoint.value && !!props.de
             @click="emit('review', 'tolak')"
           >
             Tolak
-          </button>
-          <button
-            v-if="showMove"
-            type="button"
-            class="rounded bg-violet-600 px-2 py-1 text-xs font-medium text-white hover:bg-violet-700"
-            @click="emit('move-waypoint')"
-          >
-            Pindahkan
           </button>
         </div>
       </template>

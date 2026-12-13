@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { can, menuForRoles, roleSummary } from './roles'
+import { can, roleSummary } from './roles'
 import type { Capability } from './roles'
 
 describe('api/roles', () => {
@@ -28,19 +28,6 @@ describe('api/roles', () => {
   it('role tak dikenal diperlakukan read-only', () => {
     expect(can(['Role Aneh'], 'canWrite')).toBe(false)
     expect(can([], 'canWrite')).toBe(false)
-  })
-
-  it('menu hanya berisi WebGIS (tanpa Dashboard/SK IPPKH/Ticketing)', () => {
-    const labels = menuForRoles(['Master Admin']).map((m) => m.label)
-    expect(labels).toEqual(['WebGIS'])
-    expect(labels).not.toContain('Dashboard')
-    expect(labels).not.toContain('SK IPPKH')
-    expect(labels).not.toContain('Ticketing')
-  })
-
-  it('Konsultan tetap melihat WebGIS (read-only)', () => {
-    const labels = menuForRoles(['Konsultan']).map((m) => m.label)
-    expect(labels).toEqual(['WebGIS'])
   })
 
   it('roleSummary menyederhanakan peran tunggal', () => {
