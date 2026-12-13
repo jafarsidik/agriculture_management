@@ -189,6 +189,28 @@ class MobileTestBase(IntegrationTestCase):
 				"status": "Berjalan",
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True)
+		cls.petani_user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "petani-uji@example.com",
+				"first_name": "Petani Uji",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		cls.petani_no_farm = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "petani-kosong@example.com",
+				"first_name": "Petani Kosong",
+				"send_welcome_email": 0,
+			}
+		).insert(ignore_permissions=True)
+		if not frappe.db.exists("Role", "Petani"):
+			frappe.get_doc({"doctype": "Role", "role_name": "Petani"}).insert(
+				ignore_permissions=True
+			)
+		frappe.get_doc("User", cls.petani_no_farm.name).add_roles("Petani")
+		frappe.db.set_value("Farm", cls.farm.name, "owner_user", cls.petani_user.name)
 
 	def setUp(self):
 		frappe.db.savepoint("mobile_test_case")
@@ -488,3 +510,40 @@ class TestFarmActivitySync(MobileTestBase):
 		self.assertEqual(row["status"], "rejected")
 		self.assertIn("farm_not_owned", row["reasons"])
 		self.assertFalse(frappe.db.exists("Farm Activity", {"client_uuid": "fa-2"}))
+
+
+class TestFarmerBundle(MobileTestBase):
+	def test_farmer_bundle_for_farm_owner(self):
+		frappe.set_user(self.petani_user.name)
+		result = mobile.get_bundle()
+		self.assertEqual(result["role"], "petani")
+		self.assertEqual([f["id"] for f in result["farms"]], [self.farm.name])
+		self.assertTrue(result["farms"][0]["plots"])
+		self.assertIn(self.crop.name, [row["id"] for row in result["crops"]])
+		self.assertTrue(result["activity_types"])
+
+	def test_farmer_with_no_farms_gets_empty_bundle(self):
+		frappe.set_user(self.petani_no_farm.name)
+		result = mobile.get_bundle()
+		self.assertEqual(result["role"], "petani")
+		self.assertEqual(result["farms"], [])
+
+	def test_farmer_can_sync_activity_on_owned_farm(self):
+		frappe.set_user(self.petani_user.name)
+		item = {
+			"client_uuid": "fa-petani-1",
+			"doctype": "Farm Activity",
+			"payload": {
+				"farm": self.farm.name,
+				"farm_plot": self.plot.name,
+				"activity_type": self.activity_type.name,
+				"activity_date": "2026-12-13",
+				"status": "Completed",
+				"device_id": "PETANI-DEV",
+			},
+		}
+		row = mobile.sync_batch([item])["results"][0]
+		self.assertEqual(row["status"], "accepted", row)
+
+	def test_surveyor_bundle_has_role(self):
+		self.assertEqual(mobile.get_bundle()["role"], "surveyor")

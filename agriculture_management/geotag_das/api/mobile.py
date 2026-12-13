@@ -144,7 +144,11 @@ def login_device(username, password, device_id, device_info=None):
 @frappe.whitelist()
 def get_bundle(since=None):
     """Kirim penugasan aktif + geometri + master ke perangkat (bundle penuh)."""
-    surveyor = _mobile.resolve_surveyor()
+    field_user = _mobile.resolve_field_user()
+    if field_user.get("kind") == "petani":
+        return _build_farmer_bundle(field_user)
+
+    surveyor = field_user
     device = _mobile.resolve_device_for_surveyor(surveyor)
     if not device or device["status"] != "approved":
         frappe.throw("Device surveyor belum disetujui.", frappe.PermissionError)
@@ -228,6 +232,7 @@ def get_bundle(since=None):
     planted_total = sum(planted_by_plot.get(plot["name"], 0) for plot in plots)
 
     bundle = {
+        "role": "surveyor",
         "assignment": {
             "farm": sk_name,
             "company": company,
@@ -305,6 +310,119 @@ def _bundle_version(farm_name, plots, plants):
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:16]
 
 
+def _build_farmer_bundle(field_user):
+    """Bundel petani: kebun/plot/musim milik user + master untuk pencatatan lapangan."""
+    user = field_user["user"]
+    farms = frappe.get_all(
+        "Farm",
+        filters={"owner_user": user},
+        fields=["name", "farm_name", "province", "location"],
+        order_by="name asc",
+        ignore_permissions=True,
+    )
+    farm_names = [row["name"] for row in farms]
+
+    plots_by_farm = {}
+    season_rows = []
+    if farm_names:
+        for plot in frappe.get_all(
+            "Farm Plot",
+            filters={"farm": ["in", farm_names]},
+            fields=["name", "plot_name", "plot_code", "farm", "target_plants", "boundary"],
+            order_by="name asc",
+            ignore_permissions=True,
+        ):
+            boundary, boundary_error = _bundle_boundary(plot["boundary"])
+            plots_by_farm.setdefault(plot["farm"], []).append(
+                {
+                    "id": plot["name"],
+                    "name": cstr(plot["plot_code"] or plot["plot_name"]),
+                    "target": int(plot["target_plants"] or 0),
+                    "boundary": boundary,
+                    "boundary_error": boundary_error,
+                }
+            )
+        season_rows = frappe.get_all(
+            "Crop Season",
+            filters={"farm": ["in", farm_names]},
+            fields=["name", "season_name", "season_code", "farm", "year", "season_type", "status"],
+            order_by="name asc",
+            ignore_permissions=True,
+        )
+
+    crops = frappe.get_all(
+        "Crop",
+        fields=["name", "crop_name", "kategori"],
+        order_by="crop_name asc",
+        ignore_permissions=True,
+    )
+    activity_types = frappe.get_all(
+        "Farm Activity Type",
+        fields=["name", "activity_name", "activity_category"],
+        order_by="activity_name asc",
+        ignore_permissions=True,
+    )
+    inputs = frappe.get_all(
+        "Farm Input",
+        fields=["name", "input_name", "input_code", "input_type"],
+        order_by="input_name asc",
+        ignore_permissions=True,
+    )
+
+    payload = {
+        "role": "petani",
+        "farms": [
+            {
+                "id": row["name"],
+                "name": cstr(row["farm_name"]) or row["name"],
+                "province": cstr(row["province"]),
+                "location": cstr(row["location"]),
+                "plots": plots_by_farm.get(row["name"], []),
+            }
+            for row in farms
+        ],
+        "seasons": [
+            {
+                "id": row["name"],
+                "name": cstr(row["season_name"]),
+                "code": cstr(row["season_code"]),
+                "farm": row["farm"],
+                "year": row["year"],
+                "season_type": cstr(row["season_type"]),
+                "status": cstr(row["status"]),
+            }
+            for row in season_rows
+        ],
+        "crops": [
+            {"id": row["name"], "name": cstr(row["crop_name"]), "kategori": cstr(row["kategori"])}
+            for row in crops
+        ],
+        "activity_types": [
+            {
+                "id": row["name"],
+                "name": cstr(row["activity_name"]),
+                "category": cstr(row["activity_category"]),
+            }
+            for row in activity_types
+        ],
+        "inputs": [
+            {
+                "id": row["name"],
+                "name": cstr(row["input_name"]),
+                "code": cstr(row["input_code"]),
+                "type": cstr(row["input_type"]),
+            }
+            for row in inputs
+        ],
+        "validation_settings": _mobile.validation_settings(),
+        "server_time": _mobile.now_iso(),
+    }
+    payload["bundle_version"] = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()[:16]
+    return payload
+
+
 MAX_SYNC_ITEMS = 100
 
 
@@ -318,10 +436,10 @@ def sync_batch(items=None):
     if len(items) > MAX_SYNC_ITEMS:
         frappe.throw(f"Maksimal {MAX_SYNC_ITEMS} item per batch.", frappe.ValidationError)
 
-    surveyor = _mobile.resolve_surveyor()
-    farm_names = set(_mobile.active_farm_names(surveyor["name"]))
+    field_user = _mobile.resolve_field_user()
+    farm_names = set(_mobile.field_farm_names(field_user))
     settings = _mobile.validation_settings()
-    ctx = SyncContext(user=surveyor, farm_names=farm_names, settings=settings)
+    ctx = SyncContext(user=field_user, farm_names=farm_names, settings=settings)
 
     results = []
     for item in items:

@@ -242,3 +242,45 @@ def remove_chunk_dir(client_uuid):
     path = chunk_dir(client_uuid)
     if os.path.isdir(path):
         shutil.rmtree(path, ignore_errors=True)
+
+
+def owned_farm_names(user=None):
+    user = user or frappe.session.user
+    return [
+        row["name"]
+        for row in frappe.get_all(
+            "Farm", filters={"owner_user": user}, fields=["name"], ignore_permissions=True
+        )
+    ]
+
+
+def is_petani(user=None):
+    """Petani = user yang memiliki kebun, atau punya Role "Petani" (boleh tanpa kebun)."""
+    user = user or frappe.session.user
+    if owned_farm_names(user):
+        return True
+    return "Petani" in frappe.get_roles(user)
+
+
+def resolve_field_user(user=None):
+    """User lapangan: Surveyor bila terhubung, kalau tidak petani; selain itu ditolak."""
+    user = user or frappe.session.user
+    surveyor = frappe.db.get_value(
+        "Surveyor", {"user": user}, ["name", "nama", "user", "device_id"], as_dict=True
+    )
+    if surveyor:
+        surveyor["kind"] = "surveyor"
+        return surveyor
+    if is_petani(user):
+        full_name = frappe.db.get_value("User", user, "full_name") or user
+        return frappe._dict(
+            kind="petani", name=user, nama=full_name, user=user, device_id=None
+        )
+    frappe.throw("Akun ini belum terhubung ke Surveyor atau kebun.", frappe.PermissionError)
+
+
+def field_farm_names(field_user):
+    """Farm yang berhak diakses user lapangan: penugasan (surveyor) atau miliknya (petani)."""
+    if field_user.get("kind") == "petani":
+        return owned_farm_names(field_user["user"])
+    return active_farm_names(field_user["name"])
