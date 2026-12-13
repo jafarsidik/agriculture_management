@@ -4,27 +4,37 @@ frappe.pages['agriculture-docs'].on_page_load = function (wrapper) {
 		title: 'Dokumentasi Agriculture Management',
 		single_column: true,
 	});
-	$(page.body).html(frappe.render_template('agriculture_docs', {}));
 
-	const body = page.body;
-	const links = Array.from(body.querySelectorAll('.docs-nav a[data-target]'));
-
-	function setActive(id) {
-		links.forEach((link) => link.classList.toggle('active', link.dataset.target === id));
+	let html = '';
+	try {
+		html = frappe.render_template('agriculture_docs', {});
+	} catch (e) {
+		html =
+			(frappe.templates && frappe.templates['agriculture_docs']) ||
+			'<p>Dokumentasi belum tersedia.</p>';
 	}
 
-	links.forEach((link) => {
-		link.addEventListener('click', (event) => {
-			event.preventDefault();
-			const target = body.querySelector('#' + link.dataset.target);
-			if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-			setActive(link.dataset.target);
+	const $body = $(page.body);
+	$body.html(html);
+
+	const $links = $body.find('.docs-nav a[data-target]');
+	function setActive(id) {
+		$links.each(function () {
+			$(this).toggleClass('active', this.dataset.target === id);
 		});
+	}
+
+	$links.on('click', function (event) {
+		event.preventDefault();
+		const id = this.dataset.target;
+		const el = $body.find('#' + id)[0];
+		if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		setActive(id);
 	});
 
-	const headings = Array.from(body.querySelectorAll('.docs-content h2[id]'));
-	if (headings.length) {
-		setActive(headings[0].id);
+	const $headings = $body.find('.docs-content h2[id]');
+	if ($headings.length) {
+		setActive($headings[0].id);
 		if ('IntersectionObserver' in window) {
 			const observer = new IntersectionObserver(
 				(entries) => {
@@ -35,7 +45,9 @@ frappe.pages['agriculture-docs'].on_page_load = function (wrapper) {
 				},
 				{ root: null, rootMargin: '-15% 0px -70% 0px', threshold: 0 },
 			);
-			headings.forEach((heading) => observer.observe(heading));
+			$headings.each(function () {
+				observer.observe(this);
+			});
 		}
 	}
 };
