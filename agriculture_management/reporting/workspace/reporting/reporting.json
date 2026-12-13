@@ -1,0 +1,361 @@
+{
+ "charts": [
+  {
+   "chart_name": "Panen per Kebun",
+   "label": "Panen per Kebun"
+  },
+  {
+   "chart_name": "Pendapatan per Kebun",
+   "label": "Pendapatan per Kebun"
+  },
+  {
+   "chart_name": "Biaya per Kebun",
+   "label": "Biaya per Kebun"
+  },
+  {
+   "chart_name": "Status Validasi Tanaman",
+   "label": "Status Validasi Tanaman"
+  },
+  {
+   "chart_name": "Luas Kebun per Status",
+   "label": "Luas Kebun per Status"
+  }
+ ],
+ "content": "[{\"id\": \"rpt-header\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003eReporting\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"chart-panen-per-kebun\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Panen per Kebun\", \"col\": 6}}, {\"id\": \"chart-pendapatan-per-kebun\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Pendapatan per Kebun\", \"col\": 6}}, {\"id\": \"chart-biaya-per-kebun\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Biaya per Kebun\", \"col\": 6}}, {\"id\": \"chart-status-validasi-tanaman\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Status Validasi Tanaman\", \"col\": 6}}, {\"id\": \"chart-luas-kebun-per-status\", \"type\": \"chart\", \"data\": {\"chart_name\": \"Luas Kebun per Status\", \"col\": 6}}, {\"id\": \"rpt-spacer\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"rpt-reports\", \"type\": \"card\", \"data\": {\"card_name\": \"Reports\", \"col\": 12}}]",
+ "creation": "2026-12-13 16:16:08.762082",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "chart",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Reporting",
+ "link_type": "DocType",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Reports",
+   "link_count": 30,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Sales Revenue Report",
+   "link_count": 0,
+   "link_to": "Sales Revenue Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Crop Yield Analysis",
+   "link_count": 0,
+   "link_to": "Crop Yield Analysis",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Harvest Summary Report",
+   "link_count": 0,
+   "link_to": "Harvest Summary Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Profitability",
+   "link_count": 0,
+   "link_to": "Farm Profitability",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Input Stock Balance Report",
+   "link_count": 0,
+   "link_to": "Input Stock Balance Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Labor Cost Recap",
+   "link_count": 0,
+   "link_to": "Labor Cost Recap",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Activity Cost",
+   "link_count": 0,
+   "link_to": "Farm Activity Cost",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Expense Recap",
+   "link_count": 0,
+   "link_to": "Farm Expense Recap",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm Management Summary",
+   "link_count": 0,
+   "link_to": "Farm Management Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Cost Breakdown Analysis",
+   "link_count": 0,
+   "link_to": "Cost Breakdown Analysis",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Crop Season Progress",
+   "link_count": 0,
+   "link_to": "Crop Season Progress",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Budget vs Actual",
+   "link_count": 0,
+   "link_to": "Budget vs Actual",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Cost per Ha Kg Trend",
+   "link_count": 0,
+   "link_to": "Cost per Ha Kg Trend",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Planting Register",
+   "link_count": 0,
+   "link_to": "Planting Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Harvest Grade Quality",
+   "link_count": 0,
+   "link_to": "Harvest Grade Quality",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Land Utilization",
+   "link_count": 0,
+   "link_to": "Land Utilization",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Procurement Register",
+   "link_count": 0,
+   "link_to": "Procurement Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Input Usage and Cost",
+   "link_count": 0,
+   "link_to": "Input Usage and Cost",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Sales by Customer Crop",
+   "link_count": 0,
+   "link_to": "Sales by Customer Crop",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "AR Payment Status",
+   "link_count": 0,
+   "link_to": "AR Payment Status",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Worker Productivity",
+   "link_count": 0,
+   "link_to": "Worker Productivity",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Stock Movement Ledger",
+   "link_count": 0,
+   "link_to": "Stock Movement Ledger",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Input Consumption vs Stock",
+   "link_count": 0,
+   "link_to": "Input Consumption vs Stock",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Equipment Utilization",
+   "link_count": 0,
+   "link_to": "Equipment Utilization",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Equipment Maintenance History",
+   "link_count": 0,
+   "link_to": "Equipment Maintenance History",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Irrigation Summary",
+   "link_count": 0,
+   "link_to": "Irrigation Summary",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Plant Geotag Validation",
+   "link_count": 0,
+   "link_to": "Plant Geotag Validation",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Surveyor Productivity",
+   "link_count": 0,
+   "link_to": "Surveyor Productivity",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Farm and Plot Master",
+   "link_count": 0,
+   "link_to": "Farm and Plot Master",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Perizinan Register",
+   "link_count": 0,
+   "link_to": "Perizinan Register",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-13 17:31:55.783748",
+ "modified_by": "Administrator",
+ "module": "Reporting",
+ "name": "Reporting",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 1.0,
+ "shortcuts": [],
+ "standard": 1,
+ "title": "Reporting",
+ "type": "Workspace"
+}
