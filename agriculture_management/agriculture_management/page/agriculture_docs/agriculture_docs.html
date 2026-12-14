@@ -213,6 +213,25 @@
       <li>Izin detail per doctype diatur lewat Role Permission Manager.</li>
     </ul>
 
+    <h3>Membuat akun Petani (aplikasi mobile)</h3>
+    <ol>
+      <li>Buat <b>User</b> baru: isi <b>email</b> + nama, lalu set password
+        (<b>Set New Password</b>). Login di app memakai <b>email</b> ini, bukan username.</li>
+      <li>Tandai user sebagai petani dengan <b>salah satu</b>:
+        <ul>
+          <li><b>Punya kebun</b> — isi field <code>owner_user</code> pada <code>Farm</code> = user tadi; atau</li>
+          <li><b>Tanpa kebun</b> — tambahkan Role <code>Petani</code> ke user (buat Role-nya dulu bila belum ada:
+            Role → New → <code>Petani</code>).</li>
+        </ul>
+      </li>
+      <li>Pastikan user <b>tidak</b> terhubung ke dokumen <code>Surveyor</code> (jika ada, ia dideteksi sebagai Surveyor,
+        bukan Petani).</li>
+      <li>Login di app pakai email + password tadi. Perangkat petani <b>langsung Disetujui</b> (tidak perlu approve
+        manual) dan token langsung terbit; perangkat Surveyor baru tetap <b>Pending</b> sampai disetujui.</li>
+    </ol>
+    <p>Urutan deteksi peran: dokumen <code>Surveyor</code> diperiksa lebih dulu; bila tidak ada,
+      <code>is_petani</code> = memiliki <code>Farm.owner_user</code> <b>atau</b> Role <code>Petani</code>.</p>
+
     <h2 id="alur">15. Alur Kerja End-to-End</h2>
     <ol>
       <li><b>Setup</b>: isi Soil Type, Crop Category, Crop, Farm, Farm Plot, Worker, Equipment, Input, Activity Type, Harvest Grade, Agriculture Settings.</li>
