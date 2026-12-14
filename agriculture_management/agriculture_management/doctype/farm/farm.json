@@ -28,7 +28,8 @@
   "bbox",
   "perizinan",
   "notes",
-  "owner_user"
+  "owner_user",
+  "kelompok"
  ],
  "fields": [
   {
@@ -174,6 +175,13 @@
    "fieldtype": "Link",
    "label": "Owner User",
    "options": "User"
+  },
+  {
+   "fieldname": "kelompok",
+   "fieldtype": "Link",
+   "label": "Kelompok Tani",
+   "options": "Kelompok Tani",
+   "in_standard_filter": 1
   }
  ],
  "grid_page_length": 50,

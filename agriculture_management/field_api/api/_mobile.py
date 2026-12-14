@@ -274,6 +274,12 @@ def resolve_field_user(user=None):
     if surveyor:
         surveyor["kind"] = "surveyor"
         return surveyor
+    penyuluh = frappe.db.get_value(
+        "Penyuluh", {"user": user}, ["name", "nama", "user"], as_dict=True
+    )
+    if penyuluh:
+        penyuluh["kind"] = "penyuluh"
+        return penyuluh
     if is_petani(user):
         full_name = frappe.db.get_value("User", user, "full_name") or user
         return frappe._dict(
