@@ -471,6 +471,28 @@ def _build_farmer_bundle(field_user):
     )
     units = frappe.get_all("UOM", fields=["name"], order_by="name asc", ignore_permissions=True)
 
+    plans = []
+    if farm_names:
+        plans = frappe.get_all(
+            "Rencana Kegiatan",
+            filters={"farm": ["in", farm_names], "status": ["!=", "Dibatalkan"]},
+            fields=[
+                "name",
+                "farm",
+                "farm_plot",
+                "activity_type",
+                "planned_date",
+                "status",
+                "season",
+                "planting_record",
+                "priority",
+                "notes",
+                "actual_date",
+            ],
+            order_by="planned_date asc",
+            ignore_permissions=True,
+        )
+
     payload = {
         "role": "petani",
         "farms": [
@@ -546,6 +568,22 @@ def _build_farmer_bundle(field_user):
             for row in grades
         ],
         "units": [row["name"] for row in units],
+        "plans": [
+            {
+                "id": row["name"],
+                "farm": row["farm"],
+                "farm_plot": row["farm_plot"],
+                "activity_type": row["activity_type"],
+                "planned_date": cstr(row["planned_date"]),
+                "status": cstr(row["status"]),
+                "season": row["season"],
+                "planting_record": row["planting_record"],
+                "priority": cstr(row["priority"]),
+                "notes": cstr(row["notes"]),
+                "actual_date": cstr(row["actual_date"]),
+            }
+            for row in plans
+        ],
         "validation_settings": _mobile.validation_settings(),
         "server_time": _mobile.now_iso(),
     }
@@ -806,6 +844,9 @@ def _validate_farm_activity(payload, ctx):
     activity_type = cstr(payload.get("activity_type")).strip()
     if not activity_type or not frappe.db.exists("Farm Activity Type", activity_type):
         return ["missing_required_link"]
+    rencana = cstr(payload.get("rencana_kegiatan")).strip()
+    if rencana and not frappe.db.exists("Rencana Kegiatan", rencana):
+        return ["missing_required_link"]
     raw_date = payload.get("activity_date")
     if not raw_date:
         return ["missing_required_link"]
@@ -924,6 +965,7 @@ def _create_farm_activity(payload, client_uuid):
             "activity_date": getdate(payload.get("activity_date")),
             "season": payload.get("season") or None,
             "planting_record": payload.get("planting_record") or None,
+            "rencana_kegiatan": cstr(payload.get("rencana_kegiatan")).strip() or None,
             "status": payload.get("status") or "Completed",
             "notes": payload.get("notes") or None,
             "attachment": payload.get("attachment") or None,
@@ -936,6 +978,12 @@ def _create_farm_activity(payload, client_uuid):
     )
     doc.insert(ignore_permissions=True)
     doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    if doc.get("rencana_kegiatan"):
+        frappe.db.set_value(
+            "Rencana Kegiatan",
+            doc.rencana_kegiatan,
+            {"status": "Selesai", "actual_date": doc.activity_date},
+        )
     return doc.name
 
 

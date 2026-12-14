@@ -14,6 +14,7 @@
   "status",
   "column_break_ipyy",
   "planting_record",
+  "rencana_kegiatan",
   "season",
   "activity_date",
   "start_time",
@@ -226,6 +227,12 @@
    "fieldtype": "Float",
    "label": "Longitude",
    "precision": "9"
+  },
+  {
+   "fieldname": "rencana_kegiatan",
+   "fieldtype": "Link",
+   "label": "Rencana Kegiatan",
+   "options": "Rencana Kegiatan"
   }
  ],
  "grid_page_length": 50,
