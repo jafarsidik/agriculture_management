@@ -265,6 +265,19 @@
         <code>planting_record</code>, <code>harvest_date</code>, <code>yield_unit</code>, <code>net_weight</code>.</li>
     </ul>
 
+    <h3>Foto: tanaman vs kegiatan</h3>
+    <ul>
+      <li><b>Foto tanaman</b> (bukti geotag) → child <b><code>Foto Tanaman</code></b> di bawah
+        <code>Plant Geotag</code>: banyak foto, tiap baris punya <code>sha256</code>, geotag
+        (<code>longitude</code>/<code>latitude</code>), <code>waktu</code>, dan <code>keterangan</code>.</li>
+      <li><b>Foto kegiatan &amp; panen</b> → cukup field <code>attachment</code> pada
+        <code>Farm Activity</code>/<code>Harvest Record</code> (satu lampiran). Jadikan child
+        <code>Foto Kegiatan</code> hanya bila kelak butuh banyak foto atau perlu dijadikan bukti
+        ber-hash.</li>
+      <li>Jangan memakai <code>Foto Tanaman</code> untuk kegiatan — itu child khusus
+        <code>Plant Geotag</code>.</li>
+    </ul>
+
     <h3>Alasan tolak (contoh)</h3>
     <p><code>unsupported_doctype</code>, <code>invalid_client_uuid</code>, <code>farm_not_owned</code>,
       <code>plot_not_found</code>, <code>outside_plot</code>, <code>plant_type_not_in_plot</code>,
