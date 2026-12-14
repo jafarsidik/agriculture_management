@@ -31,7 +31,7 @@ class FarmActivity(Document):
     def _calc_labor_cost(self):
         """Sum total_wage from all Activity Worker child rows"""
         total = 0
-        for w in self.get("workers") or []:
+        for w in self.get("worker") or []:
             overtime = (w.overtime_hours or 0) * (w.overtime_rate or w.wage_rate or 0)
             base      = (w.hours_worked or 0) * (w.wage_rate or 0)
             w.total_wage = base + overtime

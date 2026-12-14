@@ -438,6 +438,38 @@ def _build_farmer_bundle(field_user):
         order_by="input_name asc",
         ignore_permissions=True,
     )
+    planting_records = []
+    if farm_names:
+        planting_records = frappe.get_all(
+            "Planting Record",
+            filters={"farm": ["in", farm_names]},
+            fields=[
+                "name",
+                "farm",
+                "farm_plot",
+                "crop",
+                "season",
+                "planting_date",
+                "expected_harvest",
+                "status",
+                "estimated_yield",
+            ],
+            order_by="planting_date desc",
+            ignore_permissions=True,
+        )
+    workers = frappe.get_all(
+        "Farm Worker",
+        fields=["name", "worker_name", "worker_code", "worker_type", "daily_wage_rate", "status"],
+        order_by="worker_name asc",
+        ignore_permissions=True,
+    )
+    grades = frappe.get_all(
+        "Harvest Grade",
+        fields=["name", "grade_name", "grade_code"],
+        order_by="grade_name asc",
+        ignore_permissions=True,
+    )
+    units = frappe.get_all("UOM", fields=["name"], order_by="name asc", ignore_permissions=True)
 
     payload = {
         "role": "petani",
@@ -484,6 +516,36 @@ def _build_farmer_bundle(field_user):
             }
             for row in inputs
         ],
+        "planting_records": [
+            {
+                "id": row["name"],
+                "farm": row["farm"],
+                "farm_plot": row["farm_plot"],
+                "crop": row["crop"],
+                "season": row["season"],
+                "planting_date": cstr(row["planting_date"]),
+                "expected_harvest": cstr(row["expected_harvest"]),
+                "status": cstr(row["status"]),
+                "estimated_yield": flt(row["estimated_yield"]),
+            }
+            for row in planting_records
+        ],
+        "workers": [
+            {
+                "id": row["name"],
+                "name": cstr(row["worker_name"]),
+                "code": cstr(row["worker_code"]),
+                "type": cstr(row["worker_type"]),
+                "wage_rate": flt(row["daily_wage_rate"]),
+                "status": cstr(row["status"]),
+            }
+            for row in workers
+        ],
+        "harvest_grades": [
+            {"id": row["name"], "name": cstr(row["grade_name"]), "code": cstr(row["grade_code"])}
+            for row in grades
+        ],
+        "units": [row["name"] for row in units],
         "validation_settings": _mobile.validation_settings(),
         "server_time": _mobile.now_iso(),
     }
@@ -751,7 +813,104 @@ def _validate_farm_activity(payload, ctx):
         getdate(raw_date)
     except (TypeError, ValueError):
         return ["invalid_activity_date"]
+    return _validate_activity_children(payload)
+
+
+def _child_rows(payload, key):
+    """Return the list stored under `key`, ignoring anything that is not a list."""
+    rows = payload.get(key)
+    return rows if isinstance(rows, list) else []
+
+
+def _validate_activity_children(payload):
+    """Every worker/input/equipment row must point at an existing record."""
+    reasons = []
+    for row in _child_rows(payload, "worker"):
+        if not isinstance(row, dict) or not frappe.db.exists(
+            "Farm Worker", cstr(row.get("worker")).strip()
+        ):
+            reasons.append("missing_required_link")
+    for row in _child_rows(payload, "inputs_used"):
+        if not isinstance(row, dict) or not frappe.db.exists(
+            "Farm Input", cstr(row.get("input_item")).strip()
+        ):
+            reasons.append("missing_required_link")
+    for row in _child_rows(payload, "equipment_used"):
+        if not isinstance(row, dict) or not frappe.db.exists(
+            "Farm Equipment", cstr(row.get("equipment")).strip()
+        ):
+            reasons.append("missing_required_link")
+    return reasons
+
+
+def _validate_harvest_lines(payload):
+    """Every harvest line must carry an existing grade and a positive gross weight."""
+    for row in _child_rows(payload, "harvest_lines"):
+        if not isinstance(row, dict):
+            return ["invalid_payload"]
+        grade = cstr(row.get("grade")).strip()
+        if not grade or not frappe.db.exists("Harvest Grade", grade):
+            return ["missing_required_link"]
+        if flt(row.get("gross_weight")) <= 0:
+            return ["missing_required_link"]
     return []
+
+
+def _activity_workers(payload):
+    return [
+        {
+            "worker": cstr(row.get("worker")).strip(),
+            "role": cstr(row.get("role") or "General").strip(),
+            "hours_worked": flt(row.get("hours_worked")),
+            "wage_rate": flt(row.get("wage_rate")),
+            "overtime_hours": flt(row.get("overtime_hours")),
+            "overtime_rate": flt(row.get("overtime_rate")),
+        }
+        for row in _child_rows(payload, "worker")
+        if isinstance(row, dict)
+    ]
+
+
+def _activity_inputs(payload):
+    return [
+        {
+            "input_item": cstr(row.get("input_item")).strip(),
+            "quantity": flt(row.get("quantity")),
+            "unit": cstr(row.get("unit")).strip(),
+            "rate": flt(row.get("rate")),
+            "batch_no": cstr(row.get("batch_no")).strip() or None,
+        }
+        for row in _child_rows(payload, "inputs_used")
+        if isinstance(row, dict)
+    ]
+
+
+def _activity_equipment(payload):
+    return [
+        {
+            "equipment": cstr(row.get("equipment")).strip(),
+            "usage_hours": flt(row.get("usage_hours")),
+            "fuel_used": flt(row.get("fuel_used")),
+            "notes": cstr(row.get("notes")).strip() or None,
+        }
+        for row in _child_rows(payload, "equipment_used")
+        if isinstance(row, dict)
+    ]
+
+
+def _harvest_lines(payload):
+    return [
+        {
+            "grade": cstr(row.get("grade")).strip(),
+            "gross_weight": flt(row.get("gross_weight")),
+            "tare_weight": flt(row.get("tare_weight")),
+            "unit": cstr(row.get("unit") or "Kg").strip(),
+            "market_price": flt(row.get("market_price")),
+            "destination": cstr(row.get("destination")).strip() or None,
+        }
+        for row in _child_rows(payload, "harvest_lines")
+        if isinstance(row, dict)
+    ]
 
 
 def _create_farm_activity(payload, client_uuid):
@@ -768,6 +927,11 @@ def _create_farm_activity(payload, client_uuid):
             "status": payload.get("status") or "Completed",
             "notes": payload.get("notes") or None,
             "attachment": payload.get("attachment") or None,
+            "worker": _activity_workers(payload),
+            "inputs_used": _activity_inputs(payload),
+            "equipment_used": _activity_equipment(payload),
+            "latitude": flt(payload.get("lat")) if payload.get("lat") is not None else None,
+            "longitude": flt(payload.get("lon")) if payload.get("lon") is not None else None,
         }
     )
     doc.insert(ignore_permissions=True)
@@ -806,7 +970,7 @@ def _validate_harvest_record(payload, ctx):
         getdate(raw_date)
     except (TypeError, ValueError):
         return ["invalid_harvest_date"]
-    return []
+    return _validate_harvest_lines(payload)
 
 
 def _create_harvest_record(payload, client_uuid):
@@ -825,6 +989,9 @@ def _create_harvest_record(payload, client_uuid):
             "status": payload.get("status") or "Draft",
             "notes": payload.get("notes") or None,
             "attachment": payload.get("attachment") or None,
+            "harvest_lines": _harvest_lines(payload),
+            "latitude": flt(payload.get("lat")) if payload.get("lat") is not None else None,
+            "longitude": flt(payload.get("lon")) if payload.get("lon") is not None else None,
         }
     )
     doc.insert(ignore_permissions=True)

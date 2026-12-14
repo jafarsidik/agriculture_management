@@ -33,7 +33,9 @@ class HarvestRecord(Document):
 		
 	def _calc_harvest_totals(self):		
 		"""Sum gross and net weight across all Harvest Line rows"""		
-		total_gross = total_net = total_value = 0		
+		if not (self.get("harvest_lines") or []):
+			return
+		total_gross = total_net = total_value = 0
 		for line in self.get("harvest_lines") or []:		
 			line.tare_weight = line.tare_weight or 0		
 			line.net_weight  = (line.gross_weight or 0) - line.tare_weight		
