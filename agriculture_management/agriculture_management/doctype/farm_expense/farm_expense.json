@@ -22,7 +22,8 @@
   "grand_total",
   "column_break_jpqk",
   "paid_by",
-  "receipt"
+  "receipt",
+  "client_uuid"
  ],
  "fields": [
   {
@@ -136,6 +137,13 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "read_only": 1,
+   "unique": 1
   }
  ],
  "grid_page_length": 50,

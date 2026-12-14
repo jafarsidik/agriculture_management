@@ -123,6 +123,17 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Cuaca & Advisory",
+   "link_count": 0,
+   "link_to": "/desk/cuaca-advisory",
+   "link_type": "URL",
+   "onboard": 0,
+   "type": "Link",
+   "url": "/desk/cuaca-advisory"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Penyuluh",
    "link_count": 0,
    "link_to": "Penyuluh",

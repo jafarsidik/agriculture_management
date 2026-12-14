@@ -1293,6 +1293,50 @@ def _sync_harvest_record(payload, ctx, client_uuid):
     return [], _create_harvest_record(payload, client_uuid)
 
 
+def _validate_farm_expense(payload, ctx):
+    farm = cstr(payload.get("farm")).strip()
+    if not farm or farm not in ctx.farm_names:
+        return ["farm_not_owned"]
+    if not payload.get("expense_date"):
+        return ["missing_required_link"]
+    if not cstr(payload.get("expense_category")).strip():
+        return ["missing_required_link"]
+    try:
+        amount = float(payload.get("amount"))
+    except (TypeError, ValueError):
+        return ["missing_required_link"]
+    if amount <= 0:
+        return ["missing_required_link"]
+    return []
+
+
+def _create_farm_expense(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Farm Expense",
+            "client_uuid": client_uuid,
+            "farm": cstr(payload.get("farm")).strip(),
+            "season": payload.get("season") or None,
+            "expense_date": getdate(payload.get("expense_date")),
+            "expense_category": cstr(payload.get("expense_category")).strip(),
+            "description": payload.get("description") or None,
+            "amount": flt(payload.get("amount")),
+            "status": payload.get("status") or "Draft",
+            "notes": payload.get("notes") or None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    return doc.name
+
+
+def _sync_farm_expense(payload, ctx, client_uuid):
+    reasons = _validate_farm_expense(payload, ctx)
+    if reasons:
+        return reasons, None
+    return [], _create_farm_expense(payload, client_uuid)
+
+
 def _validate_pest_log(payload, ctx):
     farm = cstr(payload.get("farm")).strip()
     if not farm or farm not in ctx.farm_names:
@@ -1351,6 +1395,7 @@ _SYNC_HANDLERS = {
     "Farm Activity": _sync_farm_activity,
     "Harvest Record": _sync_harvest_record,
     "Pest and Disease Log": _sync_pest_log,
+    "Farm Expense": _sync_farm_expense,
 }
 
 
@@ -1516,3 +1561,83 @@ def _finalize_photo(client_uuid):
         "complete": True,
         "sha256_ok": True,
     }
+
+
+ATTACHMENT_FIELDS = {
+    "Pest and Disease Log": "foto",
+    "Farm Activity": "attachment",
+    "Harvest Record": "attachment",
+}
+
+
+@frappe.whitelist()
+def upload_attachment():
+    """Terima chunk lampiran untuk kegiatan/panen/laporan hama (generic)."""
+    field_user = _mobile.resolve_field_user()
+    form = frappe.local.form_dict or {}
+    doctype = cstr(form.get("doctype")).strip()
+    client_uuid = cstr(form.get("client_uuid")).strip()
+    if doctype not in ATTACHMENT_FIELDS:
+        return {"complete": False, "reason": "unsupported_doctype"}
+    if not _mobile.valid_client_uuid(client_uuid):
+        return {"complete": False, "reason": "invalid_client_uuid"}
+    try:
+        chunk_index = int(form.get("chunk_index"))
+        total_chunks = int(form.get("total_chunks"))
+    except (TypeError, ValueError):
+        frappe.throw("chunk_index dan total_chunks wajib berupa angka.", frappe.ValidationError)
+
+    uploaded = frappe.request.files.get("data") if frappe.request else None
+    if uploaded is None:
+        frappe.throw("File chunk 'data' wajib diunggah.", frappe.ValidationError)
+    data = uploaded.read()
+
+    owner = frappe.db.get_value(doctype, {"client_uuid": client_uuid}, "name")
+    if not owner:
+        return {
+            "received_chunks": 0,
+            "total_chunks": total_chunks,
+            "complete": False,
+            "reason": "metadata_pending",
+        }
+    if frappe.db.get_value(doctype, owner, "owner") != frappe.session.user:
+        frappe.throw("Lampiran bukan milik pengguna ini.", frappe.PermissionError)
+
+    progress = _store_chunk(client_uuid, chunk_index, total_chunks, data)
+    if not progress["complete"]:
+        return {**progress, "complete": False}
+    return _finalize_attachment(doctype, owner, client_uuid)
+
+
+def _finalize_attachment(doctype, owner, client_uuid):
+    path = _mobile.chunk_dir(client_uuid)
+    names = sorted(name for name in os.listdir(path) if name.endswith(".part"))
+    parts = []
+    for name in names:
+        with open(os.path.join(path, name), "rb") as handle:
+            parts.append(handle.read())
+    content = b"".join(parts)
+    suffix = ".jpg" if content.startswith(b"\xff\xd8\xff") else ".bin"
+    field = ATTACHMENT_FIELDS[doctype]
+
+    doc = frappe.get_doc(doctype, owner)
+    if doc.get(field):
+        _mobile.remove_chunk_dir(client_uuid)
+        return {"received_chunks": len(names), "total_chunks": len(names), "complete": True}
+
+    file_doc = frappe.get_doc(
+        {
+            "doctype": "File",
+            "file_name": f"{client_uuid}{suffix}",
+            "is_private": 1,
+            "content": content,
+            "attached_to_doctype": doctype,
+            "attached_to_name": owner,
+        }
+    ).insert(ignore_permissions=True)
+
+    doc.set(field, file_doc.file_url)
+    doc.save(ignore_permissions=True)
+    _mobile.clear_rejected(client_uuid)
+    _mobile.remove_chunk_dir(client_uuid)
+    return {"received_chunks": len(names), "total_chunks": len(names), "complete": True}
