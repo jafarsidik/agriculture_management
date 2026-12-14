@@ -113,6 +113,36 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Rencana Kegiatan",
+   "link_count": 0,
+   "link_to": "Rencana Kegiatan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Penyuluh",
+   "link_count": 0,
+   "link_to": "Penyuluh",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Kelompok Tani",
+   "link_count": 0,
+   "link_to": "Kelompok Tani",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "WebGIS & Legalitas",
    "link_count": 3,
    "link_type": "DocType",
