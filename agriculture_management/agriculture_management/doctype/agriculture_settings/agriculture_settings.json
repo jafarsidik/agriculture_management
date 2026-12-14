@@ -10,6 +10,11 @@
   "default_currency",
   "column_break_wkfd",
   "enable_weather",
+  "weather_provider",
+  "weather_api_key",
+  "weather_lat",
+  "weather_lon",
+  "weather_cache_minutes",
   "enable_soil_test",
   "low_stock_pct",
   "auto_close_season",
@@ -67,6 +72,36 @@
    "fieldname": "notif_email",
    "fieldtype": "Data",
    "label": "Notification Email"
+  },
+  {
+   "default": "Open-Meteo",
+   "fieldname": "weather_provider",
+   "fieldtype": "Select",
+   "label": "Weather Provider",
+   "options": "\nNonaktif\nOpen-Meteo\nOpenWeather"
+  },
+  {
+   "fieldname": "weather_api_key",
+   "fieldtype": "Password",
+   "label": "Weather API Key",
+   "description": "Hanya untuk OpenWeather. Disimpan di server, tidak dikirim ke aplikasi."
+  },
+  {
+   "fieldname": "weather_lat",
+   "fieldtype": "Float",
+   "label": "Weather Latitude",
+   "description": "Dipakai bila perangkat tidak mengirim lokasi."
+  },
+  {
+   "fieldname": "weather_lon",
+   "fieldtype": "Float",
+   "label": "Weather Longitude"
+  },
+  {
+   "default": "60",
+   "fieldname": "weather_cache_minutes",
+   "fieldtype": "Int",
+   "label": "Weather Cache (menit)"
   }
  ],
  "grid_page_length": 50,
