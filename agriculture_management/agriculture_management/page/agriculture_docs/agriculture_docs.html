@@ -15,7 +15,7 @@
     <a href="#mobile" data-target="mobile">12. Aplikasi Mobile</a>
     <a href="#demo" data-target="demo">13. Data Demo</a>
     <a href="#peran" data-target="peran">14. Peran &amp; Izin</a>
-    <a href="#alur" data-target="alur">15. Alur End-to-End</a>
+    <a href="#alur" data-target="alur">15. Alur Kerja PDCA</a>
     <a href="#api" data-target="api">16. API Mobile &amp; Pihak Ketiga</a>
   </nav>
 
@@ -232,16 +232,121 @@
     <p>Urutan deteksi peran: dokumen <code>Surveyor</code> diperiksa lebih dulu; bila tidak ada,
       <code>is_petani</code> = memiliki <code>Farm.owner_user</code> <b>atau</b> Role <code>Petani</code>.</p>
 
-    <h2 id="alur">15. Alur Kerja End-to-End</h2>
+    <h2 id="alur">15. Alur Kerja End-to-End (PDCA)</h2>
+    <p>Alur kerja mengikuti siklus <b>PDCA</b>: <b>Plan</b> (rencana) → <b>Do</b> (pelaksanaan) →
+      <b>Check</b> (pemantauan) → <b>Action</b> (tindak lanjut). Tiap fase menyebutkan peran,
+      langkah di Desk/WebGIS/Mobile, dan data yang tersimpan. Kolom <b>Status</b>:
+      <b>Ada</b> = sudah tersedia, <b>Rencana</b> = belum dibangun.</p>
+
+    <h3>15.1 Peta PDCA per Peran</h3>
+    <table>
+      <thead><tr><th>Fase</th><th>Peran</th><th>Langkah utama</th><th>Data tersimpan</th></tr></thead>
+      <tbody>
+        <tr><td><b>Plan</b></td><td>Admin / Penyuluh</td>
+          <td>Master data → Crop Season (budget, target) → Planting Record per petak → (Rencana) Rencana Kegiatan + kalender</td>
+          <td><code>Crop Season</code>, <code>Planting Record</code>, <code>Rencana Kegiatan</code>*</td></tr>
+        <tr><td><b>Do</b></td><td>Petani / Surveyor</td>
+          <td>Catat kegiatan, panen, biaya (offline di HP) + foto; Surveyor capture geotag</td>
+          <td><code>Farm Activity</code>, <code>Harvest Record</code>, <code>Farm Expense</code>, <code>Plant Geotag</code></td></tr>
+        <tr><td><b>Check</b></td><td>Admin / Penyuluh / Surveyor</td>
+          <td>Validasi geotag di WebGIS, pantau progres musim, baca laporan biaya/hasil</td>
+          <td>Status validasi, quality check, laporan</td></tr>
+        <tr><td><b>Action</b></td><td>Penyuluh / Admin</td>
+          <td>Approve/reject, revisi rencana, tindak lanjut &amp; broadcast, keputusan panen/jual</td>
+          <td>Keputusan validasi, catatan tindak lanjut</td></tr>
+      </tbody>
+    </table>
+    <p>(*) <code>Rencana Kegiatan</code> belum dibangun — lihat <b>15.4</b>.</p>
+
+    <h3>15.2 Data yang disimpan di aplikasi mobile</h3>
+    <p>Mobile menyimpan data secara lokal lalu mengirimnya lewat antrean <b>outbox</b> saat ada jaringan
+      (idempoten per <code>client_uuid</code>). Bentuk data mengikuti doctype server agar sync-nya langsung
+      membuat dokumen yang benar.</p>
+    <table>
+      <thead><tr><th>Layar</th><th>Data inti</th><th>Doctype server</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><b>Geotag Tanaman</b></td><td>foto + koordinat + akurasi + watermark</td>
+          <td><code>Plant Geotag</code> + <code>Foto Tanaman</code></td><td>Ada</td></tr>
+        <tr><td><b>Catat Kegiatan</b></td><td>jenis, tanggal, petak, catatan, foto; tenaga (pekerja, jam);
+          input (item, jumlah, satuan)</td>
+          <td><code>Farm Activity</code> + <code>Activity Worker/Input/Equipment</code></td><td>Rencana (Fase 1)</td></tr>
+        <tr><td><b>Catat Panen</b></td><td>tanggal, petak, grade + berat kotor/tara/bersih, harga, foto</td>
+          <td><code>Harvest Record</code> + <code>Harvest Line</code></td><td>Rencana (Fase 1)</td></tr>
+        <tr><td><b>Catat Biaya</b></td><td>tanggal, kategori, jumlah, keterangan, foto struk</td>
+          <td><code>Farm Expense</code></td><td>Rencana</td></tr>
+        <tr><td><b>Lapor Hama/Penyakit</b></td><td>tanggal, petak, jenis, tingkat serangan, foto gejala, catatan</td>
+          <td><code>Pest And Disease Log</code></td><td>Rencana</td></tr>
+      </tbody>
+    </table>
+    <p>Master yang wajib ikut di bundel offline: <code>farm</code>, <code>plot</code>, <code>crop</code>,
+      <code>crop season</code>, <code>planting record</code>, <code>activity type</code>, <code>worker</code>,
+      <code>input</code>, <code>harvest grade</code>, <code>unit</code>.</p>
+
+    <h3>15.3 Alur tiap fase</h3>
+    <h4>Plan — rencana</h4>
     <ol>
-      <li><b>Setup</b>: isi Soil Type, Crop Category, Crop, Farm, Farm Plot, Worker, Equipment, Input, Activity Type, Harvest Grade, Agriculture Settings.</li>
-      <li><b>Rencana</b>: buat Crop Season + Planting Record per plot.</li>
-      <li><b>Operasional</b>: catat Farm Activity (tenaga/input/alat) &amp; Labor Attendance; kelola stok (Purchase Order, Stock Record/Balance).</li>
-      <li><b>Panen</b>: Harvest Record + grade → Farm Sales Order.</li>
-      <li><b>Biaya</b>: Farm Expense, Equipment Maintenance, Irrigation Log, Pest Log.</li>
-      <li><b>Analisis</b>: Farm Cost Sheet + laporan.</li>
-      <li><b>Peta</b>: capture lapangan via mobile → validasi di WebGIS → Share publik.</li>
+      <li>Admin/Penyuluh melengkapi master: Crop, Farm, Farm Plot, Worker, Input, Activity Type, Harvest Grade.</li>
+      <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak (estimasi hasil &amp; tanggal panen).</li>
+      <li><b>Rencana:</b> susun <b>Rencana Kegiatan</b> per petak di kalender dan tetapkan penanggung jawab.</li>
+      <li>Petani melihat jadwal di HP; pengingat dikirim menjelang tanggal (H-1).</li>
     </ol>
+    <h4>Do — pelaksanaan</h4>
+    <ol>
+      <li>Petani/Surveyor membuka app → pilih Kebun/Petak.</li>
+      <li>Catat kegiatan/panen/biaya (tetap bisa saat offline) + foto; Surveyor capture geotag tanaman.</li>
+      <li>Data masuk antrean <b>Menunggu</b>; sync otomatis atau lewat tombol <b>Sinkron sekarang</b> → server membuat dokumen.</li>
+      <li><b>Rencana:</b> menandai Rencana Kegiatan "selesai" otomatis membuat <code>Farm Activity</code>.</li>
+    </ol>
+    <h4>Check — pemantauan</h4>
+    <ol>
+      <li>WebGIS menampilkan layer Farm/Plot/Plant Geotag beserta data kualitas.</li>
+      <li>Validasi geotag (approve/reject, bulk) dan pantau progres musim (target vs realisasi).</li>
+      <li>Laporan biaya, hasil, dan produktivitas; <b>Rencana:</b> perbandingan rencana vs realisasi.</li>
+    </ol>
+    <h4>Action — tindak lanjut</h4>
+    <ol>
+      <li>Validasi/penolakan dengan alasan; revisi rencana bila perlu.</li>
+      <li><b>Rencana:</b> Penyuluh menindaklanjuti hasil pemantauan dan mengirim rekomendasi/tugas ke kelompok.</li>
+      <li>Keputusan panen/jual serta pembagian laporan (share publik).</li>
+    </ol>
+
+    <h3>15.4 Rencana fitur (belum dibangun)</h3>
+    <table>
+      <thead><tr><th>Fitur</th><th>Fase PDCA</th><th>Ringkasan</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td><b>Rencana tugas + kalender + pengingat</b></td><td>Plan</td>
+          <td>Doctype <code>Rencana Kegiatan</code>; kalender di HP; pengingat lokal (push server opsional)</td>
+          <td>Rencana</td></tr>
+        <tr><td><b>Cuaca + advisory</b></td><td>Plan/Do</td>
+          <td>Provider dipilih di <b>Agriculture Settings</b> (<code>weather_provider</code>: BMKG/OpenWeather,
+            plus API key); cache harian; rekomendasi &amp; notifikasi risiko (mis. hujan → tunda semprot)</td>
+          <td>Rencana</td></tr>
+        <tr><td><b>Kelompok tani/koperasi &amp; penyuluh</b></td><td>Action/Plan</td>
+          <td>Doctype <code>Kelompok Tani</code> + <code>Penyuluh</code> (+ Role Penyuluh) dan <code>Farm.kelompok</code>;
+            dashboard agregasi multi-kebun &amp; broadcast tugas/advisory</td>
+          <td>Rencana</td></tr>
+        <tr><td><b>Diagnosa hama/penyakit dari foto (AI)</b></td><td>Check</td>
+          <td>Diputuskan ditunda; <code>Pest And Disease Log</code> tetap dicatat manual</td>
+          <td>Ditunda</td></tr>
+      </tbody>
+    </table>
+
+    <h3>15.5 Peta menu (rencana, aditif)</h3>
+    <p>Penambahan menu bersifat <b>aditif</b>: item baru disisipkan ke grup yang sudah ada tanpa merombak
+      struktur. Diterapkan ke <b>sidebar</b> dan kartu <b>Workspace</b> sekaligus.</p>
+    <table>
+      <thead><tr><th>Lokasi</th><th>Grup</th><th>Item baru</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Desk sidebar + Workspace</td><td>Season &amp; Planting</td><td><code>Rencana Kegiatan</code></td><td>Rencana</td></tr>
+        <tr><td>Desk sidebar + Workspace</td><td>Field Operations</td><td><code>Kelompok Tani</code>, <code>Penyuluh</code></td><td>Rencana</td></tr>
+        <tr><td>Desk sidebar + Workspace</td><td>Season &amp; Planting (opsional)</td><td>Halaman <b>Cuaca &amp; Advisory</b></td><td>Rencana</td></tr>
+        <tr><td>Mobile — Petani</td><td>Beranda Kebun Saya</td>
+          <td>Aktifkan <b>Catat Aktivitas</b> &amp; <b>Catat Panen</b>; tambah <b>Kalender</b> &amp; <b>Cuaca</b></td>
+          <td>Rencana</td></tr>
+        <tr><td>Mobile — Penyuluh</td><td>Beranda baru</td><td>Dashboard kelompok + broadcast</td><td>Rencana</td></tr>
+      </tbody>
+    </table>
+    <p>Diagnosa AI tidak menambah menu (ditunda).</p>
 
     <h2 id="api">16. Akses API untuk Mobile &amp; Device Pihak Ketiga</h2>
     <p>Implementasi API lapangan berada di modul <code>agriculture_management.field_api.api.*</code>.
