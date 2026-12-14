@@ -28,12 +28,15 @@ DEVICE_STATUS_LABELS = {
 }
 
 DEFAULT_VALIDATION = {
-    "max_accuracy_m": 10,
+    # Field feedback (#4): 10 m was too strict on real devices and the manual distance
+    # checklist is dropped for now. Both stay overridable via
+    # `frappe.conf.geotag_das_validation`.
+    "max_accuracy_m": 25,
     "block_mock_location": True,
     "block_root": True,
     "block_emulator": True,
     "min_battery_pct": 15,
-    "require_checklist_distance": True,
+    "require_checklist_distance": False,
     "block_clock_drift": False,
     "max_clock_drift_minutes": 10,
 }
