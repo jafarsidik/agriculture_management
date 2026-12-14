@@ -274,8 +274,8 @@
           <td><code>Harvest Record</code> + <code>Harvest Line</code></td><td>Ada</td></tr>
         <tr><td><b>Catat Biaya</b></td><td>tanggal, kategori, jumlah, keterangan, foto struk</td>
           <td><code>Farm Expense</code></td><td>Rencana</td></tr>
-        <tr><td><b>Lapor Hama/Penyakit</b></td><td>tanggal, petak, jenis, tingkat serangan, foto gejala, catatan</td>
-          <td><code>Pest And Disease Log</code></td><td>Rencana</td></tr>
+        <tr><td><b>Lapor Hama/Penyakit</b></td><td>tanggal, petak, jenis, tingkat serangan, foto gejala, catatan; hasil AI (label/keyakinan/rekomendasi)</td>
+          <td><code>Pest and Disease Log</code></td><td>Ada</td></tr>
       </tbody>
     </table>
     <p>Master yang wajib ikut di bundel offline: <code>farm</code>, <code>plot</code>, <code>crop</code>,
@@ -326,8 +326,10 @@
             dashboard agregasi multi-kebun &amp; broadcast tugas</td>
           <td>Ada</td></tr>
         <tr><td><b>Diagnosa hama/penyakit dari foto (AI)</b></td><td>Check</td>
-          <td>Diputuskan ditunda; <code>Pest And Disease Log</code> tetap dicatat manual</td>
-          <td>Ditunda</td></tr>
+          <td>Provider dipilih di <b>Agriculture Settings</b> (<code>diagnosis_provider</code>, endpoint + API key
+            disimpan di server); foto gejala → label/keyakinan/rekomendasi → tersimpan di
+            <code>Pest and Disease Log</code></td>
+          <td>Ada (butuh provider)</td></tr>
       </tbody>
     </table>
 
@@ -341,12 +343,12 @@
         <tr><td>Desk sidebar + Workspace</td><td>Field Operations</td><td><code>Kelompok Tani</code>, <code>Penyuluh</code></td><td>Ada</td></tr>
         <tr><td>Desk sidebar + Workspace</td><td>Season &amp; Planting (opsional)</td><td>Halaman <b>Cuaca &amp; Advisory</b></td><td>Rencana</td></tr>
         <tr><td>Mobile — Petani</td><td>Beranda Kebun Saya</td>
-          <td><b>Catat Aktivitas</b> &amp; <b>Catat Panen</b>; <b>Jadwal</b>; <b>Cuaca</b></td>
+          <td><b>Catat Aktivitas</b> &amp; <b>Catat Panen</b>; <b>Jadwal</b>; <b>Cuaca</b>; <b>Diagnosa</b></td>
           <td>Ada</td></tr>
         <tr><td>Mobile — Penyuluh</td><td>Beranda baru</td><td>Dashboard kelompok + broadcast</td><td>Ada</td></tr>
       </tbody>
     </table>
-    <p>Diagnosa AI tidak menambah menu (ditunda).</p>
+    <p>Diagnosa AI diakses dari tombol <b>Diagnosa</b> di beranda mobile (tanpa item menu Desk baru).</p>
 
     <h2 id="api">16. Akses API untuk Mobile &amp; Device Pihak Ketiga</h2>
     <p>Implementasi API lapangan berada di modul <code>agriculture_management.field_api.api.*</code>.

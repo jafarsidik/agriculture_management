@@ -1293,11 +1293,64 @@ def _sync_harvest_record(payload, ctx, client_uuid):
     return [], _create_harvest_record(payload, client_uuid)
 
 
+def _validate_pest_log(payload, ctx):
+    farm = cstr(payload.get("farm")).strip()
+    if not farm or farm not in ctx.farm_names:
+        return ["farm_not_owned"]
+    plot = cstr(payload.get("farm_plot")).strip()
+    plot_farm = frappe.db.get_value("Farm Plot", plot, "farm") if plot else None
+    if not plot_farm or plot_farm != farm:
+        return ["plot_not_found"]
+    if not payload.get("tanggal"):
+        return ["missing_required_link"]
+    return []
+
+
+def _create_pest_log(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Pest and Disease Log",
+            "client_uuid": client_uuid,
+            "farm": cstr(payload.get("farm")).strip(),
+            "farm_plot": cstr(payload.get("farm_plot")).strip(),
+            "planting_record": payload.get("planting_record") or None,
+            "tanggal": getdate(payload.get("tanggal")),
+            "jenis": payload.get("jenis") or "Hama",
+            "nama": payload.get("nama") or None,
+            "tingkat_serangan": payload.get("tingkat_serangan") or "Ringan",
+            "bagian_terserang": payload.get("bagian_terserang") or None,
+            "catatan": payload.get("catatan") or None,
+            "latitude": flt(payload.get("lat")) if payload.get("lat") is not None else None,
+            "longitude": flt(payload.get("lon")) if payload.get("lon") is not None else None,
+            "ai_label": payload.get("ai_label") or None,
+            "ai_confidence": (
+                flt(payload.get("ai_confidence"))
+                if payload.get("ai_confidence") is not None
+                else None
+            ),
+            "ai_recommendation": payload.get("ai_recommendation") or None,
+            "ai_provider": payload.get("ai_provider") or None,
+            "status": payload.get("status") or "Perlu Review",
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    return doc.name
+
+
+def _sync_pest_log(payload, ctx, client_uuid):
+    reasons = _validate_pest_log(payload, ctx)
+    if reasons:
+        return reasons, None
+    return [], _create_pest_log(payload, client_uuid)
+
+
 # Registry doctype -> handler(payload, ctx, client_uuid) -> (reasons, created_name).
 _SYNC_HANDLERS = {
     "Plant Geotag": _apply_plant_geotag,
     "Farm Activity": _sync_farm_activity,
     "Harvest Record": _sync_harvest_record,
+    "Pest and Disease Log": _sync_pest_log,
 }
 
 

@@ -1,22 +1,178 @@
 {
  "actions": [],
  "allow_rename": 1,
+ "autoname": "naming_series:",
  "creation": "2026-04-28 18:37:33.537879",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "section_break_kwyn"
+  "naming_series",
+  "farm",
+  "farm_plot",
+  "planting_record",
+  "tanggal",
+  "jenis",
+  "nama",
+  "tingkat_serangan",
+  "bagian_terserang",
+  "column_break_pdl",
+  "foto",
+  "status",
+  "latitude",
+  "longitude",
+  "section_break_ai",
+  "ai_label",
+  "ai_confidence",
+  "ai_provider",
+  "ai_recommendation",
+  "section_break_notes",
+  "catatan",
+  "client_uuid"
  ],
  "fields": [
   {
-   "fieldname": "section_break_kwyn",
+   "default": "PDL-.####",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Series",
+   "options": "PDL-.####"
+  },
+  {
+   "fieldname": "farm",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Farm",
+   "options": "Farm",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "farm_plot",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Farm Plot",
+   "options": "Farm Plot",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "planting_record",
+   "fieldtype": "Link",
+   "label": "Planting Record",
+   "options": "Planting Record"
+  },
+  {
+   "fieldname": "tanggal",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Tanggal",
+   "reqd": 1
+  },
+  {
+   "default": "Hama",
+   "fieldname": "jenis",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Jenis",
+   "options": "\nHama\nPenyakit\nDefisiensi\nLainnya"
+  },
+  {
+   "fieldname": "nama",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Nama (hama/penyakit)"
+  },
+  {
+   "default": "Ringan",
+   "fieldname": "tingkat_serangan",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Tingkat Serangan",
+   "options": "\nRingan\nSedang\nBerat"
+  },
+  {
+   "fieldname": "bagian_terserang",
+   "fieldtype": "Data",
+   "label": "Bagian Terserang"
+  },
+  {
+   "fieldname": "column_break_pdl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "foto",
+   "fieldtype": "Attach",
+   "label": "Foto Gejala"
+  },
+  {
+   "default": "Perlu Review",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "\nPerlu Review\nDisetujui\nDitolak"
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude"
+  },
+  {
+   "fieldname": "section_break_ai",
+   "fieldtype": "Section Break",
+   "label": "Hasil Diagnosa (AI)"
+  },
+  {
+   "fieldname": "ai_label",
+   "fieldtype": "Data",
+   "label": "Label AI"
+  },
+  {
+   "fieldname": "ai_confidence",
+   "fieldtype": "Float",
+   "label": "Keyakinan AI"
+  },
+  {
+   "fieldname": "ai_provider",
+   "fieldtype": "Data",
+   "label": "Provider AI"
+  },
+  {
+   "fieldname": "ai_recommendation",
+   "fieldtype": "Small Text",
+   "label": "Rekomendasi AI"
+  },
+  {
+   "fieldname": "section_break_notes",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "catatan",
+   "fieldtype": "Small Text",
+   "label": "Catatan"
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "read_only": 1,
+   "unique": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-28 18:37:33.537879",
+ "modified": "2026-12-14 12:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Pest and Disease Log",
@@ -30,14 +186,55 @@
    "print": 1,
    "read": 1,
    "report": 1,
+   "role": "Master Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Admin",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Surveyor"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Konsultan"
   }
  ],
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
- "sort_field": "creation",
+ "sort_field": "tanggal",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "title_field": "nama"
 }

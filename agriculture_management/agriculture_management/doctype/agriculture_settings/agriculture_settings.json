@@ -15,6 +15,9 @@
   "weather_lat",
   "weather_lon",
   "weather_cache_minutes",
+  "diagnosis_provider",
+  "diagnosis_endpoint",
+  "diagnosis_api_key",
   "enable_soil_test",
   "low_stock_pct",
   "auto_close_season",
@@ -102,6 +105,25 @@
    "fieldname": "weather_cache_minutes",
    "fieldtype": "Int",
    "label": "Weather Cache (menit)"
+  },
+  {
+   "default": "Nonaktif",
+   "fieldname": "diagnosis_provider",
+   "fieldtype": "Select",
+   "label": "Diagnosis Provider",
+   "options": "\nNonaktif\nCustom"
+  },
+  {
+   "fieldname": "diagnosis_endpoint",
+   "fieldtype": "Data",
+   "label": "Diagnosis Endpoint",
+   "description": "URL API vision yang menerima {image_base64} dan mengembalikan {label, confidence, recommendation}."
+  },
+  {
+   "fieldname": "diagnosis_api_key",
+   "fieldtype": "Password",
+   "label": "Diagnosis API Key",
+   "description": "Disimpan di server, tidak dikirim ke aplikasi."
   }
  ],
  "grid_page_length": 50,
