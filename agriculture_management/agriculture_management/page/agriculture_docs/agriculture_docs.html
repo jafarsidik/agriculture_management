@@ -248,6 +248,12 @@
         Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
       <li><code>field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code>
         (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
+      <li><b>Hasil satu capture</b> = satu dokumen <b><code>Plant Geotag</code></b>
+        (<code>status_validasi</code> awal <code>Perlu Review</code>) dengan satu baris child
+        <b><code>Foto Tanaman</code></b> (<code>Plant Geotag.foto</code>). <code>upload_photo</code>
+        merakit potongan-potongan lalu menyimpannya sebagai <b><code>File</code></b> privat dengan
+        <code>attached_to_doctype = Plant Geotag</code>; URL-nya mengisi field
+        <code>Foto Tanaman.foto</code>. Capture tanpa foto dapat ditolak (<code>photo_missing</code>).</li>
     </ul>
 
     <h3>Kunci payload</h3>
