@@ -21,7 +21,8 @@
   "storage_instructions",
   "expiry_warning_days",
   "input_image",
-  "description"
+  "description",
+  "erpnext_item"
  ],
  "fields": [
   {
@@ -124,6 +125,13 @@
    "fieldname": "min_stock",
    "fieldtype": "Float",
    "label": "Minimal Stock"
+  },
+  {
+   "fieldname": "erpnext_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "ERPNext Item",
+   "description": "Pemetaan ke Item ERPNext untuk integrasi pembelian/stok."
   }
  ],
  "grid_page_length": 50,

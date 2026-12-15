@@ -158,16 +158,28 @@ scheduler_events = {
 	"agriculture_management.tasks.check_maintenance_due",		
 	"agriculture_management.tasks.fetch_weather_data",		
 	"agriculture_management.tasks.check_low_stock",
+	"agriculture_management.integration.engine.retry_failed",
+	"agriculture_management.integration.engine.run_scheduled_rules",
 	],
-# 	"hourly": [
-# 		"agriculture_management.tasks.hourly"
-# 	],
+	"hourly": [
+		"agriculture_management.integration.engine.process_due_queue",
+	],
 # 	"weekly": [
 # 		"agriculture_management.tasks.weekly"
 # 	],
 # 	"monthly": [
 # 		"agriculture_management.tasks.monthly"
 # 	],
+}
+
+# Document events -> integration engine (config-driven; cheap early-returns inside).
+doc_events = {
+	"*": {
+		"after_insert": "agriculture_management.integration.engine.on_document_event",
+		"on_update": "agriculture_management.integration.engine.on_document_event",
+		"on_submit": "agriculture_management.integration.engine.on_document_event",
+		"on_cancel": "agriculture_management.integration.engine.on_document_event",
+	}
 }
 
 # Testing

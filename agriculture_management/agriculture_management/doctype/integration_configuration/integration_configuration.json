@@ -1,0 +1,237 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 09:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "integration_name",
+  "integration_provider",
+  "enabled",
+  "col_cfg_a",
+  "execution_mode",
+  "trigger_event",
+  "approval_required",
+  "auto_submit",
+  "section_cfg_map",
+  "source_doctype",
+  "target_doctype",
+  "col_cfg_b",
+  "direction",
+  "target_api",
+  "data_filter",
+  "parameters",
+  "field_mapping",
+  "section_cfg_status",
+  "status",
+  "last_sync",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "ICFG-.####",
+   "hidden": 1,
+   "default": "ICFG-.####"
+  },
+  {
+   "fieldname": "integration_name",
+   "fieldtype": "Data",
+   "label": "Integration Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "integration_provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "\nERPNext\nGreenCore",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_cfg_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "execution_mode",
+   "fieldtype": "Select",
+   "label": "Execution Mode",
+   "options": "\nManual\nAutomatic\nApproval Required\nScheduled",
+   "default": "Manual",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "trigger_event",
+   "fieldtype": "Select",
+   "label": "Trigger Event",
+   "options": "\nManual\nOn Create\nOn Update\nOn Submit\nOn Cancel\nScheduled",
+   "default": "Manual"
+  },
+  {
+   "fieldname": "approval_required",
+   "fieldtype": "Check",
+   "label": "Approval Required"
+  },
+  {
+   "fieldname": "auto_submit",
+   "fieldtype": "Check",
+   "label": "Auto Submit Target"
+  },
+  {
+   "fieldname": "section_cfg_map",
+   "fieldtype": "Section Break",
+   "label": "Mapping"
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "label": "Source DocType",
+   "options": "DocType",
+   "reqd": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Link",
+   "label": "Target DocType",
+   "options": "DocType",
+   "description": "DocType target (ERPNext) atau tipe data GreenCore."
+  },
+  {
+   "fieldname": "col_cfg_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "direction",
+   "fieldtype": "Select",
+   "label": "Direction",
+   "options": "\nPush\nPull",
+   "default": "Push"
+  },
+  {
+   "fieldname": "target_api",
+   "fieldtype": "Data",
+   "label": "Target API / Topic",
+   "description": "Endpoint/topic GreenCore (mode push) atau nama topic (pull)."
+  },
+  {
+   "fieldname": "data_filter",
+   "fieldtype": "Small Text",
+   "label": "Data Filter (JSON)",
+   "description": "Filter opsional, mis. {\"status\":\"Submitted\"}."
+  },
+  {
+   "fieldname": "parameters",
+   "fieldtype": "Small Text",
+   "label": "Parameters (JSON)",
+   "description": "Parameter spesifik rule, mis. {\"workflow\":\"purchase_order\"}."
+  },
+  {
+   "fieldname": "field_mapping",
+   "fieldtype": "Table",
+   "label": "Field Mapping",
+   "options": "Integration Field Mapping"
+  },
+  {
+   "fieldname": "section_cfg_status",
+   "fieldtype": "Section Break",
+   "label": "Status"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nActive\nPaused\nError",
+   "default": "Active",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "last_sync",
+   "fieldtype": "Datetime",
+   "label": "Last Sync",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-15 09:00:00",
+ "modified_by": "Administrator",
+ "module": "Agriculture Management",
+ "name": "Integration Configuration",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1,
+   "submit": 0,
+   "cancel": 0
+  },
+  {
+   "role": "Master Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1,
+   "submit": 0,
+   "cancel": 0
+  },
+  {
+   "role": "Admin",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Konsultan",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 0,
+ "autoname": "naming_series:",
+ "title_field": "integration_name"
+}

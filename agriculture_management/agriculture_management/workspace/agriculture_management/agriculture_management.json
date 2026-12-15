@@ -238,6 +238,66 @@
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Dashboard",
+   "link_count": 0,
+   "link_to": "/desk/integration-dashboard",
+   "link_type": "URL",
+   "onboard": 0,
+   "type": "Link",
+   "url": "/desk/integration-dashboard"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Configuration",
+   "link_count": 0,
+   "link_to": "Integration Configuration",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Log",
+   "link_count": 0,
+   "link_to": "Integration Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Queue",
+   "link_count": 0,
+   "link_to": "Integration Queue",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "External Reference Mapping",
+   "link_count": 0,
+   "link_to": "External Reference Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
   }
  ],
  "modified": "2026-12-13 14:58:19.947989",

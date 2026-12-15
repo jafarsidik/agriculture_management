@@ -1,0 +1,155 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 09:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "source_system",
+  "source_doctype",
+  "source_document",
+  "col_erm_a",
+  "target_system",
+  "target_doctype",
+  "target_document",
+  "external_id",
+  "col_erm_b",
+  "synchronization_status",
+  "last_synced_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "ERM-.####",
+   "hidden": 1,
+   "default": "ERM-.####"
+  },
+  {
+   "fieldname": "source_system",
+   "fieldtype": "Data",
+   "label": "Source System",
+   "default": "Agriculture Management",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Data",
+   "label": "Source DocType",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "source_document",
+   "fieldtype": "Data",
+   "label": "Source Document",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_erm_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "target_system",
+   "fieldtype": "Data",
+   "label": "Target System",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Data",
+   "label": "Target DocType"
+  },
+  {
+   "fieldname": "target_document",
+   "fieldtype": "Data",
+   "label": "Target Document",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "External ID"
+  },
+  {
+   "fieldname": "col_erm_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "synchronization_status",
+   "fieldtype": "Select",
+   "label": "Sync Status",
+   "options": "\nIn Sync\nPending\nError\nRead Only",
+   "default": "In Sync"
+  },
+  {
+   "fieldname": "last_synced_at",
+   "fieldtype": "Datetime",
+   "label": "Last Synced At"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-15 09:00:00",
+ "modified_by": "Administrator",
+ "module": "Agriculture Management",
+ "name": "External Reference Mapping",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1,
+   "submit": 0,
+   "cancel": 0
+  },
+  {
+   "role": "Master Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1,
+   "submit": 0,
+   "cancel": 0
+  },
+  {
+   "role": "Admin",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Konsultan",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 0,
+ "autoname": "naming_series:"
+}

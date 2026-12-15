@@ -21,7 +21,38 @@
   "enable_soil_test",
   "low_stock_pct",
   "auto_close_season",
-  "notif_email"
+  "notif_email",
+  "section_integration",
+  "enable_integrations",
+  "integration_mode",
+  "default_sync_behavior",
+  "col_integration",
+  "enable_integration_logging",
+  "enable_auto_retry",
+  "max_retry_attempts",
+  "retry_interval",
+  "integration_timeout",
+  "notify_on_failure",
+  "integration_notification_users",
+  "section_erpnext",
+  "enable_erpnext_integration",
+  "erpnext_site_url",
+  "erpnext_auth_method",
+  "erpnext_api_key",
+  "erpnext_api_secret",
+  "col_erpnext",
+  "erpnext_default_company",
+  "erpnext_default_warehouse",
+  "erpnext_connection_status",
+  "erpnext_last_test",
+  "section_greencore",
+  "enable_greencore_integration",
+  "greencore_base_url",
+  "greencore_auth_method",
+  "greencore_api_key",
+  "col_greencore",
+  "greencore_connection_status",
+  "greencore_last_test"
  ],
  "fields": [
   {
@@ -124,6 +155,182 @@
    "fieldtype": "Password",
    "label": "Diagnosis API Key",
    "description": "Disimpan di server, tidak dikirim ke aplikasi."
+  },
+  {
+   "fieldname": "section_integration",
+   "fieldtype": "Section Break",
+   "label": "Integration & Automation"
+  },
+  {
+   "fieldname": "enable_integrations",
+   "fieldtype": "Check",
+   "label": "Enable Integrations",
+   "default": "1"
+  },
+  {
+   "fieldname": "integration_mode",
+   "fieldtype": "Select",
+   "label": "Integration Mode",
+   "options": "\nDisabled\nManual\nAutomatic\nHybrid",
+   "default": "Manual"
+  },
+  {
+   "fieldname": "default_sync_behavior",
+   "fieldtype": "Select",
+   "label": "Default Sync Behavior",
+   "options": "\nManual\nOn Submit\nScheduled",
+   "default": "On Submit"
+  },
+  {
+   "fieldname": "col_integration",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "enable_integration_logging",
+   "fieldtype": "Check",
+   "label": "Enable Integration Logging",
+   "default": "1"
+  },
+  {
+   "fieldname": "enable_auto_retry",
+   "fieldtype": "Check",
+   "label": "Enable Auto Retry",
+   "default": "1"
+  },
+  {
+   "fieldname": "max_retry_attempts",
+   "fieldtype": "Int",
+   "label": "Max Retry Attempts",
+   "default": "3"
+  },
+  {
+   "fieldname": "retry_interval",
+   "fieldtype": "Int",
+   "label": "Retry Interval (minutes)",
+   "default": "15"
+  },
+  {
+   "fieldname": "integration_timeout",
+   "fieldtype": "Int",
+   "label": "Integration Timeout (seconds)",
+   "default": "30"
+  },
+  {
+   "fieldname": "notify_on_failure",
+   "fieldtype": "Check",
+   "label": "Notify on Failure",
+   "default": "0"
+  },
+  {
+   "fieldname": "integration_notification_users",
+   "fieldtype": "Small Text",
+   "label": "Notify Users (comma separated)"
+  },
+  {
+   "fieldname": "section_erpnext",
+   "fieldtype": "Section Break",
+   "label": "ERPNext Integration"
+  },
+  {
+   "fieldname": "enable_erpnext_integration",
+   "fieldtype": "Check",
+   "label": "Enable ERPNext Integration",
+   "default": "0"
+  },
+  {
+   "fieldname": "erpnext_site_url",
+   "fieldtype": "Data",
+   "label": "ERPNext Site URL",
+   "description": "Kosongkan bila ERPNext ada di site yang sama (mode Local)."
+  },
+  {
+   "fieldname": "erpnext_auth_method",
+   "fieldtype": "Select",
+   "label": "Auth Method",
+   "options": "\nLocal\nAPI Key",
+   "default": "Local"
+  },
+  {
+   "fieldname": "erpnext_api_key",
+   "fieldtype": "Password",
+   "label": "ERPNext API Key"
+  },
+  {
+   "fieldname": "erpnext_api_secret",
+   "fieldtype": "Password",
+   "label": "ERPNext API Secret"
+  },
+  {
+   "fieldname": "col_erpnext",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "erpnext_default_company",
+   "fieldtype": "Link",
+   "label": "Default Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "erpnext_default_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "erpnext_connection_status",
+   "fieldtype": "Data",
+   "label": "Connection Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "erpnext_last_test",
+   "fieldtype": "Datetime",
+   "label": "Last Connection Test",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_greencore",
+   "fieldtype": "Section Break",
+   "label": "GreenCore Integration"
+  },
+  {
+   "fieldname": "enable_greencore_integration",
+   "fieldtype": "Check",
+   "label": "Enable GreenCore Integration",
+   "default": "0"
+  },
+  {
+   "fieldname": "greencore_base_url",
+   "fieldtype": "Data",
+   "label": "GreenCore Base URL"
+  },
+  {
+   "fieldname": "greencore_auth_method",
+   "fieldtype": "Select",
+   "label": "Auth Method",
+   "options": "\nAPI Key",
+   "default": "API Key"
+  },
+  {
+   "fieldname": "greencore_api_key",
+   "fieldtype": "Password",
+   "label": "GreenCore API Key"
+  },
+  {
+   "fieldname": "col_greencore",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "greencore_connection_status",
+   "fieldtype": "Data",
+   "label": "Connection Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "greencore_last_test",
+   "fieldtype": "Datetime",
+   "label": "Last Connection Test",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

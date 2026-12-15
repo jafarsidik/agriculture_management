@@ -1,0 +1,74 @@
+# Integration & Automation Engine
+
+Configurable integration between **Agriculture Management**, **ERPNext**, and **GreenCore**.
+All behavior is controlled from **Agriculture Settings → Integration & Automation** and from
+**Integration Configuration** records — no code changes to enable/disable a feature.
+
+## Status
+- Phase 1 (config architecture + Settings UI + connectors) ✅
+- Phase 2 (engine, queue, logs, external references, retry/idempotency) ✅
+- Phase 3 (ERPNext procurement example: Farm Purchase Order → Purchase Order / Material Request) ✅
+- Phase 4 (GreenCore push adapter — generic; per-rule configuration) ◐
+- Phase 5 (Integration Dashboard + docs) ◐
+
+## DocTypes
+| DocType | Peran |
+|---|---|
+| `Integration Configuration` | 1 rule: provider, source/target, trigger, execution mode, mapping, params |
+| `Integration Field Mapping` | child: `source_field → target_field`, transform, mandatory, default |
+| `Integration Log` | riwayat eksekusi (status, error, correlation_id) |
+| `Integration Queue` | antrean async + `idempotency_key` + retry |
+| `External Reference Mapping` | relasi source↔target (cegah dobel) |
+
+## Settings (Agriculture Settings)
+- **General:** `enable_integrations`, `integration_mode` (Disabled/Manual/Automatic/Hybrid),
+  `default_sync_behavior`, logging/retry/timeout/notify.
+- **ERPNext:** `enable_erpnext_integration`, `erpnext_site_url`, `erpnext_auth_method` (Local/API Key),
+  `erpnext_api_key`/`secret` (Password), `erpnext_default_company`, `erpnext_default_warehouse`,
+  `erpnext_connection_status`, `erpnext_last_test` (+ **Test ERPNext** di dashboard).
+- **GreenCore:** `enable_greencore_integration`, `greencore_base_url`, `greencore_api_key`,
+  `greencore_connection_status`, `greencore_last_test` (+ **Test GreenCore**).
+
+## Cara pakai (contoh: Farm Purchase Order → Purchase Order)
+1. **Agriculture Settings → Integration & Automation**: aktifkan `enable_integrations`, set
+   `integration_mode` = Automatic (atau Hybrid), isi Default Company/Warehouse ERPNext.
+2. **ERPNext Connection**: aktifkan `enable_erpnext_integration`, klik **Test ERPNext**.
+3. **Integration Configuration**: buat rule
+   - provider `ERPNext`, source `Farm Purchase Order`, target `Purchase Order`
+   - `execution_mode` = Manual (tombol) / Automatic (on submit) / Approval Required / Scheduled
+   - `parameters` = `{"workflow": "purchase_order"}` (atau `"material_request"`, opsional `"create_po_too": true`)
+   - `field_mapping` untuk field header; **baris PO** dipetakan otomatis dari `PO Lines` via
+     `Farm Input.erpnext_item`.
+4. Isi **`erpnext_item`** pada setiap `Farm Input` yang dipakai (mapping ke `Item` ERPNext).
+5. Jalankan: **Integration Dashboard → Sync Now**, atau submit dokumen (bila Automatic).
+   Target dibuat **Draft** (kecuali rule `auto_submit` + tanpa approval).
+
+## Prinsip
+- **Non-blocking**: submit dokumen tidak menunggu API eksternal (`frappe.enqueue`, `after_commit`).
+- **Idempoten**: `idempotency_key` (rule+doctype+doc+operation) + `External Reference Mapping`.
+  Rule yang sama tidak mengeksekusi dokumen yang sama dua kali.
+- **Retry**: gagal → diulang sesuai `max_retry_attempts`/`retry_interval`; habis → `Dead`.
+- **Sumber kebenaran**: ERPNext = procurement/stok/akunting/sales; GreenCore = risk/compliance/ESG;
+  Agriculture = operasional pertanian.
+- **Security**: kredensial di field Password (tidak dikembalikan API); aksi konfigurasi hanya
+  System Manager / Master Admin; eksekusi hanya dari server (background job).
+
+## Scheduler
+- **hourly**: `integration.engine.process_due_queue` (proses antrean yang jatuh tempo).
+- **daily**: `integration.engine.retry_failed`, `integration.engine.run_scheduled_rules`.
+
+## Integration Dashboard
+Desk → `/desk/integration-dashboard`: status koneksi, jumlah rule, antrean, sukses/gagal,
+external references, error terbaru, dan tombol **Test ERPNext / Test GreenCore / Sync Now /
+Retry Failed / Buka Settings / Lihat Log**.
+
+## GreenCore (pull vs push)
+- **Push** (default adapter): rule `direction=Push`, `target_api` = path endpoint GreenCore;
+  payload dari `field_mapping` + `source_system/doctype/document`. Header `X-API-KEY`.
+- **Pull**: GreenCore admin membuat **Data Source (API)** + **Data Sync Job** menuju
+  `agriculture_management.integration.api.get_source_data` (whitelisted, butuh role Admin),
+  memakai `Field Mapping` milik GreenCore.
+
+## Migrasi & aktifasi
+`bench migrate` (membuat DocType + field Settings + rule contoh **disabled**), lalu `bench restart`.
+Rule contoh dibuat patch `setup_integration_defaults` (nonaktif) — aktifkan setelah mapping Item siap.
