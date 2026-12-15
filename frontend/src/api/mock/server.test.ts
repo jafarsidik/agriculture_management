@@ -394,38 +394,6 @@ describe('mock/server monitoring', () => {
     }
   })
 
-  it('get_surveyor_route mengembalikan LineString', async () => {
-    const route = (await handleMock({
-      url: 'geotag_das.api.gis.get_surveyor_route',
-      params: { surveyor: 'SRV-001', tanggal: '2026-11-20' },
-    })) as {
-      geojson: { features: Array<{ geometry: { type: string; coordinates: unknown[] } }> }
-      ringkasan: { jumlah_titik: number }
-    }
-    expect(route.geojson.features[0].geometry.type).toBe('LineString')
-    expect(route.geojson.features[0].geometry.coordinates.length).toBeGreaterThan(1)
-    expect(route.ringkasan.jumlah_titik).toBeGreaterThan(0)
-  })
-
-  it('get_surveyor_sessions mengembalikan cakupan 7 hari', async () => {
-    const result = (await handleMock({
-      url: 'geotag_das.api.gis.get_surveyor_sessions',
-      params: { surveyor: 'SRV-001', dari: '2026-11-14', sampai: '2026-11-20' },
-    })) as { sesi: unknown[]; cakupan: Array<{ tanggal: string }> }
-    expect(result.cakupan).toHaveLength(7)
-    expect(result.cakupan[0].tanggal).toBe('2026-11-14')
-    expect(result.cakupan[6].tanggal).toBe('2026-11-20')
-  })
-
-  it('get_surveyor_route menolak surveyor tidak dikenal', async () => {
-    await expect(
-      handleMock({
-        url: 'geotag_das.api.gis.get_surveyor_route',
-        params: { surveyor: 'TIDAK-ADA', tanggal: '2026-11-20' },
-      }),
-    ).rejects.toThrow(/surveyor/i)
-  })
-
   it('Export Job: insert menamai EXP-#### dan status selesai mengisi file_url', async () => {
     const created = (await handleMock({
       url: 'frappe.client.insert',

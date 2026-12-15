@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 const mocks = vi.hoisted(() => ({ methodResource: vi.fn() }))
 vi.mock('./resource', () => ({ methodResource: mocks.methodResource }))
 
-import { getSurveyorLive, getSurveyorRoute, getSurveyorSessions } from './monitoring'
+import { getSurveyorLive } from './monitoring'
 
 describe('api/monitoring resources', () => {
   beforeEach(() => mocks.methodResource.mockClear())
@@ -15,31 +15,6 @@ describe('api/monitoring resources', () => {
     expect(mocks.methodResource).toHaveBeenCalledWith('geotag_das.api.gis.get_surveyor_live')
   })
 
-  it('getSurveyorRoute mengirim surveyor dan tanggal', () => {
-    mocks.methodResource.mockReturnValue({ submit: vi.fn() })
-    getSurveyorRoute('SRV-001', '2026-11-20')
-    expect(mocks.methodResource).toHaveBeenCalledWith(
-      'geotag_das.api.gis.get_surveyor_route',
-      expect.any(Function),
-    )
-    const makeParams = mocks.methodResource.mock.calls[0][1] as () => unknown
-    expect(makeParams()).toEqual({ surveyor: 'SRV-001', tanggal: '2026-11-20' })
-  })
-
-  it('getSurveyorSessions mengirim rentang', () => {
-    mocks.methodResource.mockReturnValue({ submit: vi.fn() })
-    getSurveyorSessions({ surveyor: 'SRV-002', dari: '2026-11-14', sampai: '2026-11-20' })
-    expect(mocks.methodResource).toHaveBeenCalledWith(
-      'geotag_das.api.gis.get_surveyor_sessions',
-      expect.any(Function),
-    )
-    const makeParams = mocks.methodResource.mock.calls[0][1] as () => unknown
-    expect(makeParams()).toEqual({
-      surveyor: 'SRV-002',
-      dari: '2026-11-14',
-      sampai: '2026-11-20',
-    })
-  })
 })
 
 import { subscribeSurveyorLive, SURVEYOR_LIVE_EVENT } from './monitoring'

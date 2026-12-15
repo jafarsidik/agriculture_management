@@ -2,7 +2,6 @@ import { API_MODULE_PREFIX, registerMockFetcher } from '../transport'
 import { clusterPoints } from './cluster'
 import type { MapFeature } from './cluster'
 import { DAS_AREAS } from './fixtures/das'
-import { makeSurveyorRoute, makeSurveyorSessions } from './fixtures/monitoring'
 import { hashSeed, mulberry32 } from './prng'
 import { rowsFor, store } from './store'
 
@@ -487,18 +486,6 @@ function getSurveyorLive(): Array<Record<string, unknown>> {
   })
 }
 
-function getSurveyorRoute(params: Record<string, unknown>): unknown {
-  return makeSurveyorRoute(String(params.surveyor ?? ''), String(params.tanggal ?? ''))
-}
-
-function getSurveyorSessions(params: Record<string, unknown>): unknown {
-  return makeSurveyorSessions({
-    surveyor: String(params.surveyor ?? ''),
-    dari: String(params.dari ?? ''),
-    sampai: String(params.sampai ?? ''),
-  })
-}
-
 function getProgress(params: Record<string, unknown>): Record<string, unknown> {  const skName = String(params.sk_rehab_das ?? '')
   const sk = rowsFor('SK Rehab DAS').find((row) => String(row.name) === skName)
   if (!sk) throw new Error(`mock: SK Rehab DAS ${skName} tidak ditemukan`)
@@ -785,8 +772,6 @@ const handlers: Record<string, Handler> = {
   [`${API_MODULE_PREFIX}.gis.get_feature_detail`]: (params) => getFeatureDetail(params),
   [`${API_MODULE_PREFIX}.gis.review_validation`]: (params) => reviewValidation(params),
   [`${API_MODULE_PREFIX}.gis.get_surveyor_live`]: () => getSurveyorLive(),
-  [`${API_MODULE_PREFIX}.gis.get_surveyor_route`]: (params) => getSurveyorRoute(params),
-  [`${API_MODULE_PREFIX}.gis.get_surveyor_sessions`]: (params) => getSurveyorSessions(params),
   [`${API_MODULE_PREFIX}.dashboard.get_progress`]: (params) => getProgress(params),
   [`${API_MODULE_PREFIX}.dashboard.get_overview`]: () => getOverview(),
   [`${API_MODULE_PREFIX}.surveyor.decide_device`]: (params) => decideDevice(params),

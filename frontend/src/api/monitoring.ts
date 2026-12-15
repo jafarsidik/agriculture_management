@@ -1,4 +1,3 @@
-import type { MapFeatureCollection } from './gis'
 import { io } from 'socket.io-client'
 import { simulateLiveTick } from './mock/live'
 import { methodResource } from './resource'
@@ -19,83 +18,9 @@ export interface SurveyorLive {
   waktu: string
 }
 
-/** Ringkasan satu rute harian. */
-export interface SurveyorRouteSummary {
-  jarak_km: number
-  durasi_menit: number
-  jumlah_titik: number
-  mulai: string | null
-  selesai: string | null
-}
-
-/** Rute perjalanan surveyor pada satu tanggal. */
-export interface SurveyorRoute {
-  surveyor: string
-  nama: string
-  tanggal: string
-  /** Satu fitur LineString; koleksi kosong bila tidak ada perjalanan. */
-  geojson: MapFeatureCollection
-  ringkasan: SurveyorRouteSummary
-}
-
-export type SessionStatus = 'Selesai' | 'Berjalan'
-
-/** Satu sesi kerja surveyor (read-only di web). */
-export interface SurveyorSession {
-  name: string
-  surveyor: string
-  tanggal: string
-  /** `YYYY-MM-DD HH:mm:ss`. */
-  mulai: string
-  selesai: string | null
-  durasi_menit: number
-  jarak_km: number
-  jumlah_titik: number
-  status: SessionStatus
-}
-
-/** Aktivitas surveyor pada satu tanggal (bukan luas area). */
-export interface SurveyorDailyCoverage {
-  tanggal: string
-  sesi: number
-  jarak_km: number
-  durasi_menit: number
-  jumlah_titik: number
-}
-
-export interface SurveyorSessionsResult {
-  /** Urut `mulai` menurun. */
-  sesi: SurveyorSession[]
-  /** Satu entri per tanggal dalam rentang, urut menaik; hari kosong = 0. */
-  cakupan: SurveyorDailyCoverage[]
-}
-
-export interface SessionQuery {
-  surveyor: string
-  /** `YYYY-MM-DD`, inklusif. */
-  dari: string
-  /** `YYYY-MM-DD`, inklusif. */
-  sampai: string
-}
-
 /** Posisi terakhir semua surveyor. */
 export function getSurveyorLive(): ReturnType<typeof methodResource> {
   return methodResource(apiMethod('gis', 'get_surveyor_live'))
-}
-
-/** Rute surveyor pada tanggal `YYYY-MM-DD`. */
-export function getSurveyorRoute(
-  surveyor: string,
-  tanggal: string,
-): ReturnType<typeof methodResource> {
-  return methodResource(apiMethod('gis', 'get_surveyor_route'), () => ({ surveyor, tanggal }))
-}
-
-/** Sesi + cakupan harian surveyor dalam rentang tanggal. */
-export function getSurveyorSessions(
-  query: SessionQuery,
-): ReturnType<typeof methodResource> {
-  return methodResource(apiMethod('gis', 'get_surveyor_sessions'), () => ({ ...query }))
 }
 
 export const SURVEYOR_LIVE_EVENT = 'geotag_das_surveyor_live'

@@ -8,7 +8,6 @@ import MapPopup from '@/components/webgis/MapPopup.vue'
 import ReviewDialog from '@/components/webgis/ReviewDialog.vue'
 import QualityDialog from '@/components/webgis/QualityDialog.vue'
 import PenugasanDialog from '@/components/webgis/PenugasanDialog.vue'
-import RouteDialog from '@/components/webgis/RouteDialog.vue'
 import GeofenceDialog from '@/components/webgis/GeofenceDialog.vue'
 import BasemapSwitch from '@/components/webgis/controls/BasemapSwitch.vue'
 import CursorCoord from '@/components/webgis/controls/CursorCoord.vue'
@@ -41,7 +40,6 @@ import {
   type ReviewDecision,
 } from '@/api/gis'
 import { ringFromGeometry, toPolygon, type LngLat } from '@/utils/boundary'
-import { pointCollection } from '@/utils/route'
 import { decodeState, encodeState } from '@/utils/webgisState'
 import {
   subscribeSurveyorLive,
@@ -141,10 +139,6 @@ const permalinkNotice = ref<string | null>(null)
 const penugasanOpen = ref(false)
 const penugasanNotice = ref<string | null>(null)
 
-/** Playback rute surveyor: garis rute + titik yang bergerak. */
-const routeOpen = ref(false)
-const routeData = ref<MapFeatureCollection | null>(null)
-const routePoint = ref<LngLat | null>(null)
 const geofenceOpen = ref(false)
 
 /** Choropleth analitik per plot. */
@@ -368,17 +362,6 @@ const overlays = computed<MapOverlayState[]>(() => {
     })
   }
 
-  // Playback rute surveyor: garis rute + marker yang bergerak.
-  if (routeData.value) {
-    result.push({ id: 'surveyor-route', kind: 'route', data: routeData.value })
-  }
-  if (routePoint.value) {
-    result.push({
-      id: 'route-playback',
-      kind: 'marker',
-      data: pointCollection(routePoint.value),
-    })
-  }
   if (metricOverlay.value) {
     result.push(metricOverlay.value)
   }
@@ -751,14 +734,6 @@ function openPenugasan(): void {
 
 function onPenugasanDone(): void {
   penugasanNotice.value = 'Penugasan dibuat.'
-}
-
-function onRoutePick(payload: {
-  route: MapFeatureCollection | null
-  point: LngLat | null
-}): void {
-  routeData.value = payload.route
-  routePoint.value = payload.point
 }
 
 async function onMetric(value: unknown): Promise<void> {
@@ -1159,13 +1134,6 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-            @click="routeOpen = true"
-          >
-            Rute Surveyor
-          </button>
-          <button
-            type="button"
-            class="w-full rounded-md border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
             @click="geofenceOpen = true"
           >
             Geofence
@@ -1449,8 +1417,6 @@ onBeforeUnmount(() => {
       :wilayah="kabupaten"
       @done="onPenugasanDone"
     />
-
-    <RouteDialog v-model="routeOpen" @pick="onRoutePick" />
 
     <GeofenceDialog v-model="geofenceOpen" />
 
