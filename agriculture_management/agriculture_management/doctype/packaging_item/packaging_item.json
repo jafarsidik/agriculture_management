@@ -1,0 +1,84 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 14:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "package_type",
+  "grade",
+  "units",
+  "qty_per_unit",
+  "total_qty",
+  "unit",
+  "label_code",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "package_type",
+   "fieldtype": "Data",
+   "label": "Jenis Kemasan",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "grade",
+   "fieldtype": "Link",
+   "label": "Grade",
+   "options": "Harvest Grade",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "units",
+   "fieldtype": "Int",
+   "label": "Jumlah Kemasan",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "qty_per_unit",
+   "fieldtype": "Float",
+   "label": "Isi per Kemasan",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Float",
+   "label": "Total",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Select",
+   "label": "Unit",
+   "options": "\nKg\nTon\nQuintal\nBag",
+   "default": "Kg",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "label_code",
+   "fieldtype": "Data",
+   "label": "Kode Label"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Data",
+   "label": "Catatan"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-15 14:00:00",
+ "modified_by": "Administrator",
+ "module": "Agriculture Management",
+ "name": "Packaging Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}

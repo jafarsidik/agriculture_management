@@ -11,3 +11,4 @@ agriculture_management.patches.v1_0.setup_integration_defaults_v2
 agriculture_management.patches.v1_0.fix_integration_dashboard_page
 agriculture_management.patches.v1_0.ensure_agronomy_doctypes
 agriculture_management.patches.v1_0.ensure_production_doctypes
+agriculture_management.patches.v1_0.ensure_post_harvest_doctypes
