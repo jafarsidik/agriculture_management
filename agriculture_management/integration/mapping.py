@@ -5,6 +5,31 @@ import json
 TRANSFORMS = ("None", "Uppercase", "Lowercase", "Int", "Float", "String", "Today", "Now")
 
 
+def safe_get(obj, key, default=None):
+    """Read a field from a Frappe doc without raising when the field is missing.
+
+    Critical during `bench migrate`: `doc_events` can fire before the new Settings
+    fields are in the DocType meta, so attribute access would raise AttributeError.
+    """
+    if obj is None:
+        return default
+    try:
+        return obj.get(key, default)
+    except Exception:  # noqa: BLE001
+        return getattr(obj, key, default)
+
+
+def safe_password(doc, field, default=None):
+    """`doc.get_password(field)` but returns default if the field is absent."""
+    try:
+        meta = getattr(doc, "meta", None)
+        if meta is not None and hasattr(meta, "has_field") and not meta.has_field(field):
+            return default
+        return doc.get_password(field)
+    except Exception:  # noqa: BLE001
+        return default
+
+
 def transform(value, rule):
     """Apply a named transformation to a mapped value."""
     if rule in (None, "", "None"):

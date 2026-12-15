@@ -7,21 +7,21 @@ own Data Source / Data Sync Job against the read endpoints in `integration.api`.
 
 import frappe
 
-from ..mapping import apply_field_mapping
+from ..mapping import apply_field_mapping, safe_get, safe_password
 
 
 def _endpoint(settings, config):
-    base = (settings.greencore_base_url or "").rstrip("/")
+    base = (safe_get(settings, "greencore_base_url") or "").rstrip("/")
     if not base:
         frappe.throw("GreenCore Base URL belum diatur (Agriculture Settings).")
-    target = (config.target_api or "").strip()
+    target = (config.get("target_api") or "").strip()
     if not target:
         frappe.throw("Target API/Topic GreenCore belum diatur pada rule.")
     return base + target if target.startswith("/") else f"{base}/{target}"
 
 
 def _headers(settings):
-    key = settings.get_password("greencore_api_key")
+    key = safe_password(settings, "greencore_api_key")
     return {"X-API-KEY": key} if key else {}
 
 
@@ -41,7 +41,7 @@ def execute(config, source_doc, settings):
         _endpoint(settings, config),
         json=_payload(config, source_doc),
         headers=_headers(settings),
-        timeout=settings.integration_timeout or 30,
+        timeout=safe_get(settings, "integration_timeout") or 30,
     )
     response.raise_for_status()
     data = {}
@@ -54,12 +54,15 @@ def execute(config, source_doc, settings):
         reference = message.get("name") or message.get("id")
     else:
         reference = data.get("name") or data.get("id") or message
-    return (config.target_doctype or config.target_api or "GreenCore", reference or str(response.status_code))
+    return (
+        config.get("target_doctype") or config.get("target_api") or "GreenCore",
+        reference or str(response.status_code),
+    )
 
 
 def test_connection(settings):
     """Return (ok, message) using a lightweight ping against the base URL."""
-    base = (settings.greencore_base_url or "").rstrip("/")
+    base = (safe_get(settings, "greencore_base_url") or "").rstrip("/")
     if not base:
         return False, "Base URL belum diatur."
     try:
@@ -68,7 +71,7 @@ def test_connection(settings):
         response = requests.get(
             base + "/api/method/ping",
             headers=_headers(settings),
-            timeout=settings.integration_timeout or 30,
+            timeout=safe_get(settings, "integration_timeout") or 30,
         )
         if response.status_code == 200:
             return True, "Connected"

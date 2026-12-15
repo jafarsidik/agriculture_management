@@ -6,9 +6,19 @@ import frappe
 from frappe.utils import now_datetime
 
 from . import engine, providers
+from .mapping import safe_get
 
 SETTINGS = "Agriculture Settings"
 ADMIN_ROLES = ("System Manager", "Master Admin", "Admin")
+
+
+def _set_if_present(settings, field, value):
+    """db_set only when the field exists (safe before/without migrate)."""
+    try:
+        if settings.meta.has_field(field):
+            settings.db_set(field, value)
+    except Exception:  # noqa: BLE001
+        pass
 
 
 @frappe.whitelist()
@@ -18,11 +28,11 @@ def test_connection(provider):
     settings = frappe.get_single(SETTINGS)
     ok, message = providers.get(provider).test_connection(settings)
     if provider == "ERPNext":
-        settings.db_set("erpnext_connection_status", message)
-        settings.db_set("erpnext_last_test", now_datetime())
+        _set_if_present(settings, "erpnext_connection_status", message)
+        _set_if_present(settings, "erpnext_last_test", now_datetime())
     else:
-        settings.db_set("greencore_connection_status", message)
-        settings.db_set("greencore_last_test", now_datetime())
+        _set_if_present(settings, "greencore_connection_status", message)
+        _set_if_present(settings, "greencore_last_test", now_datetime())
     return {"ok": ok, "message": message}
 
 
@@ -54,17 +64,17 @@ def get_dashboard():
         limit_page_length=5,
     )
     return {
-        "enable_integrations": bool(settings.enable_integrations),
-        "integration_mode": settings.integration_mode,
+        "enable_integrations": bool(safe_get(settings, "enable_integrations")),
+        "integration_mode": safe_get(settings, "integration_mode"),
         "erpnext": {
-            "enabled": bool(settings.enable_erpnext_integration),
-            "status": settings.erpnext_connection_status or "Belum diuji",
-            "last_test": settings.erpnext_last_test,
+            "enabled": bool(safe_get(settings, "enable_erpnext_integration")),
+            "status": safe_get(settings, "erpnext_connection_status") or "Belum diuji",
+            "last_test": safe_get(settings, "erpnext_last_test"),
         },
         "greencore": {
-            "enabled": bool(settings.enable_greencore_integration),
-            "status": settings.greencore_connection_status or "Belum diuji",
-            "last_test": settings.greencore_last_test,
+            "enabled": bool(safe_get(settings, "enable_greencore_integration")),
+            "status": safe_get(settings, "greencore_connection_status") or "Belum diuji",
+            "last_test": safe_get(settings, "greencore_last_test"),
         },
         "configurations": {
             "total": frappe.db.count("Integration Configuration"),

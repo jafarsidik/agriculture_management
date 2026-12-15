@@ -3,6 +3,10 @@
 Server-side only. Event-driven (document events) and manual/scheduled, non-blocking
 (frappe.enqueue), idempotent (queue key + external reference), with retry and logging.
 The engine never blocks a document submit waiting on an external system.
+
+Robustness: every Settings/Configuration read uses `safe_get` so a missing field
+(e.g. during `bench migrate`, before the new fields are in the DocType meta) never
+raises AttributeError; `on_document_event` also short-circuits while migrating.
 """
 
 import hashlib
@@ -11,7 +15,7 @@ import frappe
 from frappe.utils import add_to_date, now_datetime
 
 from . import providers
-from .mapping import parse_json
+from .mapping import parse_json, safe_get
 
 SETTINGS_DOCTYPE = "Agriculture Settings"
 QUEUE = "Integration Queue"
@@ -31,15 +35,24 @@ def get_settings():
     return frappe.get_single(SETTINGS_DOCTYPE)
 
 
+def _migrating():
+    for flag in ("in_migrate", "in_install", "in_patch", "in_setup_wizard"):
+        if getattr(frappe.flags, flag, False):
+            return True
+    return False
+
+
 # --- events -----------------------------------------------------------------
 
 
 def on_document_event(doc, method=None):
     """doc_events("*") entry point. Cheap early-returns before any query."""
-    settings = get_settings()
-    if not settings.enable_integrations:
+    if _migrating():
         return
-    if (settings.integration_mode or "Manual") not in ("Automatic", "Hybrid"):
+    settings = get_settings()
+    if not safe_get(settings, "enable_integrations"):
+        return
+    if (safe_get(settings, "integration_mode") or "Manual") not in ("Automatic", "Hybrid"):
         return
     trigger = EVENT_TRIGGERS.get(method)
     if not trigger:
@@ -111,7 +124,7 @@ def process_queue_item(queue_name):
     source_doc = frappe.get_doc(queue.source_doctype, queue.source_document)
 
     try:
-        reference = get_reference(queue.source_doctype, queue.source_document, config.integration_provider)
+        reference = get_reference(queue.source_doctype, queue.source_document, config.get("integration_provider"))
         if reference and reference.get("target_document"):
             queue.status = "Success"
             queue.completed_at = now_datetime()
@@ -125,12 +138,12 @@ def process_queue_item(queue_name):
             )
             return
 
-        adapter = providers.get(config.integration_provider)
+        adapter = providers.get(config.get("integration_provider"))
         target_doctype, target_name = adapter.execute(config, source_doc, get_settings())
 
         upsert_reference(
             queue.source_doctype, queue.source_document,
-            config.integration_provider, target_doctype, target_name,
+            config.get("integration_provider"), target_doctype, target_name,
         )
         queue.status = "Success"
         queue.error_message = None
@@ -152,10 +165,10 @@ def _handle_failure(queue, config, error):
     settings = get_settings()
     queue.retry_count = (queue.retry_count or 0) + 1
     queue.error_message = str(error)[:2000]
-    max_retries = settings.max_retry_attempts or 3
-    if settings.enable_auto_retry and queue.retry_count < max_retries:
+    max_retries = safe_get(settings, "max_retry_attempts") or 3
+    if safe_get(settings, "enable_auto_retry") and queue.retry_count < max_retries:
         queue.status = "Queued"
-        queue.scheduled_at = add_to_date(now_datetime(), minutes=settings.retry_interval or 15)
+        queue.scheduled_at = add_to_date(now_datetime(), minutes=safe_get(settings, "retry_interval") or 15)
     else:
         queue.status = "Dead"
     queue.save(ignore_permissions=True)
@@ -165,7 +178,7 @@ def _handle_failure(queue, config, error):
         queue.source_doctype, queue.source_document, error=str(error),
         retry_count=queue.retry_count, correlation_id=queue.idempotency_key,
     )
-    if settings.notify_on_failure:
+    if safe_get(settings, "notify_on_failure"):
         _notify(config, queue, error)
 
 
@@ -222,7 +235,7 @@ def upsert_reference(source_doctype, source_document, target_system, target_doct
 def log_event(config_name, execution_type, status, source_doctype, source_document,
               target_doctype=None, target_document=None, error=None, retry_count=0,
               correlation_id=None):
-    if not get_settings().enable_integration_logging:
+    if not safe_get(get_settings(), "enable_integration_logging", 1):
         return
     frappe.get_doc(
         {
@@ -245,8 +258,8 @@ def log_event(config_name, execution_type, status, source_doctype, source_docume
 
 def _notify(config, queue, error):
     settings = get_settings()
-    users = [u.strip() for u in (settings.integration_notification_users or "").split(",") if u.strip()]
-    subject = f"Integrasi {config.integration_provider} gagal: {config.integration_name}"
+    users = [u.strip() for u in (safe_get(settings, "integration_notification_users") or "").split(",") if u.strip()]
+    subject = f"Integrasi {config.get('integration_provider')} gagal: {config.get('integration_name')}"
     content = f"Dokumen {queue.source_doctype} {queue.source_document} gagal disinkron.\nError: {error}"
     for user in users:
         try:
@@ -257,7 +270,7 @@ def _notify(config, queue, error):
                     "type": "Alert",
                     "subject": subject,
                     "email_content": content,
-                    "document_type": config.source_doctype,
+                    "document_type": config.get("source_doctype"),
                     "document_name": queue.source_document,
                 }
             ).insert(ignore_permissions=True)
@@ -270,7 +283,7 @@ def _notify(config, queue, error):
 
 def run_manual(config_name, source_document):
     config = frappe.get_doc(CONFIG, config_name)
-    return enqueue(config_name, config.source_doctype, source_document, "Manual")
+    return enqueue(config_name, config.get("source_doctype"), source_document, "Manual")
 
 
 def process_due_queue():

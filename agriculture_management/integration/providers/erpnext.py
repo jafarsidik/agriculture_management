@@ -8,20 +8,21 @@ Purchase Order (or Material Request, per the rule's parameters/workflow).
 import frappe
 from frappe.utils import flt
 
-from ..mapping import apply_field_mapping, parse_json
+from ..mapping import apply_field_mapping, parse_json, safe_get, safe_password
 
 
 def _company(settings):
     return (
-        settings.erpnext_default_company
+        safe_get(settings, "erpnext_default_company")
         or frappe.defaults.get_default("company")
         or frappe.db.get_single_value("Global Defaults", "default_company")
     )
 
 
 def _warehouse(settings, company):
-    if settings.erpnext_default_warehouse:
-        return settings.erpnext_default_warehouse
+    configured = safe_get(settings, "erpnext_default_warehouse")
+    if configured:
+        return configured
     if company:
         return frappe.db.get_value("Warehouse", {"company": company, "is_group": 0}, "name")
     return None
@@ -38,8 +39,10 @@ def _item_code(farm_input):
 
 def execute(config, source_doc, settings):
     """Create the configured ERPNext target. Returns (target_doctype, target_name)."""
-    params = parse_json(config.parameters)
-    workflow = params.get("workflow") or ("material_request" if config.target_doctype == "Material Request" else "purchase_order")
+    params = parse_json(config.get("parameters"))
+    workflow = params.get("workflow") or (
+        "material_request" if config.get("target_doctype") == "Material Request" else "purchase_order"
+    )
 
     if workflow == "material_request":
         mr_name = _create_material_request(config, source_doc, settings)
@@ -51,12 +54,12 @@ def execute(config, source_doc, settings):
     return "Purchase Order", _create_purchase_order(config, source_doc, settings)
 
 
-def _apply_header(po_or_mr, config, source_doc):
+def _apply_header(target, config, source_doc):
     for target_field, value in apply_field_mapping(config, source_doc).items():
         if target_field in ("items",):
             continue
-        if po_or_mr.meta.has_field(target_field):
-            po_or_mr.set(target_field, value)
+        if target.meta.has_field(target_field):
+            target.set(target_field, value)
 
 
 def _create_purchase_order(config, doc, settings):
@@ -88,7 +91,7 @@ def _create_purchase_order(config, doc, settings):
         )
     po.flags.ignore_permissions = True
     po.insert(ignore_permissions=True)
-    if config.auto_submit and not config.approval_required:
+    if safe_get(config, "auto_submit") and not safe_get(config, "approval_required"):
         po.submit()
     return po.name
 
@@ -119,27 +122,27 @@ def _create_material_request(config, doc, settings):
         )
     mr.flags.ignore_permissions = True
     mr.insert(ignore_permissions=True)
-    if config.auto_submit and not config.approval_required:
+    if safe_get(config, "auto_submit") and not safe_get(config, "approval_required"):
         mr.submit()
     return mr.name
 
 
 def test_connection(settings):
     """Return (ok, message). Local = same-site ERPNext; else token REST ping."""
-    if (settings.erpnext_auth_method or "Local") == "Local" or not settings.erpnext_site_url:
+    if (safe_get(settings, "erpnext_auth_method") or "Local") == "Local" or not safe_get(settings, "erpnext_site_url"):
         if frappe.db.exists("DocType", "Purchase Order"):
             return True, "Connected (Local)"
         return False, "ERPNext tidak terpasang di site ini."
     try:
         import requests
 
-        url = settings.erpnext_site_url.rstrip("/") + "/api/method/frappe.auth.get_logged_user"
-        key = settings.get_password("erpnext_api_key")
-        secret = settings.get_password("erpnext_api_secret")
+        url = safe_get(settings, "erpnext_site_url").rstrip("/") + "/api/method/frappe.auth.get_logged_user"
+        key = safe_password(settings, "erpnext_api_key")
+        secret = safe_password(settings, "erpnext_api_secret")
         response = requests.get(
             url,
             headers={"Authorization": f"token {key}:{secret}"},
-            timeout=settings.integration_timeout or 30,
+            timeout=safe_get(settings, "integration_timeout") or 30,
         )
         if response.status_code == 200:
             return True, "Connected"
