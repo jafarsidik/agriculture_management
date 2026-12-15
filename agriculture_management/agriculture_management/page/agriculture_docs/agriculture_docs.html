@@ -37,10 +37,12 @@
       </tbody>
     </table>
     <p><b>WebGIS</b> dibuka dari item sidebar <b>WebGIS</b> (di grup <i>WebGIS &amp; Legal</i>, membuka tab baru <code>/agriculture-management/webgis</code>).
-      Sidebar Home: <b>Mapping &amp; Area</b>, <b>Field Operations</b>, <b>WebGIS &amp; Legal</b>, lalu
-      transaksi dipecah per kelompok dokumen — <b>Season &amp; Planting</b>, <b>Field Activities &amp; Labor</b>,
-      <b>Input, Stock &amp; Purchasing</b>, <b>Harvest &amp; Sales</b>, <b>Equipment &amp; Maintenance</b>,
-      <b>Cost, Irrigation &amp; Pests</b>, <b>Cost Sheet &amp; KPI</b> — kemudian <b>Master Data</b> dan <b>Setup</b>.</p>
+      Sidebar Home disusun mengikuti alur kerja (Plan → Do → Check → Act) tanpa label fase:
+      <b>Mapping &amp; Area</b>, <b>Season &amp; Planting</b>, <b>Production Planning</b>, <b>Agronomy</b>,
+      <b>Field Team</b>, <b>Field Activities &amp; Labor</b>, <b>Inputs &amp; Procurement</b>,
+      <b>Equipment, Irrigation &amp; Pest</b>, <b>Cost &amp; KPI</b>, <b>WebGIS &amp; Legal</b>,
+      <b>Harvest &amp; Sales</b>, <b>Post-Harvest &amp; Traceability</b>, lalu <b>Master Data</b> dan <b>Settings</b>.
+      Posisi live surveyor tetap tersedia dari <b>Titik Track</b>.</p>
 
     <h2 id="master">2. Master Data</h2>
     <table>
@@ -146,7 +148,7 @@
         <tr><td><b>Inventory</b></td><td>Input Stock Balance Report · Stock Movement Ledger · Input Consumption vs Stock · Input Usage and Cost</td></tr>
         <tr><td><b>Equipment</b></td><td>Equipment Utilization · Equipment Maintenance History</td></tr>
         <tr><td><b>Field Operations</b></td><td>Farm Activity Cost · Irrigation Summary</td></tr>
-        <tr><td><b>WebGIS</b></td><td>Plant Geotag Validation · Surveyor Productivity</td></tr>
+        <tr><td><b>WebGIS</b></td><td>Plant Geotag Validation</td></tr>
         <tr><td><b>Master</b></td><td>Farm and Plot Master · Perizinan Register</td></tr>
       </tbody>
     </table>
@@ -169,8 +171,7 @@
     <p>Pilih metrik <b>hasil panen</b>, <b>biaya per ha</b>, atau <b>progres tanaman</b> → batas plot diwarnai gradasi beserta legenda.</p>
     <h4>Geofence surveyor</h4>
     <p>Tombol <b>Geofence</b> memeriksa posisi terakhir surveyor aktif terhadap batas kebun penugasannya; peringatan muncul bila berada di luar area.</p>
-    <h4>Rute surveyor</h4>
-    <p>Tombol <b>Rute Surveyor</b>: pilih surveyor &amp; tanggal, garis rute tampil di peta, lalu <b>Putar</b> untuk playback (slider posisi) dengan ringkasan jarak/durasi/titik.</p>
+    
     <h4>Bagikan tampilan</h4>
     <p><b>Salin tautan</b> menyimpan filter, rentang tanggal, dan layer aktif ke URL — bisa dikirim ke rekan.</p>
     <h4>Ekspor &amp; cetak</h4>
@@ -186,7 +187,7 @@
     <h4>Export Job</h4>
     <p>Ekspor geospasial (Shapefile/File GDB/GeoPDF) per kebun + periode; status &amp; unduhan.</p>
     <h4>Lapangan</h4>
-    <p><b>Surveyor</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b>, <b>Sesi Surveyor</b>, <b>Titik Track</b> (jejak &amp; posisi live).</p>
+    <p><b>Surveyor</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b> (Surveyor Assignment), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
 
     <h2 id="mobile">12. Aplikasi Mobile Lapangan (Surveyor &amp; Petani)</h2>
     <p>Satu aplikasi Expo dipakai di HP masing-masing orang lapangan; beranda berbeda per peran.</p>
@@ -238,6 +239,20 @@
       <b>Check</b> (pemantauan) → <b>Action</b> (tindak lanjut). Tiap fase menyebutkan peran,
       langkah di Desk/WebGIS/Mobile, dan data yang tersimpan. Kolom <b>Status</b>:
       <b>Ada</b> = sudah tersedia, <b>Rencana</b> = belum dibangun.</p>
+
+    <h3>Peta sidebar ke PDCA</h3>
+    <p>Sidebar hanya dua level (Section → Link), jadi label fase tidak ditampilkan. Urutan section
+      mengikuti siklus; satu section bisa muncul di lebih dari satu fase.</p>
+    <table id="pdca-map">
+      <thead><tr><th>Fase</th><th>Section sidebar</th><th>Catatan</th></tr></thead>
+      <tbody>
+        <tr><td><b>Plan</b></td><td>Mapping &amp; Area · Season &amp; Planting · Production Planning · Agronomy (rencana)</td><td>Menetapkan area, musim tanam, target produksi, dan rencana agronomi.</td></tr>
+        <tr><td><b>Do</b></td><td>Field Team · Field Activities &amp; Labor · Inputs &amp; Procurement · Equipment, Irrigation &amp; Pest · Cost &amp; KPI (pengeluaran)</td><td>Pelaksanaan lapangan, tenaga kerja, input, alat, dan biaya.</td></tr>
+        <tr><td><b>Check</b></td><td>Agronomy (observasi/uji) · WebGIS &amp; Legal · Cost &amp; KPI (analisis)</td><td>Pemantauan, validasi geotag, laporan, dan evaluasi biaya/hasil.</td></tr>
+        <tr><td><b>Act</b></td><td>Harvest &amp; Sales · Post-Harvest &amp; Traceability</td><td>Panen, penjualan, mutu, penyimpanan, dan traceability.</td></tr>
+        <tr><td><b>Reference</b></td><td>Master Data · Settings</td><td>Data referensi dan konfigurasi di luar siklus.</td></tr>
+      </tbody>
+    </table>
 
     <h3>15.1 Peta PDCA per Peran</h3>
     <table>
@@ -334,22 +349,30 @@
       </tbody>
     </table>
 
-    <h3>15.5 Peta menu (aditif)</h3>
-    <p>Penambahan menu bersifat <b>aditif</b>: item baru disisipkan ke grup yang sudah ada tanpa merombak
-      struktur. Diterapkan ke <b>sidebar</b> dan kartu <b>Workspace</b> sekaligus.</p>
+    <h3>15.5 Peta menu</h3>
+    <p>Sidebar Home memakai 14 section dua level. Label link berbahasa Inggris; nama DocType tetap
+      (mis. <code>Penugasan</code>, <code>Penyuluh</code>, <code>Kelompok Tani</code>).</p>
     <table>
-      <thead><tr><th>Lokasi</th><th>Grup</th><th>Item baru</th><th>Status</th></tr></thead>
+      <thead><tr><th>Section</th><th>Link</th></tr></thead>
       <tbody>
-        <tr><td>Desk sidebar + Workspace</td><td>Season &amp; Planting</td><td><code>Rencana Kegiatan</code></td><td>Ada</td></tr>
-        <tr><td>Desk sidebar + Workspace</td><td>Field Operations</td><td><code>Kelompok Tani</code>, <code>Penyuluh</code></td><td>Ada</td></tr>
-        <tr><td>Desk sidebar + Workspace</td><td>Season &amp; Planting</td><td>Halaman <b>Cuaca &amp; Advisory</b></td><td>Ada</td></tr>
-        <tr><td>Mobile — Petani</td><td>Beranda Kebun Saya</td>
-          <td><b>Catat Aktivitas</b> / <b>Panen</b> / <b>Biaya</b>; <b>Jadwal</b>; <b>Cuaca</b>; <b>Diagnosa</b></td>
-          <td>Ada</td></tr>
-        <tr><td>Mobile — Penyuluh</td><td>Beranda baru</td><td>Dashboard kelompok + broadcast</td><td>Ada</td></tr>
+        <tr><td><b>Mapping &amp; Area</b></td><td>Farm · Farm Plot · Plant Geotag · Waypoint</td></tr>
+        <tr><td><b>Season &amp; Planting</b></td><td>Planting Record · Activity Plan · Weather &amp; Advisory</td></tr>
+        <tr><td><b>Production Planning</b></td><td>Production Plan · Yield Forecast · Harvest Schedule · Production Variance</td></tr>
+        <tr><td><b>Agronomy</b></td><td>Crop Observation · Soil Test · Plant Health Assessment · Crop Nutrient Plan · Crop Treatment Plan</td></tr>
+        <tr><td><b>Field Team</b></td><td>Surveyor · Surveyor Assignment · Device</td></tr>
+        <tr><td><b>Field Activities &amp; Labor</b></td><td>Farm Activity · Labor Attendance</td></tr>
+        <tr><td><b>Inputs &amp; Procurement</b></td><td>Farm Purchase Order · Input Stock Record · Input Stock Balance</td></tr>
+        <tr><td><b>Equipment, Irrigation &amp; Pest</b></td><td>Equipment Maintenance · Irrigation Log · Pest and Disease Log</td></tr>
+        <tr><td><b>Cost &amp; KPI</b></td><td>Farm Expense · Farm Cost Sheet</td></tr>
+        <tr><td><b>WebGIS &amp; Legal</b></td><td>WebGIS · Share WebGIS · Export Job · Permits</td></tr>
+        <tr><td><b>Harvest &amp; Sales</b></td><td>Harvest Record · Farm Sales Order</td></tr>
+        <tr><td><b>Post-Harvest &amp; Traceability</b></td><td>Post Harvest Batch · Harvest Quality Inspection · Packaging Record · Storage Location · Storage Movement · Product Traceability</td></tr>
+        <tr><td><b>Master Data</b></td><td>Crop · Crop Season · Farm Input · Farm Equipment · Farm Worker · Soil Type · Crop Category · Farm Activity Type · Farm Input Category · Harvest Grade · Equipment Category · Extension Officer · Farmer Group</td></tr>
+        <tr><td><b>Settings</b></td><td>Agriculture Settings</td></tr>
       </tbody>
     </table>
-    <p>Diagnosa AI diakses dari tombol <b>Diagnosa</b> di beranda mobile (tanpa item menu Desk baru).</p>
+    <p>Mobile tetap: Petani (Kebun Saya, Catat Aktivitas/Panen/Biaya, Jadwal, Cuaca, Diagnosa) dan
+      Penyuluh (dashboard kelompok + broadcast).</p>
 
     <h2 id="api">16. Akses API untuk Mobile &amp; Device Pihak Ketiga</h2>
     <p>Implementasi API lapangan berada di modul <code>agriculture_management.field_api.api.*</code>.
