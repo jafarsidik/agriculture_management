@@ -1641,3 +1641,133 @@ def _finalize_attachment(doctype, owner, client_uuid):
     _mobile.clear_rejected(client_uuid)
     _mobile.remove_chunk_dir(client_uuid)
     return {"received_chunks": len(names), "total_chunks": len(names), "complete": True}
+
+
+EVIDENCE_DOCTYPES = {"Farm Activity", "Harvest Record"}
+
+
+def _evidence_key(doctype, name):
+    """Stable chunk-directory key for an existing record (no client_uuid)."""
+    return hashlib.sha1(f"{doctype}:{name}".encode("utf-8")).hexdigest()
+
+
+@frappe.whitelist()
+def get_evidence_targets():
+    """Daftar record yang bisa dilampiri bukti foto oleh user lapangan."""
+    field_user = _mobile.resolve_field_user()
+    farm_names = list(_mobile.field_farm_names(field_user))
+    if not farm_names:
+        return {"activities": [], "harvests": []}
+
+    activities = frappe.get_all(
+        "Farm Activity",
+        filters={"farm": ["in", farm_names]},
+        fields=["name", "farm", "farm_plot", "activity_type", "activity_date", "status", "attachment"],
+        order_by="activity_date desc, creation desc",
+        limit_page_length=200,
+        ignore_permissions=True,
+    )
+    harvests = frappe.get_all(
+        "Harvest Record",
+        filters={"farm": ["in", farm_names]},
+        fields=["name", "farm", "farm_plot", "crop", "harvest_date", "status", "attachment"],
+        order_by="harvest_date desc, creation desc",
+        limit_page_length=200,
+        ignore_permissions=True,
+    )
+
+    plot_ids = {
+        row.get("farm_plot")
+        for row in list(activities) + list(harvests)
+        if row.get("farm_plot")
+    }
+    plot_names = {}
+    if plot_ids:
+        for plot in frappe.get_all(
+            "Farm Plot",
+            filters={"name": ["in", list(plot_ids)]},
+            fields=["name", "plot_name", "plot_code"],
+            ignore_permissions=True,
+        ):
+            plot_names[plot["name"]] = cstr(plot["plot_code"] or plot["plot_name"])
+
+    def decorate(rows, doctype, date_field, extra_field):
+        return [
+            {
+                "doctype": doctype,
+                "name": row["name"],
+                "farm": row["farm"],
+                "farm_plot": row.get("farm_plot"),
+                "plot_name": plot_names.get(row.get("farm_plot"), cstr(row.get("farm_plot"))),
+                extra_field: cstr(row.get(extra_field)),
+                "date": cstr(row.get(date_field)),
+                "status": cstr(row.get("status")),
+                "has_attachment": bool(row.get("attachment")),
+                "attachment": cstr(row.get("attachment")),
+            }
+            for row in rows
+        ]
+
+    return {
+        "activities": decorate(activities, "Farm Activity", "activity_date", "activity_type"),
+        "harvests": decorate(harvests, "Harvest Record", "harvest_date", "crop"),
+    }
+
+
+@frappe.whitelist()
+def upload_evidence():
+    """Lampirkan satu foto bukti ke record yang sudah ada (by name)."""
+    field_user = _mobile.resolve_field_user()
+    farm_names = set(_mobile.field_farm_names(field_user))
+
+    form = frappe.local.form_dict or {}
+    doctype = cstr(form.get("doctype")).strip()
+    name = cstr(form.get("name")).strip()
+    if doctype not in EVIDENCE_DOCTYPES:
+        return {"complete": False, "reason": "unsupported_doctype"}
+    if not name or not frappe.db.exists(doctype, name):
+        return {"complete": False, "reason": "record_not_found"}
+    if frappe.db.get_value(doctype, name, "farm") not in farm_names:
+        frappe.throw("Record ini bukan milik farm Anda.", frappe.PermissionError)
+
+    try:
+        chunk_index = int(form.get("chunk_index"))
+        total_chunks = int(form.get("total_chunks"))
+    except (TypeError, ValueError):
+        frappe.throw("chunk_index dan total_chunks wajib berupa angka.", frappe.ValidationError)
+
+    uploaded = frappe.request.files.get("data") if frappe.request else None
+    if uploaded is None:
+        frappe.throw("File chunk 'data' wajib diunggah.", frappe.ValidationError)
+    data = uploaded.read()
+
+    key = _evidence_key(doctype, name)
+    progress = _store_chunk(key, chunk_index, total_chunks, data)
+    if not progress["complete"]:
+        return {**progress, "complete": False}
+    return _finalize_evidence(doctype, name, key)
+
+
+def _finalize_evidence(doctype, name, key):
+    path = _mobile.chunk_dir(key)
+    names = sorted(entry for entry in os.listdir(path) if entry.endswith(".part"))
+    parts = []
+    for entry in names:
+        with open(os.path.join(path, entry), "rb") as handle:
+            parts.append(handle.read())
+    content = b"".join(parts)
+    suffix = ".jpg" if content.startswith(b"\xff\xd8\xff") else ".bin"
+
+    file_doc = frappe.get_doc(
+        {
+            "doctype": "File",
+            "file_name": f"{key}{suffix}",
+            "is_private": 1,
+            "content": content,
+            "attached_to_doctype": doctype,
+            "attached_to_name": name,
+        }
+    ).insert(ignore_permissions=True)
+    frappe.db.set_value(doctype, name, "attachment", file_doc.file_url, update_modified=False)
+    _mobile.remove_chunk_dir(key)
+    return {"received_chunks": len(names), "total_chunks": len(names), "complete": True}

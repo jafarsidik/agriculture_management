@@ -292,6 +292,8 @@ override_whitelisted_methods = {
 	"geotag_das.api.mobile.sync_batch": "agriculture_management.field_api.api.mobile.sync_batch",
 	"geotag_das.api.mobile.upload_photo": "agriculture_management.field_api.api.mobile.upload_photo",
 	"geotag_das.api.mobile.upload_attachment": "agriculture_management.field_api.api.mobile.upload_attachment",
+	"geotag_das.api.mobile.get_evidence_targets": "agriculture_management.field_api.api.mobile.get_evidence_targets",
+	"geotag_das.api.mobile.upload_evidence": "agriculture_management.field_api.api.mobile.upload_evidence",
 	"geotag_das.api.weather.get_weather": "agriculture_management.field_api.api.weather.get_weather",
 	"geotag_das.api.koperasi.get_kelompok_overview": "agriculture_management.field_api.api.koperasi.get_kelompok_overview",
 	"geotag_das.api.koperasi.broadcast_plan": "agriculture_management.field_api.api.koperasi.broadcast_plan",
