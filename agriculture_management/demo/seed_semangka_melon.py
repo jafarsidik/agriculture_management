@@ -647,24 +647,10 @@ def run():
 				"status": "Berjalan",
 			}
 		)
-		sesi = ins(
-			{
-				"doctype": "Sesi Surveyor",
-				"naming_series": "SES-.####",
-				"surveyor": surveyor.name,
-				"tanggal": "2026-02-01",
-				"mulai": "2026-02-01 08:00:00",
-				"status": "Selesai",
-				"durasi_menit": 90,
-				"jarak_km": 2.4,
-				"jumlah_titik": 3,
-			}
-		)
 		for i in range(3):
 			ins(
 				{
 					"doctype": "Titik Track",
-					"sesi": sesi.name,
 					"surveyor": surveyor.name,
 					"waktu": f"2026-02-01 08:{10 + i * 10}:00",
 					"longitude": lon + i * 0.003,

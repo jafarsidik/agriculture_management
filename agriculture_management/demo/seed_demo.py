@@ -192,24 +192,10 @@ def run():
 			"status": "Berjalan",
 		}
 	)
-	sesi = _insert(
-		{
-			"doctype": "Sesi Surveyor",
-			"naming_series": "SES-.####",
-			"surveyor": surveyor.name,
-			"tanggal": "2026-11-20",
-			"mulai": "2026-11-20 08:00:00",
-			"status": "Selesai",
-			"durasi_menit": 60,
-			"jarak_km": 1.2,
-			"jumlah_titik": 3,
-		}
-	)
 	for i, (lon, lat) in enumerate([(114.01, -2.98), (114.05, -2.96), (114.09, -2.93)]):
 		_insert(
 			{
 				"doctype": "Titik Track",
-				"sesi": sesi.name,
 				"surveyor": surveyor.name,
 				"waktu": f"2026-11-20 08:{10 + i}:00",
 				"longitude": lon,

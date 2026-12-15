@@ -45,7 +45,6 @@ REPORTS = [
 	("Equipment Maintenance History", "Equipment Maintenance"),
 	("Irrigation Summary", "Irrigation Log"),
 	("Plant Geotag Validation", "Plant Geotag"),
-	("Surveyor Productivity", "Sesi Surveyor"),
 	("Farm and Plot Master", "Farm Plot"),
 	("Perizinan Register", "Perizinan"),
 ]
@@ -172,7 +171,7 @@ def _ensure_sidebar():
 		"Inventory": ["Input Stock Balance Report", "Stock Movement Ledger", "Input Consumption vs Stock", "Input Usage and Cost"],
 		"Equipment": ["Equipment Utilization", "Equipment Maintenance History"],
 		"Field Operations": ["Farm Activity Cost", "Irrigation Summary"],
-		"WebGIS": ["Plant Geotag Validation", "Surveyor Productivity"],
+		"WebGIS": ["Plant Geotag Validation"],
 		"Master": ["Farm and Plot Master", "Perizinan Register"],
 	}
 	for label, reports in groups.items():

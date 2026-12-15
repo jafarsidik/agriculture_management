@@ -50,7 +50,7 @@ Nilai lain: `Admin`, `Surveyor`, `Administrator` (default). Bisa juga mengatur
 ### Backend (DocType nyata)
 
 DocType modul **`Rehab DAS`** (SK, Blok, Petak, Tanaman, Surveyor, Device,
-Penugasan, Share WebGIS, Ticketing, Sesi Surveyor, Titik Track, dst.) sudah
+Penugasan, Share WebGIS, Ticketing, Titik Track, dst.) sudah
 tersedia beserta permission dan seed. Untuk menjalankannya tanpa mock, jalankan
 `bench --site <site> migrate` lalu buka dev server tanpa `VITE_USE_MOCK`.
 Daftar lengkap, matriks permission, dan celah yang diketahui ada di
