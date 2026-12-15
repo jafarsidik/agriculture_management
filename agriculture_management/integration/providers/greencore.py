@@ -1,28 +1,20 @@
 """GreenCore adapter.
 
-GreenCore owns Risk/Compliance/ESG. Agriculture pushes configured operational data to
-a GreenCore endpoint (mode "push") using its API key. GreenCore can also pull via its
-own Data Source / Data Sync Job against the read endpoints in `integration.api`.
+GreenCore is also a Frappe app. Two modes on the Agriculture side:
+
+- **Local** (default): GreenCore is on the same site -> create the target GreenCore
+  DocType directly via the ORM. No API key, no HTTP (cheaper when co-installed).
+- **Remote**: GreenCore on another site -> POST the mapped payload, authenticated with
+  either ``X-API-KEY`` or Frappe token auth (``Authorization: token key:secret``).
+
+GreenCore can also PULL from Agriculture via its own Data Source/Sync Job hitting
+``agriculture_management.integration.api.get_source_data`` (see docs).
 """
 
 import frappe
+from frappe.utils import quote
 
 from ..mapping import apply_field_mapping, safe_get, safe_password
-
-
-def _endpoint(settings, config):
-    base = (safe_get(settings, "greencore_base_url") or "").rstrip("/")
-    if not base:
-        frappe.throw("GreenCore Base URL belum diatur (Agriculture Settings).")
-    target = (config.get("target_api") or "").strip()
-    if not target:
-        frappe.throw("Target API/Topic GreenCore belum diatur pada rule.")
-    return base + target if target.startswith("/") else f"{base}/{target}"
-
-
-def _headers(settings):
-    key = safe_password(settings, "greencore_api_key")
-    return {"X-API-KEY": key} if key else {}
 
 
 def _payload(config, doc):
@@ -33,14 +25,61 @@ def _payload(config, doc):
     return payload
 
 
+def _endpoint(settings, config):
+    base = (safe_get(settings, "greencore_base_url") or "").rstrip("/")
+    if not base:
+        frappe.throw("GreenCore Base URL belum diatur (Agriculture Settings) untuk mode Remote.")
+    target = (config.get("target_api") or "").strip()
+    if target:
+        return base + target if target.startswith("/") else f"{base}/{target}"
+    target_doctype = config.get("target_doctype")
+    if target_doctype:
+        return f"{base}/api/resource/{quote(target_doctype)}"
+    frappe.throw("Set 'Target API' atau 'Target DocType' pada rule GreenCore.")
+
+
+def _headers(settings, method):
+    if method == "Token":
+        key = safe_password(settings, "greencore_api_key")
+        secret = safe_password(settings, "greencore_api_secret")
+        return {"Authorization": f"token {key}:{secret}"} if key else {}
+    key = safe_password(settings, "greencore_api_key")
+    return {"X-API-KEY": key} if key else {}
+
+
 def execute(config, source_doc, settings):
-    """POST the mapped payload to GreenCore. Returns (target, reference)."""
+    """Create/push to GreenCore. Returns (target, reference)."""
+    payload = _payload(config, source_doc)
+    method = safe_get(settings, "greencore_auth_method") or "Local"
+    if method == "Local":
+        return _create_local(payload, config.get("target_doctype"))
+    return _create_remote(config, payload, settings, method)
+
+
+def _create_local(payload, target_doctype):
+    if not target_doctype:
+        frappe.throw("Set 'Target DocType' GreenCore untuk mode Local.")
+    if not frappe.db.exists("DocType", target_doctype):
+        frappe.throw(
+            f"DocType '{target_doctype}' tidak ada di site ini (GreenCore belum terpasang?). "
+            "Pakai mode Remote atau target yang benar."
+        )
+    doc = frappe.new_doc(target_doctype)
+    for field, value in payload.items():
+        if doc.meta.has_field(field):
+            doc.set(field, value)
+    doc.flags.ignore_permissions = True
+    doc.insert()
+    return target_doctype, doc.name
+
+
+def _create_remote(config, payload, settings, method):
     import requests
 
     response = requests.post(
         _endpoint(settings, config),
-        json=_payload(config, source_doc),
-        headers=_headers(settings),
+        json=payload,
+        headers=_headers(settings, method),
         timeout=safe_get(settings, "integration_timeout") or 30,
     )
     response.raise_for_status()
@@ -61,7 +100,13 @@ def execute(config, source_doc, settings):
 
 
 def test_connection(settings):
-    """Return (ok, message) using a lightweight ping against the base URL."""
+    """Return (ok, message). Local checks the app; Remote pings the base URL."""
+    method = safe_get(settings, "greencore_auth_method") or "Local"
+    if method == "Local":
+        installed = frappe.get_installed_apps()
+        if "greencore" in installed:
+            return True, "Connected (Local)"
+        return False, "GreenCore tidak terpasang di site ini."
     base = (safe_get(settings, "greencore_base_url") or "").rstrip("/")
     if not base:
         return False, "Base URL belum diatur."
@@ -70,7 +115,7 @@ def test_connection(settings):
 
         response = requests.get(
             base + "/api/method/ping",
-            headers=_headers(settings),
+            headers=_headers(settings, method),
             timeout=safe_get(settings, "integration_timeout") or 30,
         )
         if response.status_code == 200:

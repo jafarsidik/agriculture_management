@@ -50,6 +50,7 @@
   "greencore_base_url",
   "greencore_auth_method",
   "greencore_api_key",
+  "greencore_api_secret",
   "col_greencore",
   "greencore_connection_status",
   "greencore_last_test"
@@ -308,8 +309,9 @@
    "fieldname": "greencore_auth_method",
    "fieldtype": "Select",
    "label": "Auth Method",
-   "options": "\nAPI Key",
-   "default": "API Key"
+   "options": "\nLocal\nAPI Key\nToken",
+   "default": "Local",
+   "description": "Local = GreenCore di site yang sama (tanpa API key)."
   },
   {
    "fieldname": "greencore_api_key",
@@ -331,6 +333,12 @@
    "fieldtype": "Datetime",
    "label": "Last Connection Test",
    "read_only": 1
+  },
+  {
+   "fieldname": "greencore_api_secret",
+   "fieldtype": "Password",
+   "label": "GreenCore API Secret",
+   "description": "Dipakai untuk mode Token (Authorization: token key:secret)."
   }
  ],
  "grid_page_length": 50,
