@@ -1617,6 +1617,14 @@ def _finalize_attachment(doctype, owner, client_uuid):
         with open(os.path.join(path, name), "rb") as handle:
             parts.append(handle.read())
     content = b"".join(parts)
+    if not content:
+        _mobile.remove_chunk_dir(client_uuid)
+        return {
+            "received_chunks": len(names),
+            "total_chunks": len(names),
+            "complete": False,
+            "reason": "empty_file",
+        }
     suffix = ".jpg" if content.startswith(b"\xff\xd8\xff") else ".bin"
     field = ATTACHMENT_FIELDS[doctype]
 
@@ -1756,6 +1764,14 @@ def _finalize_evidence(doctype, name, key):
         with open(os.path.join(path, entry), "rb") as handle:
             parts.append(handle.read())
     content = b"".join(parts)
+    if not content:
+        _mobile.remove_chunk_dir(key)
+        return {
+            "received_chunks": len(names),
+            "total_chunks": len(names),
+            "complete": False,
+            "reason": "empty_file",
+        }
     suffix = ".jpg" if content.startswith(b"\xff\xd8\xff") else ".bin"
 
     file_doc = frappe.get_doc(
