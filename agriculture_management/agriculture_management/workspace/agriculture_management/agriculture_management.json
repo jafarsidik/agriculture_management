@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"K-gjbgk0yG\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Welcome to the Agriculture Management workspace</span>\", \"col\": 12}}, {\"id\": \"p7oiRAmqsk\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"WebGIS Agriculture\", \"col\": 3}}, {\"id\": \"MJ6f8XxSvJ\", \"type\": \"paragraph\", \"data\": {\"text\": \" FARM OVERVIEW DASHBOARD\", \"col\": 12}}, {\"id\": \"0bUZfJaH5c\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Lahan Aktif (Ha)\", \"col\": 3}}, {\"id\": \"roEUK118Tj\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jumlah Petak Ditanam\", \"col\": 3}}, {\"id\": \"69emv5eSiJ\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jumlah Penanaman Aktif\", \"col\": 3}}, {\"id\": \"_I_ofIg-UX\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Panen Bulan Ini (Kg)\", \"col\": 3}}, {\"id\": \"BSlGlQg6N-\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"QvucBq6Jyc\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>Reporting</b>\", \"col\": 12}}, {\"id\": \"agronomycard\", \"type\": \"card\", \"data\": {\"card_name\": \"Agronomy\", \"col\": 3}}, {\"id\": \"hKGVEu-c7c\", \"type\": \"card\", \"data\": {\"card_name\": \"Production\", \"col\": 3}}, {\"id\": \"434f646f6a\", \"type\": \"card\", \"data\": {\"card_name\": \"Post-Harvest & Traceability\", \"col\": 3}}, {\"id\": \"gLT0MVXu5m\", \"type\": \"card\", \"data\": {\"card_name\": \"Financial\", \"col\": 3}}, {\"id\": \"zDAWVRLfQe\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"qjIJ5Cyw\", \"type\": \"card\", \"data\": {\"card_name\": \"Peta & Wilayah\", \"col\": 3}}, {\"id\": \"2aWSNsKQ\", \"type\": \"card\", \"data\": {\"card_name\": \"WebGIS & Legalitas\", \"col\": 3}}, {\"id\": \"CFSfliv9\", \"type\": \"card\", \"data\": {\"card_name\": \"Lapangan\", \"col\": 3}}]",
+ "content": "[{\"id\": \"K-gjbgk0yG\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\">Welcome to the Agriculture Management workspace</span>\", \"col\": 12}}, {\"id\": \"p7oiRAmqsk\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"WebGIS Agriculture\", \"col\": 3}}, {\"id\": \"MJ6f8XxSvJ\", \"type\": \"paragraph\", \"data\": {\"text\": \" FARM OVERVIEW DASHBOARD\", \"col\": 12}}, {\"id\": \"0bUZfJaH5c\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Lahan Aktif (Ha)\", \"col\": 3}}, {\"id\": \"roEUK118Tj\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jumlah Petak Ditanam\", \"col\": 3}}, {\"id\": \"69emv5eSiJ\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Jumlah Penanaman Aktif\", \"col\": 3}}, {\"id\": \"_I_ofIg-UX\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Panen Bulan Ini (Kg)\", \"col\": 3}}, {\"id\": \"BSlGlQg6N-\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"QvucBq6Jyc\", \"type\": \"paragraph\", \"data\": {\"text\": \"<b>Reporting</b>\", \"col\": 12}}, {\"id\": \"51702f5f7c\", \"type\": \"card\", \"data\": {\"card_name\": \"Mapping & Area\", \"col\": 3}}, {\"id\": \"1b84eae392\", \"type\": \"card\", \"data\": {\"card_name\": \"Season & Planting\", \"col\": 3}}, {\"id\": \"4c89dbee82\", \"type\": \"card\", \"data\": {\"card_name\": \"Production Planning\", \"col\": 3}}, {\"id\": \"spacer-0\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"e1e5a7a4c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Agronomy\", \"col\": 3}}, {\"id\": \"d2b8f45c7e\", \"type\": \"card\", \"data\": {\"card_name\": \"Field Team\", \"col\": 3}}, {\"id\": \"baace9bd7d\", \"type\": \"card\", \"data\": {\"card_name\": \"Field Activities & Labor\", \"col\": 3}}, {\"id\": \"spacer-1\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"8e3e566cc4\", \"type\": \"card\", \"data\": {\"card_name\": \"Inputs & Procurement\", \"col\": 3}}, {\"id\": \"d458daf550\", \"type\": \"card\", \"data\": {\"card_name\": \"Equipment, Irrigation & Pest\", \"col\": 3}}, {\"id\": \"da5a6f2b43\", \"type\": \"card\", \"data\": {\"card_name\": \"Cost & KPI\", \"col\": 3}}, {\"id\": \"spacer-2\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"80a3b31f21\", \"type\": \"card\", \"data\": {\"card_name\": \"WebGIS & Legal\", \"col\": 3}}, {\"id\": \"eefbe36daa\", \"type\": \"card\", \"data\": {\"card_name\": \"Harvest & Sales\", \"col\": 3}}, {\"id\": \"a94346a976\", \"type\": \"card\", \"data\": {\"card_name\": \"Post-Harvest & Traceability\", \"col\": 3}}, {\"id\": \"spacer-3\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"1c869eee8a\", \"type\": \"card\", \"data\": {\"card_name\": \"Master Data\", \"col\": 3}}, {\"id\": \"f4f70727dc\", \"type\": \"card\", \"data\": {\"card_name\": \"Settings\", \"col\": 3}}]",
  "creation": "2026-12-13 14:49:21.185362",
  "custom_blocks": [],
  "docstatus": 0,
@@ -15,7 +15,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Peta & Wilayah",
+   "label": "Mapping & Area",
    "link_count": 4,
    "link_type": "DocType",
    "onboard": 0,
@@ -64,8 +64,8 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Lapangan",
-   "link_count": 8,
+   "label": "Season & Planting",
+   "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -73,9 +73,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Surveyor",
+   "label": "Planting Record",
    "link_count": 0,
-   "link_to": "Surveyor",
+   "link_to": "Planting Record",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -83,37 +83,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Device",
-   "link_count": 0,
-   "link_to": "Device",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Penugasan",
-   "link_count": 0,
-   "link_to": "Penugasan",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Sesi Surveyor",
-   "link_count": 0,
-   "link_to": "Sesi Surveyor",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Rencana Kegiatan",
+   "label": "Activity Plan",
    "link_count": 0,
    "link_to": "Rencana Kegiatan",
    "link_type": "DocType",
@@ -123,7 +93,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Cuaca & Advisory",
+   "label": "Weather & Advisory",
    "link_count": 0,
    "link_to": "/desk/cuaca-advisory",
    "link_type": "URL",
@@ -134,28 +104,8 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Penyuluh",
-   "link_count": 0,
-   "link_to": "Penyuluh",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "Kelompok Tani",
-   "link_count": 0,
-   "link_to": "Kelompok Tani",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
-   "label": "WebGIS & Legalitas",
-   "link_count": 3,
+   "label": "Production Planning",
+   "link_count": 6,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -163,9 +113,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Share WebGIS",
+   "label": "Production Plan",
    "link_count": 0,
-   "link_to": "Share WebGIS",
+   "link_to": "Production Plan",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -173,9 +123,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Export Job",
+   "label": "Yield Forecast",
    "link_count": 0,
-   "link_to": "Export Job",
+   "link_to": "Yield Forecast",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -183,10 +133,40 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Perizinan",
+   "label": "Harvest Schedule",
    "link_count": 0,
-   "link_to": "Perizinan",
+   "link_to": "Harvest Schedule",
    "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Production Variance",
+   "link_count": 0,
+   "link_to": "Production Variance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Harvest Summary Report",
+   "link_count": 0,
+   "link_to": "Harvest Summary Report",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Crop Yield Analysis",
+   "link_count": 0,
+   "link_to": "Crop Yield Analysis",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   },
@@ -252,8 +232,8 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Production",
-   "link_count": 6,
+   "label": "Field Team",
+   "link_count": 3,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -261,9 +241,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Production Plan",
+   "label": "Surveyor",
    "link_count": 0,
-   "link_to": "Production Plan",
+   "link_to": "Surveyor",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -271,9 +251,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Yield Forecast",
+   "label": "Surveyor Assignment",
    "link_count": 0,
-   "link_to": "Yield Forecast",
+   "link_to": "Penugasan",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -281,9 +261,145 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Harvest Schedule",
+   "label": "Device",
    "link_count": 0,
-   "link_to": "Harvest Schedule",
+   "link_to": "Device",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Field Activities & Labor",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Activity",
+   "link_count": 0,
+   "link_to": "Farm Activity",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Labor Attendance",
+   "link_count": 0,
+   "link_to": "Labor Attendance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Inputs & Procurement",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Purchase Order",
+   "link_count": 0,
+   "link_to": "Farm Purchase Order",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Input Stock Record",
+   "link_count": 0,
+   "link_to": "Input Stock Record",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Input Stock Balance",
+   "link_count": 0,
+   "link_to": "Input Stock Balance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Equipment, Irrigation & Pest",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Equipment Maintenance",
+   "link_count": 0,
+   "link_to": "Equipment Maintenance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Irrigation Log",
+   "link_count": 0,
+   "link_to": "Irrigation Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Pest and Disease Log",
+   "link_count": 0,
+   "link_to": "Pest and Disease Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Cost & KPI",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Expense",
+   "link_count": 0,
+   "link_to": "Farm Expense",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Cost Sheet",
+   "link_count": 0,
+   "link_to": "Farm Cost Sheet",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -291,19 +407,9 @@
   {
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Production Variance",
+   "label": "Farm Profitability",
    "link_count": 0,
-   "link_to": "Production Variance",
-   "link_type": "Report",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 1,
-   "label": "Harvest Summary Report",
-   "link_count": 0,
-   "link_to": "Harvest Summary Report",
+   "link_to": "Farm Profitability",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -311,12 +417,80 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Crop Yield Analysis",
-   "link_count": 0,
-   "link_to": "Crop Yield Analysis",
-   "link_type": "Report",
+   "label": "WebGIS & Legal",
+   "link_count": 4,
+   "link_type": "DocType",
    "onboard": 0,
-   "report_ref_doctype": "Harvest Record",
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "WebGIS",
+   "link_count": 0,
+   "link_to": "/agriculture-management/webgis",
+   "link_type": "URL",
+   "onboard": 0,
+   "type": "Link",
+   "url": "/agriculture-management/webgis"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Share WebGIS",
+   "link_count": 0,
+   "link_to": "Share WebGIS",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Export Job",
+   "link_count": 0,
+   "link_to": "Export Job",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Permits",
+   "link_count": 0,
+   "link_to": "Perizinan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Harvest & Sales",
+   "link_count": 2,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Harvest Record",
+   "link_count": 0,
+   "link_to": "Harvest Record",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Sales Order",
+   "link_count": 0,
+   "link_to": "Farm Sales Order",
+   "link_type": "DocType",
+   "onboard": 0,
    "type": "Link"
   },
   {
@@ -391,7 +565,146 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Financial",
+   "label": "Master Data",
+   "link_count": 13,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crop",
+   "link_count": 0,
+   "link_to": "Crop",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crop Season",
+   "link_count": 0,
+   "link_to": "Crop Season",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Input",
+   "link_count": 0,
+   "link_to": "Farm Input",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Equipment",
+   "link_count": 0,
+   "link_to": "Farm Equipment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Worker",
+   "link_count": 0,
+   "link_to": "Farm Worker",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Soil Type",
+   "link_count": 0,
+   "link_to": "Soil Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crop Category",
+   "link_count": 0,
+   "link_to": "Crop Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Activity Type",
+   "link_count": 0,
+   "link_to": "Farm Activity Type",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farm Input Category",
+   "link_count": 0,
+   "link_to": "Farm Input Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Harvest Grade",
+   "link_count": 0,
+   "link_to": "Harvest Grade",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Equipment Category",
+   "link_count": 0,
+   "link_to": "Equipment Category",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Extension Officer",
+   "link_count": 0,
+   "link_to": "Penyuluh",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Farmer Group",
+   "link_count": 0,
+   "link_to": "Kelompok Tani",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Settings",
    "link_count": 1,
    "link_type": "DocType",
    "onboard": 0,
@@ -399,16 +712,16 @@
   },
   {
    "hidden": 0,
-   "is_query_report": 1,
-   "label": "Farm Profitability",
+   "is_query_report": 0,
+   "label": "Agriculture Settings",
    "link_count": 0,
-   "link_to": "Farm Profitability",
-   "link_type": "Report",
+   "link_to": "Agriculture Settings",
+   "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
   }
  ],
- "modified": "2026-12-15 15:00:00",
+ "modified": "2026-12-15 23:05:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",
