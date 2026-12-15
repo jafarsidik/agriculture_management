@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { LAYER_DEFS, layerDef, dateFieldFor } from './layers'
 
 describe('webgis/layers', () => {
-  it('sembilan layer agriculture dengan legenda', () => {
+  it('layer agriculture dengan legenda', () => {
     expect(LAYER_DEFS.map((d) => d.id)).toEqual([
       'farm',
       'farm_plot',
@@ -11,6 +11,9 @@ describe('webgis/layers', () => {
       'harvest_record',
       'irrigation_log',
       'farm_expense',
+      'crop_observation',
+      'soil_test',
+      'plant_health',
       'waypoint',
       'device',
     ])
@@ -32,6 +35,9 @@ describe('webgis/layers', () => {
     expect(layerDef('harvest_record').filters('X')).toEqual([['farm', '=', 'X']])
     expect(layerDef('irrigation_log').filters('X')).toEqual([['farm', '=', 'X']])
     expect(layerDef('farm_expense').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('crop_observation').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('soil_test').filters('X')).toEqual([['farm', '=', 'X']])
+    expect(layerDef('plant_health').filters('X')).toEqual([['farm', '=', 'X']])
     expect(layerDef('farm').filters('X')).toEqual([['name', '=', 'X']])
     expect(layerDef('waypoint').filters('X')).toEqual([])
     expect(layerDef('device').filters('X')).toEqual([])
@@ -41,6 +47,8 @@ describe('webgis/layers', () => {
   it('filterFields pada layer yang punya field itu', () => {
     expect(layerDef('plant_geotag').filterFields).toEqual(['kondisi', 'status_validasi', 'crop'])
     expect(layerDef('farm').filterFields).toEqual(['status'])
+    expect(layerDef('crop_observation').filterFields).toEqual(['condition'])
+    expect(layerDef('plant_health').filterFields).toEqual(['health_status'])
     expect(layerDef('waypoint').filterFields).toEqual([])
   })
 
@@ -50,6 +58,9 @@ describe('webgis/layers', () => {
     expect(dateFieldFor('harvest_record')).toBe('harvest_date')
     expect(dateFieldFor('irrigation_log')).toBe('irrigation_date')
     expect(dateFieldFor('farm_expense')).toBe('expense_date')
+    expect(dateFieldFor('crop_observation')).toBe('observation_date')
+    expect(dateFieldFor('soil_test')).toBe('test_date')
+    expect(dateFieldFor('plant_health')).toBe('assessment_date')
     expect(dateFieldFor('farm')).toBeNull()
     expect(dateFieldFor('waypoint')).toBeNull()
   })

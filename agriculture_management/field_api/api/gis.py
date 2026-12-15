@@ -94,6 +94,40 @@ LAYER_FIELDS = {
         ["name", "farm", "expense_date", "expense_category", "amount", "status"],
         "point",
     ),
+    "crop_observation": (
+        "Crop Observation",
+        [
+            "name",
+            "farm",
+            "farm_plot",
+            "observation_date",
+            "condition",
+            "growth_stage",
+            "plant_height_cm",
+            "longitude",
+            "latitude",
+        ],
+        "point",
+    ),
+    "soil_test": (
+        "Soil Test",
+        ["name", "farm", "farm_plot", "test_date", "ph", "nitrogen", "phosphorus", "potassium"],
+        "point",
+    ),
+    "plant_health": (
+        "Plant Health Assessment",
+        [
+            "name",
+            "farm",
+            "farm_plot",
+            "assessment_date",
+            "health_status",
+            "health_score",
+            "longitude",
+            "latitude",
+        ],
+        "point",
+    ),
 }
 
 
@@ -138,6 +172,10 @@ def _display_name(doctype, row):
         return cstr(g("farm_plot") or g("name") or "")
     if doctype == "Farm Expense":
         return cstr(g("expense_category") or g("name") or "")
+    if doctype in ("Crop Observation", "Plant Health Assessment"):
+        return cstr(g("farm_plot") or g("name") or "")
+    if doctype == "Soil Test":
+        return cstr(g("farm_plot") or g("farm") or g("name") or "")
     if doctype == "Device":
         return cstr(g("device_id") or g("name") or "")
     return cstr(g("name") or "")
@@ -428,7 +466,15 @@ def get_feature_detail(doctype, name):
             "foto": [],
         }
 
-    if doctype in ("Farm Activity", "Harvest Record", "Irrigation Log", "Farm Expense"):
+    if doctype in (
+        "Farm Activity",
+        "Harvest Record",
+        "Irrigation Log",
+        "Farm Expense",
+        "Crop Observation",
+        "Soil Test",
+        "Plant Health Assessment",
+    ):
         data = doc.as_dict()
         lng = flt(doc.get("longitude"))
         lat = flt(doc.get("latitude"))

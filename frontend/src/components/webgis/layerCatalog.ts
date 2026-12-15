@@ -59,6 +59,24 @@ export const LAYER_GROUPS: LayerGroup[] = [
         layer: 'harvest_record',
       },
       {
+        id: 'layer-observasi',
+        label: 'Observasi Tanaman',
+        description: 'Observasi pertumbuhan tanaman (koordinat atau pusat plot).',
+        layer: 'crop_observation',
+      },
+      {
+        id: 'layer-soil',
+        label: 'Uji Tanah',
+        description: 'Hasil uji/analisis tanah per plot (pusat plot).',
+        layer: 'soil_test',
+      },
+      {
+        id: 'layer-kesehatan',
+        label: 'Kesehatan Tanaman',
+        description: 'Penilaian kesehatan tanaman per plot.',
+        layer: 'plant_health',
+      },
+      {
         id: 'layer-irigasi',
         label: 'Irigasi',
         description: 'Catatan irigasi per plot (pusat plot).',

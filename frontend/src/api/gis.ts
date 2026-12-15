@@ -45,6 +45,9 @@ export type MapLayerId =
   | 'harvest_record'
   | 'irrigation_log'
   | 'farm_expense'
+  | 'crop_observation'
+  | 'soil_test'
+  | 'plant_health'
   | 'waypoint'
   | 'device'
 

@@ -89,6 +89,22 @@ const IRRIGATION_COLORS = constantColor('#2563eb', 'Irigasi')
 
 const EXPENSE_COLORS = constantColor('#9333ea', 'Biaya')
 
+const OBSERVATION_COLORS = colorScale('condition', [
+  ['Sangat Baik', '#15803d'],
+  ['Baik', '#16a34a'],
+  ['Sedang', '#f59e0b'],
+  ['Buruk', '#dc2626'],
+])
+
+const SOIL_COLORS = constantColor('#92400e', 'Uji tanah')
+
+const PLANT_HEALTH_COLORS = colorScale('health_status', [
+  ['Sehat', '#16a34a'],
+  ['Ringan', '#84cc16'],
+  ['Sedang', '#f59e0b'],
+  ['Berat', '#dc2626'],
+])
+
 /** Definisi layer, urut sesuai tampilan di panel. */
 export const LAYER_DEFS: LayerDef[] = [
   {
@@ -171,6 +187,39 @@ export const LAYER_DEFS: LayerDef[] = [
     filterFields: [],
   },
   {
+    id: 'crop_observation',
+    label: 'Observasi Tanaman',
+    doctype: 'Crop Observation',
+    geometry: 'point',
+    color: OBSERVATION_COLORS.colorFor,
+    colorField: 'condition',
+    legend: OBSERVATION_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: ['condition'],
+  },
+  {
+    id: 'soil_test',
+    label: 'Uji Tanah',
+    doctype: 'Soil Test',
+    geometry: 'point',
+    color: SOIL_COLORS.colorFor,
+    colorField: null,
+    legend: SOIL_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: [],
+  },
+  {
+    id: 'plant_health',
+    label: 'Kesehatan Tanaman',
+    doctype: 'Plant Health Assessment',
+    geometry: 'point',
+    color: PLANT_HEALTH_COLORS.colorFor,
+    colorField: 'health_status',
+    legend: PLANT_HEALTH_COLORS.legend,
+    filters: (parent) => (parent ? [['farm', '=', parent]] : []),
+    filterFields: ['health_status'],
+  },
+  {
     id: 'waypoint',
     label: 'Waypoint',
     doctype: 'Waypoint',
@@ -208,6 +257,9 @@ export const LAYER_DATE_FIELDS: Partial<Record<MapLayerId, string>> = {
   harvest_record: 'harvest_date',
   irrigation_log: 'irrigation_date',
   farm_expense: 'expense_date',
+  crop_observation: 'observation_date',
+  soil_test: 'test_date',
+  plant_health: 'assessment_date',
 }
 
 export function dateFieldFor(id: MapLayerId): string | null {
