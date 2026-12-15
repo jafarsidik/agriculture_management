@@ -90,7 +90,7 @@ GreenCore juga Frappe, jadi tidak perlu framework baru.
 (mode Local) atau `target_api` = `/api/resource/<DocType>` (remote); payload dari
 `Integration Field Mapping`.
 **Pull (GreenCore → Agri):** GreenCore admin membuat **Data Source (API)** + **Data Sync Job**
-menuju `agriculture_management.integration.api.get_source_data` (pakai user integrasi Agri
+menuju `agriculture_management.agriculture_integration.api.get_source_data` (pakai user integrasi Agri
 + API key/secret), lalu **Field Mapping** milik GreenCore memetakan ke target doctype-nya.
 
 > Jika GreenCore satu site: gunakan **Local** untuk push (tanpa API key), dan untuk pull
@@ -101,8 +101,8 @@ menuju `agriculture_management.integration.api.get_source_data` (pakai user inte
 - **Mapping Items**: tombol **Mapping Items** menampilkan berapa `Farm Input`/`Crop` yang belum punya `erpnext_item`.
   Auto-map (uji dulu) lewat API — hanya mengisi link ke Item yang **sudah ada**, tidak membuat Item baru:
   ```python
-  frappe.call("agriculture_management.integration.api.auto_map_items", dry_run=1)
-  frappe.call("agriculture_management.integration.api.auto_map_items", dry_run=0)
+  frappe.call("agriculture_management.agriculture_integration.api.auto_map_items", dry_run=1)
+  frappe.call("agriculture_management.agriculture_integration.api.auto_map_items", dry_run=0)
   ```
 - **Antrean macet**: buka `Integration Queue`, lihat `error_message`; **Retry Failed** mengulang item `Dead`/`Failed`.
 - **Tidak ada eksekusi otomatis**: pastikan `enable_integrations`, `integration_mode` = Automatic/Hybrid,

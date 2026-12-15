@@ -8,18 +8,18 @@
   "naming_series",
   "integration_configuration",
   "provider",
-  "operation",
   "execution_type",
-  "status",
-  "col_q_a",
+  "execution_status",
+  "col_log_a",
   "source_doctype",
   "source_document",
-  "payload_reference",
-  "idempotency_key",
-  "col_q_b",
+  "target_doctype",
+  "target_document",
+  "col_log_b",
+  "correlation_id",
   "retry_count",
-  "scheduled_at",
-  "completed_at",
+  "request_reference",
+  "execution_timestamp",
   "error_message"
  ],
  "fields": [
@@ -27,9 +27,9 @@
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "label": "Series",
-   "options": "IQU-.####",
+   "options": "ILOG-.####",
    "hidden": 1,
-   "default": "IQU-.####"
+   "default": "ILOG-.####"
   },
   {
    "fieldname": "integration_configuration",
@@ -39,38 +39,28 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "execution_type",
-   "fieldtype": "Select",
-   "label": "Execution Type",
-   "options": "\nManual\nAutomatic\nScheduled\nRetry",
-   "default": "Manual",
-   "in_list_view": 1
-  },
-  {
    "fieldname": "provider",
    "fieldtype": "Data",
    "label": "Provider",
    "in_list_view": 1
   },
   {
-   "fieldname": "operation",
+   "fieldname": "execution_type",
    "fieldtype": "Select",
-   "label": "Operation",
-   "options": "\nCreate\nUpdate\nCancel\nSync",
-   "default": "Create",
+   "label": "Execution Type",
+   "options": "\nManual\nAutomatic\nScheduled\nRetry",
    "in_list_view": 1
   },
   {
-   "fieldname": "status",
+   "fieldname": "execution_status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "\nQueued\nProcessing\nSuccess\nFailed\nDead",
-   "default": "Queued",
+   "options": "\nSuccess\nFailed\nQueued\nSkipped",
    "in_list_view": 1,
    "in_standard_filter": 1
   },
   {
-   "fieldname": "col_q_a",
+   "fieldname": "col_log_a",
    "fieldtype": "Column Break"
   },
   {
@@ -84,20 +74,23 @@
    "label": "Source Document"
   },
   {
-   "fieldname": "payload_reference",
-   "fieldtype": "Long Text",
-   "label": "Payload Reference"
-  },
-  {
-   "fieldname": "idempotency_key",
+   "fieldname": "target_doctype",
    "fieldtype": "Data",
-   "label": "Idempotency Key",
-   "unique": 1,
-   "in_list_view": 1
+   "label": "Target DocType"
   },
   {
-   "fieldname": "col_q_b",
+   "fieldname": "target_document",
+   "fieldtype": "Data",
+   "label": "Target Document"
+  },
+  {
+   "fieldname": "col_log_b",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "correlation_id",
+   "fieldtype": "Data",
+   "label": "Correlation ID"
   },
   {
    "fieldname": "retry_count",
@@ -105,14 +98,14 @@
    "label": "Retry Count"
   },
   {
-   "fieldname": "scheduled_at",
-   "fieldtype": "Datetime",
-   "label": "Scheduled At"
+   "fieldname": "request_reference",
+   "fieldtype": "Small Text",
+   "label": "Request Reference"
   },
   {
-   "fieldname": "completed_at",
+   "fieldname": "execution_timestamp",
    "fieldtype": "Datetime",
-   "label": "Completed At"
+   "label": "Timestamp"
   },
   {
    "fieldname": "error_message",
@@ -125,8 +118,8 @@
  "links": [],
  "modified": "2026-12-15 09:00:00",
  "modified_by": "Administrator",
- "module": "Agriculture Management",
- "name": "Integration Queue",
+ "module": "Agriculture Integration",
+ "name": "Integration Log",
  "owner": "Administrator",
  "permissions": [
   {

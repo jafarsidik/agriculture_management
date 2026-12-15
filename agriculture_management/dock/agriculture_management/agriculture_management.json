@@ -28,6 +28,14 @@
    "link_type": "URL",
    "title": "Documentation",
    "url": "/desk/agriculture-docs"
+  },
+  {
+   "added": 1,
+   "hidden": 0,
+   "icon": "plug",
+   "link_to": "Agriculture Integration",
+   "link_type": "Workspace",
+   "title": "Agriculture Integration"
   }
  ],
  "modified": "2026-12-13 17:26:36.257203",

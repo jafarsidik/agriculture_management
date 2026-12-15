@@ -138,7 +138,7 @@ def enqueue(config_name, source_doctype, source_name, execution_type, operation=
     )
     queue.insert(ignore_permissions=True)
     frappe.enqueue(
-        "agriculture_management.integration.engine.process_queue_item",
+        "agriculture_management.agriculture_integration.engine.process_queue_item",
         queue="long",
         queue_name=queue.name,
         enqueue_after_commit=True,
@@ -334,7 +334,7 @@ def process_due_queue():
     )
     for name in names:
         frappe.enqueue(
-            "agriculture_management.integration.engine.process_queue_item",
+            "agriculture_management.agriculture_integration.engine.process_queue_item",
             queue="long",
             queue_name=name,
         )
@@ -346,7 +346,7 @@ def retry_failed():
     for name in names:
         frappe.db.set_value(QUEUE, name, {"status": "Queued", "scheduled_at": now_datetime()})
         frappe.enqueue(
-            "agriculture_management.integration.engine.process_queue_item",
+            "agriculture_management.agriculture_integration.engine.process_queue_item",
             queue="long",
             queue_name=name,
         )

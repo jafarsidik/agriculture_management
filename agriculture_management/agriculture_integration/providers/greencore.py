@@ -8,7 +8,7 @@ GreenCore is also a Frappe app. Two modes on the Agriculture side:
   either ``X-API-KEY`` or Frappe token auth (``Authorization: token key:secret``).
 
 GreenCore can also PULL from Agriculture via its own Data Source/Sync Job hitting
-``agriculture_management.integration.api.get_source_data`` (see docs).
+``agriculture_management.agriculture_integration.api.get_source_data`` (see docs).
 """
 
 import frappe

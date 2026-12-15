@@ -3,8 +3,8 @@
 
 import unittest
 
-from agriculture_management.integration.engine import idempotency_key
-from agriculture_management.integration.mapping import (
+from agriculture_management.agriculture_integration.engine import idempotency_key
+from agriculture_management.agriculture_integration.mapping import (
     apply_field_mapping,
     find_item_code,
     parse_json,

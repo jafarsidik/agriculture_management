@@ -5,21 +5,32 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "integration_configuration",
   "naming_series",
-  "source_system",
+  "integration_configuration",
+  "provider",
+  "operation",
+  "execution_type",
+  "status",
+  "col_q_a",
   "source_doctype",
   "source_document",
-  "col_erm_a",
-  "target_system",
-  "target_doctype",
-  "target_document",
-  "external_id",
-  "col_erm_b",
-  "synchronization_status",
-  "last_synced_at"
+  "payload_reference",
+  "idempotency_key",
+  "col_q_b",
+  "retry_count",
+  "scheduled_at",
+  "completed_at",
+  "error_message"
  ],
  "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "IQU-.####",
+   "hidden": 1,
+   "default": "IQU-.####"
+  },
   {
    "fieldname": "integration_configuration",
    "fieldtype": "Link",
@@ -28,73 +39,85 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "naming_series",
+   "fieldname": "execution_type",
    "fieldtype": "Select",
-   "label": "Series",
-   "options": "ERM-.####",
-   "hidden": 1,
-   "default": "ERM-.####"
+   "label": "Execution Type",
+   "options": "\nManual\nAutomatic\nScheduled\nRetry",
+   "default": "Manual",
+   "in_list_view": 1
   },
   {
-   "fieldname": "source_system",
+   "fieldname": "provider",
    "fieldtype": "Data",
-   "label": "Source System",
-   "default": "Agriculture Management",
+   "label": "Provider",
    "in_list_view": 1
+  },
+  {
+   "fieldname": "operation",
+   "fieldtype": "Select",
+   "label": "Operation",
+   "options": "\nCreate\nUpdate\nCancel\nSync",
+   "default": "Create",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nQueued\nProcessing\nSuccess\nFailed\nDead",
+   "default": "Queued",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col_q_a",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "source_doctype",
    "fieldtype": "Data",
-   "label": "Source DocType",
-   "in_list_view": 1
+   "label": "Source DocType"
   },
   {
    "fieldname": "source_document",
    "fieldtype": "Data",
-   "label": "Source Document",
+   "label": "Source Document"
+  },
+  {
+   "fieldname": "payload_reference",
+   "fieldtype": "Long Text",
+   "label": "Payload Reference"
+  },
+  {
+   "fieldname": "idempotency_key",
+   "fieldtype": "Data",
+   "label": "Idempotency Key",
+   "unique": 1,
    "in_list_view": 1
   },
   {
-   "fieldname": "col_erm_a",
+   "fieldname": "col_q_b",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "target_system",
-   "fieldtype": "Data",
-   "label": "Target System",
-   "in_list_view": 1
+   "fieldname": "retry_count",
+   "fieldtype": "Int",
+   "label": "Retry Count"
   },
   {
-   "fieldname": "target_doctype",
-   "fieldtype": "Data",
-   "label": "Target DocType"
-  },
-  {
-   "fieldname": "target_document",
-   "fieldtype": "Data",
-   "label": "Target Document",
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "external_id",
-   "fieldtype": "Data",
-   "label": "External ID"
-  },
-  {
-   "fieldname": "col_erm_b",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "synchronization_status",
-   "fieldtype": "Select",
-   "label": "Sync Status",
-   "options": "\nIn Sync\nPending\nError\nRead Only",
-   "default": "In Sync"
-  },
-  {
-   "fieldname": "last_synced_at",
+   "fieldname": "scheduled_at",
    "fieldtype": "Datetime",
-   "label": "Last Synced At"
+   "label": "Scheduled At"
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At"
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Error"
   }
  ],
  "grid_page_length": 50,
@@ -102,8 +125,8 @@
  "links": [],
  "modified": "2026-12-15 09:00:00",
  "modified_by": "Administrator",
- "module": "Agriculture Management",
- "name": "External Reference Mapping",
+ "module": "Agriculture Integration",
+ "name": "Integration Queue",
  "owner": "Administrator",
  "permissions": [
   {

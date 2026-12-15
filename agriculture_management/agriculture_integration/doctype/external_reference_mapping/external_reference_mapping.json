@@ -5,32 +5,21 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "naming_series",
   "integration_configuration",
-  "provider",
-  "execution_type",
-  "execution_status",
-  "col_log_a",
+  "naming_series",
+  "source_system",
   "source_doctype",
   "source_document",
+  "col_erm_a",
+  "target_system",
   "target_doctype",
   "target_document",
-  "col_log_b",
-  "correlation_id",
-  "retry_count",
-  "request_reference",
-  "execution_timestamp",
-  "error_message"
+  "external_id",
+  "col_erm_b",
+  "synchronization_status",
+  "last_synced_at"
  ],
  "fields": [
-  {
-   "fieldname": "naming_series",
-   "fieldtype": "Select",
-   "label": "Series",
-   "options": "ILOG-.####",
-   "hidden": 1,
-   "default": "ILOG-.####"
-  },
   {
    "fieldname": "integration_configuration",
    "fieldtype": "Link",
@@ -39,39 +28,41 @@
    "in_list_view": 1
   },
   {
-   "fieldname": "provider",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "ERM-.####",
+   "hidden": 1,
+   "default": "ERM-.####"
+  },
+  {
+   "fieldname": "source_system",
    "fieldtype": "Data",
-   "label": "Provider",
+   "label": "Source System",
+   "default": "Agriculture Management",
    "in_list_view": 1
-  },
-  {
-   "fieldname": "execution_type",
-   "fieldtype": "Select",
-   "label": "Execution Type",
-   "options": "\nManual\nAutomatic\nScheduled\nRetry",
-   "in_list_view": 1
-  },
-  {
-   "fieldname": "execution_status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "\nSuccess\nFailed\nQueued\nSkipped",
-   "in_list_view": 1,
-   "in_standard_filter": 1
-  },
-  {
-   "fieldname": "col_log_a",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "source_doctype",
    "fieldtype": "Data",
-   "label": "Source DocType"
+   "label": "Source DocType",
+   "in_list_view": 1
   },
   {
    "fieldname": "source_document",
    "fieldtype": "Data",
-   "label": "Source Document"
+   "label": "Source Document",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_erm_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "target_system",
+   "fieldtype": "Data",
+   "label": "Target System",
+   "in_list_view": 1
   },
   {
    "fieldname": "target_doctype",
@@ -81,36 +72,29 @@
   {
    "fieldname": "target_document",
    "fieldtype": "Data",
-   "label": "Target Document"
+   "label": "Target Document",
+   "in_list_view": 1
   },
   {
-   "fieldname": "col_log_b",
+   "fieldname": "external_id",
+   "fieldtype": "Data",
+   "label": "External ID"
+  },
+  {
+   "fieldname": "col_erm_b",
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "correlation_id",
-   "fieldtype": "Data",
-   "label": "Correlation ID"
+   "fieldname": "synchronization_status",
+   "fieldtype": "Select",
+   "label": "Sync Status",
+   "options": "\nIn Sync\nPending\nError\nRead Only",
+   "default": "In Sync"
   },
   {
-   "fieldname": "retry_count",
-   "fieldtype": "Int",
-   "label": "Retry Count"
-  },
-  {
-   "fieldname": "request_reference",
-   "fieldtype": "Small Text",
-   "label": "Request Reference"
-  },
-  {
-   "fieldname": "execution_timestamp",
+   "fieldname": "last_synced_at",
    "fieldtype": "Datetime",
-   "label": "Timestamp"
-  },
-  {
-   "fieldname": "error_message",
-   "fieldtype": "Small Text",
-   "label": "Error"
+   "label": "Last Synced At"
   }
  ],
  "grid_page_length": 50,
@@ -118,8 +102,8 @@
  "links": [],
  "modified": "2026-12-15 09:00:00",
  "modified_by": "Administrator",
- "module": "Agriculture Management",
- "name": "Integration Log",
+ "module": "Agriculture Integration",
+ "name": "External Reference Mapping",
  "owner": "Administrator",
  "permissions": [
   {

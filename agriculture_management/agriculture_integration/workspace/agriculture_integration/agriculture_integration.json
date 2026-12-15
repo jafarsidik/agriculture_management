@@ -1,0 +1,125 @@
+{
+ "charts": [],
+ "content": "[{\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Integration &amp; Automation</b></span>\", \"col\": 12}}, {\"type\": \"paragraph\", \"data\": {\"text\": \"Kelola integrasi ERPNext, GreenCore, dan IoT dari satu tempat.\", \"col\": 12}}]",
+ "creation": "2026-12-15 10:00:00",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "plug",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Agriculture Integration",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Konfigurasi",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Configuration",
+   "link_count": 0,
+   "link_to": "Integration Configuration",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Agriculture Settings",
+   "link_count": 0,
+   "link_to": "Agriculture Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Monitoring",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Log",
+   "link_count": 0,
+   "link_to": "Integration Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Queue",
+   "link_count": 0,
+   "link_to": "Integration Queue",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "External Reference Mapping",
+   "link_count": 0,
+   "link_to": "External Reference Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Tools",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Integration Dashboard",
+   "link_count": 0,
+   "link_to": "/desk/integration-dashboard",
+   "link_type": "URL",
+   "onboard": 0,
+   "type": "Link",
+   "url": "/desk/integration-dashboard"
+  }
+ ],
+ "modified": "2026-12-15 10:00:00",
+ "modified_by": "Administrator",
+ "module": "Agriculture Integration",
+ "name": "Agriculture Integration",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 10.0,
+ "shortcuts": [
+  {
+   "label": "Integration Dashboard",
+   "link_to": "/desk/integration-dashboard",
+   "type": "URL"
+  }
+ ],
+ "standard": 1,
+ "title": "Agriculture Integration",
+ "type": "Workspace"
+}

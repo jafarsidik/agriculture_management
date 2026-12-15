@@ -44,7 +44,7 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
   const load = () => {
     $body.html(`<div class="text-muted">${__("Memuat…")}</div>`);
     frappe.call({
-      method: "agriculture_management.integration.api.get_dashboard",
+      method: "agriculture_management.agriculture_integration.api.get_dashboard",
       callback: (r) => render(r.message || {}),
       error: () => $body.html(`<div class="text-danger">${__("Gagal memuat dashboard.")}</div>`),
     });
@@ -55,7 +55,7 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
   page.add_button(__("Sync Now"), openRunDialog, { icon: "refresh" });
   page.add_button(__("Retry Failed"), () => {
     frappe.call({
-      method: "agriculture_management.integration.api.retry_failed_now",
+      method: "agriculture_management.agriculture_integration.api.retry_failed_now",
       callback: (r) => {
         frappe.show_alert({ message: __("{0} item diantrekan ulang", [(r.message && r.message.count) || 0]), indicator: "green" });
         load();
@@ -66,7 +66,7 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
   page.add_button(__("Lihat Log"), () => frappe.set_route("List", "Integration Log"), { icon: "list" });
   page.add_button(__("Mapping Items"), () => {
     frappe.call({
-      method: "agriculture_management.integration.api.get_mapping_status",
+      method: "agriculture_management.agriculture_integration.api.get_mapping_status",
       callback: (r) => {
         const m = r.message || {};
         const fi = m.farm_inputs || {};
@@ -86,7 +86,7 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
 
   function testProvider(provider) {
     frappe.call({
-      method: "agriculture_management.integration.api.test_connection",
+      method: "agriculture_management.agriculture_integration.api.test_connection",
       args: { provider },
       freeze: true,
       callback: (r) => {
@@ -128,7 +128,7 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
           primary_action_label: __("Jalankan"),
           primary_action(values) {
             frappe.call({
-              method: "agriculture_management.integration.api.run_now",
+              method: "agriculture_management.agriculture_integration.api.run_now",
               args: values,
               callback: () => {
                 frappe.show_alert({ message: __("Diantrekan."), indicator: "green" });

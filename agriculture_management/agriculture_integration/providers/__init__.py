@@ -3,8 +3,8 @@
 from importlib import import_module
 
 PROVIDERS = {
-    "ERPNext": "agriculture_management.integration.providers.erpnext",
-    "GreenCore": "agriculture_management.integration.providers.greencore",
+    "ERPNext": "agriculture_management.agriculture_integration.providers.erpnext",
+    "GreenCore": "agriculture_management.agriculture_integration.providers.greencore",
 }
 
 

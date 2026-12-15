@@ -7,7 +7,7 @@ from frappe.model.document import Document
 class IntegrationConfiguration(Document):
     def _invalidate(self):
         # Import inside the method to avoid an import cycle at module load.
-        from agriculture_management.integration.engine import invalidate_sources_cache
+        from agriculture_management.agriculture_integration.engine import invalidate_sources_cache
 
         invalidate_sources_cache()
 
