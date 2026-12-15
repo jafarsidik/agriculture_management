@@ -6,7 +6,6 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "sesi",
   "surveyor",
   "column_break_track",
   "waktu",
@@ -18,14 +17,6 @@
   "client_uuid"
  ],
  "fields": [
-  {
-   "fieldname": "sesi",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Sesi Surveyor",
-   "options": "Sesi Surveyor",
-   "search_index": 1
-  },
   {
    "fieldname": "surveyor",
    "fieldtype": "Link",
@@ -86,7 +77,7 @@
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-13 14:20:29.083103",
+ "modified": "2026-12-15 23:20:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Titik Track",

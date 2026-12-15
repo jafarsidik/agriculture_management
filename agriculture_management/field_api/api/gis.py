@@ -4,7 +4,7 @@ import json
 import os
 
 import frappe
-from frappe.utils import add_days, cstr, flt, getdate
+from frappe.utils import cstr, flt
 
 from ._utils import (
     bbox_intersects,
@@ -838,12 +838,6 @@ def get_geofence_alerts():
     return {"alerts": alerts}
 
 
-def _surveyor_doc(name):
-    if not frappe.db.exists("Surveyor", name):
-        frappe.throw(f"Surveyor {name} tidak ditemukan.", frappe.DoesNotExistError)
-    return frappe.get_doc("Surveyor", name)
-
-
 def _last_track(surveyor):
     tracks = rows(
         "Titik Track",
@@ -895,117 +889,6 @@ def get_devices():
             }
         )
     return result
-
-
-def _iso_date(value, label):
-    try:
-        return getdate(value)
-    except Exception:
-        frappe.throw(f"Tanggal {label} tidak valid: {value}", frappe.ValidationError)
-
-
-@frappe.whitelist()
-def get_surveyor_route(surveyor, tanggal):
-    """Rute harian surveyor sebagai satu LineString + ringkasan."""
-    doc = _surveyor_doc(surveyor)
-    day = _iso_date(tanggal, "rute")
-    start = f"{day} 00:00:00"
-    end = f"{day} 23:59:59"
-
-    sessions = rows(
-        "Sesi Surveyor",
-        ["name", "mulai", "selesai", "durasi_menit", "jarak_km", "jumlah_titik"],
-        filters={"surveyor": surveyor, "tanggal": day},
-        order_by="mulai asc",
-    )
-    points = rows(
-        "Titik Track",
-        ["waktu", "longitude", "latitude"],
-        filters={"surveyor": surveyor, "waktu": ["between", [start, end]]},
-        order_by="waktu asc",
-    )
-    coordinates = [[flt(point.longitude), flt(point.latitude)] for point in points]
-
-    features = []
-    if len(coordinates) >= 2:
-        features.append(
-            {
-                "type": "Feature",
-                "properties": {"surveyor": surveyor, "tanggal": cstr(day)},
-                "geometry": {"type": "LineString", "coordinates": coordinates},
-            }
-        )
-
-    return {
-        "surveyor": surveyor,
-        "nama": doc.nama or surveyor,
-        "tanggal": cstr(day),
-        "geojson": {"type": "FeatureCollection", "features": features},
-        "ringkasan": {
-            "jarak_km": round(sum(flt(item.jarak_km) for item in sessions), 1),
-            "durasi_menit": sum(int(flt(item.durasi_menit)) for item in sessions),
-            "jumlah_titik": sum(int(flt(item.jumlah_titik)) for item in sessions),
-            "mulai": cstr(sessions[0].mulai) if sessions else None,
-            "selesai": cstr(sessions[-1].selesai) if sessions else None,
-        },
-    }
-
-
-@frappe.whitelist()
-def get_surveyor_sessions(surveyor, dari, sampai):
-    """Daftar sesi + cakupan harian dalam rentang tanggal (maks. 366 hari)."""
-    _surveyor_doc(surveyor)
-    start = _iso_date(dari, "awal")
-    end = _iso_date(sampai, "akhir")
-    if end < start:
-        frappe.throw("Rentang tanggal terbalik.", frappe.ValidationError)
-    span = (end - start).days + 1
-    if span > 366:
-        frappe.throw("Rentang tanggal maksimum 366 hari.", frappe.ValidationError)
-
-    sessions = rows(
-        "Sesi Surveyor",
-        ["name", "surveyor", "tanggal", "mulai", "selesai", "status", "durasi_menit", "jarak_km", "jumlah_titik"],
-        filters={"surveyor": surveyor, "tanggal": ["between", [start, end]]},
-        order_by="mulai desc",
-    )
-
-    dates = []
-    cursor = start
-    while cursor <= end:
-        dates.append(cursor)
-        cursor = add_days(cursor, 1)
-
-    cakupan = []
-    for day in dates:
-        items = [item for item in sessions if getdate(item.tanggal) == day]
-        cakupan.append(
-            {
-                "tanggal": cstr(day),
-                "sesi": len(items),
-                "jarak_km": round(sum(flt(item.jarak_km) for item in items), 1),
-                "durasi_menit": sum(int(flt(item.durasi_menit)) for item in items),
-                "jumlah_titik": sum(int(flt(item.jumlah_titik)) for item in items),
-            }
-        )
-
-    return {
-        "sesi": [
-            {
-                "name": item.name,
-                "surveyor": item.surveyor,
-                "tanggal": cstr(item.tanggal),
-                "mulai": cstr(item.mulai),
-                "selesai": cstr(item.selesai) if item.selesai else None,
-                "durasi_menit": int(flt(item.durasi_menit)),
-                "jarak_km": flt(item.jarak_km),
-                "jumlah_titik": int(flt(item.jumlah_titik)),
-                "status": item.status,
-            }
-            for item in sessions
-        ],
-        "cakupan": cakupan,
-    }
 
 
 def _job_key(job_id):

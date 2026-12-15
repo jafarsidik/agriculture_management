@@ -9,7 +9,6 @@ KEPT_DOCTYPES = [
 	"Device",
 	"Surveyor",
 	"Penugasan",
-	"Sesi Surveyor",
 	"Titik Track",
 	"Share WebGIS",
 	"Export Job",

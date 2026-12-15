@@ -289,8 +289,6 @@ override_whitelisted_methods = {
 	"geotag_das.api.gis.get_devices": "agriculture_management.field_api.api.gis.get_devices",
 	"geotag_das.api.gis.review_validation": "agriculture_management.field_api.api.gis.review_validation",
 	"geotag_das.api.gis.get_surveyor_live": "agriculture_management.field_api.api.gis.get_surveyor_live",
-	"geotag_das.api.gis.get_surveyor_route": "agriculture_management.field_api.api.gis.get_surveyor_route",
-	"geotag_das.api.gis.get_surveyor_sessions": "agriculture_management.field_api.api.gis.get_surveyor_sessions",
 	"geotag_das.api.gis.import_boundary": "agriculture_management.field_api.api.gis.import_boundary",
 	"geotag_das.api.gis.import_status": "agriculture_management.field_api.api.gis.import_status",
 	"geotag_das.api.dashboard.get_progress": "agriculture_management.field_api.api.dashboard.get_progress",
