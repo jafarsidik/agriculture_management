@@ -64,6 +64,25 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
   }, { icon: "retry" });
   page.add_button(__("Buka Settings"), () => frappe.set_route("Form", "Agriculture Settings"), { icon: "setting" });
   page.add_button(__("Lihat Log"), () => frappe.set_route("List", "Integration Log"), { icon: "list" });
+  page.add_button(__("Mapping Items"), () => {
+    frappe.call({
+      method: "agriculture_management.integration.api.get_mapping_status",
+      callback: (r) => {
+        const m = r.message || {};
+        const fi = m.farm_inputs || {};
+        const cr = m.crops || {};
+        frappe.msgprint({
+          title: __("Mapping ke ERPNext Item"),
+          message:
+            `Farm Input: <b>${fi.unmapped || 0}</b> / ${fi.total || 0} belum dipetakan<br>` +
+            `Crop: <b>${cr.unmapped || 0}</b> / ${cr.total || 0} belum dipetakan<br>` +
+            (m.erpnext_available ? "" : `<span class="text-danger">ERPNext Item tidak tersedia.</span>`) +
+            `<br><br><span class="text-muted">Isi field erpnext_item di Farm Input/Crop, atau jalankan auto-map lewat API <code>auto_map_items</code>.</span>`,
+          indicator: fi.unmapped || cr.unmapped ? "orange" : "green",
+        });
+      },
+    });
+  }, { icon: "link-url" });
 
   function testProvider(provider) {
     frappe.call({

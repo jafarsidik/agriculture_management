@@ -4,7 +4,13 @@
 import unittest
 
 from agriculture_management.integration.engine import idempotency_key
-from agriculture_management.integration.mapping import apply_field_mapping, parse_json, transform
+from agriculture_management.integration.mapping import (
+    apply_field_mapping,
+    find_item_code,
+    parse_json,
+    safe_get,
+    transform,
+)
 
 
 class TestIntegrationMapping(unittest.TestCase):
@@ -59,3 +65,45 @@ class TestIdempotency(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertNotEqual(a, c)
         self.assertEqual(len(a), 40)
+
+    def test_key_includes_configuration(self):
+        # Two rules on the same source document must not collide.
+        a = idempotency_key("R1", "Farm Sales Order", "SO-1", "Create")
+        b = idempotency_key("R2", "Farm Sales Order", "SO-1", "Create")
+        self.assertNotEqual(a, b)
+
+
+class TestSafeGet(unittest.TestCase):
+    def test_dict_and_object_and_none(self):
+        self.assertIsNone(safe_get({}, "missing"))
+        self.assertEqual(safe_get({"a": 1}, "a"), 1)
+        self.assertEqual(safe_get({}, "missing", "d"), "d")
+
+        class Obj:
+            pass
+
+        self.assertEqual(safe_get(Obj(), "missing", "d"), "d")
+        self.assertEqual(safe_get(None, "x", 5), 5)
+
+
+class TestFindItemCode(unittest.TestCase):
+    ITEMS = [
+        {"name": "IT-1", "item_code": "NPK", "item_name": "Pupuk NPK"},
+        {"name": "IT-2", "item_code": "SEMANGKA", "item_name": "Semangka"},
+    ]
+
+    def test_match_by_code(self):
+        self.assertEqual(find_item_code("npk", "", self.ITEMS), "IT-1")
+
+    def test_match_by_name(self):
+        self.assertEqual(find_item_code("", "semangka", self.ITEMS), "IT-2")
+
+    def test_no_match(self):
+        self.assertIsNone(find_item_code("x", "y", self.ITEMS))
+
+    def test_code_preferred_over_name(self):
+        items = [
+            {"name": "A", "item_code": "C1", "item_name": "Shared"},
+            {"name": "B", "item_code": "C2", "item_name": "C1"},
+        ]
+        self.assertEqual(find_item_code("C1", "Shared", items), "A")

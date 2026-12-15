@@ -30,6 +30,39 @@ EVENT_TRIGGERS = {
     "on_cancel": "On Cancel",
 }
 
+AUTOMATIC_SOURCES_KEY = "agri:integration:automatic_sources"
+
+
+def _automatic_sources():
+    """Cached set of source DocTypes that have at least one Automatic rule.
+
+    `doc_events("*")` fires for every doctype; without this cache each save would
+    query Integration Configuration. Invalidated when a rule is saved.
+    """
+    cached = None
+    try:
+        cached = frappe.cache.get_value(AUTOMATIC_SOURCES_KEY)
+    except Exception:  # noqa: BLE001
+        cached = None
+    if cached is not None:
+        return set(cached)
+    rows = frappe.get_all(
+        CONFIG, filters={"enabled": 1, "execution_mode": "Automatic"}, pluck="source_doctype"
+    )
+    sources = set(rows)
+    try:
+        frappe.cache.set_value(AUTOMATIC_SOURCES_KEY, list(sources), expires_in_sec=300)
+    except Exception:  # noqa: BLE001
+        pass
+    return sources
+
+
+def invalidate_sources_cache():
+    try:
+        frappe.cache.delete_value(AUTOMATIC_SOURCES_KEY)
+    except Exception:  # noqa: BLE001
+        pass
+
 
 def get_settings():
     return frappe.get_single(SETTINGS_DOCTYPE)
@@ -56,6 +89,8 @@ def on_document_event(doc, method=None):
         return
     trigger = EVENT_TRIGGERS.get(method)
     if not trigger:
+        return
+    if doc.doctype not in _automatic_sources():
         return
     configs = frappe.get_all(
         CONFIG,

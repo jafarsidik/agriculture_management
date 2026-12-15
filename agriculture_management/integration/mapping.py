@@ -82,6 +82,31 @@ def resolve_field(source_doc, fieldname):
     return source_doc.get(fieldname)
 
 
+def find_item_code(code, name, items):
+    """Match an agriculture record to an existing ERPNext Item (by code, then name).
+
+    `items` is a list of dicts with `name` (item_code), `item_code`, `item_name`.
+    Returns the Item `name` or None. Pure and unit-tested.
+    """
+    code = (code or "").strip().lower()
+    name = (name or "").strip().lower()
+    if code:
+        for item in items:
+            if code in {
+                (item.get("item_code") or "").strip().lower(),
+                (item.get("name") or "").strip().lower(),
+            }:
+                return item.get("name")
+    if name:
+        for item in items:
+            if name in {
+                (item.get("item_name") or "").strip().lower(),
+                (item.get("name") or "").strip().lower(),
+            }:
+                return item.get("name")
+    return None
+
+
 def apply_field_mapping(config, source_doc):
     """Return {target_field: value} from the configuration's field mappings."""
     mapped = {}

@@ -96,6 +96,24 @@ menuju `agriculture_management.integration.api.get_source_data` (pakai user inte
 > Jika GreenCore satu site: gunakan **Local** untuk push (tanpa API key), dan untuk pull
 > GreenCore tetap bisa memakai Data Source (API) — atau memanggil helper Python langsung.
 
+## Runbook & troubleshooting
+- **Test koneksi**: tombol **Test ERPNext / Test GreenCore** di dashboard. Local = cek app/site; Remote = ping.
+- **Mapping Items**: tombol **Mapping Items** menampilkan berapa `Farm Input`/`Crop` yang belum punya `erpnext_item`.
+  Auto-map (uji dulu) lewat API — hanya mengisi link ke Item yang **sudah ada**, tidak membuat Item baru:
+  ```python
+  frappe.call("agriculture_management.integration.api.auto_map_items", dry_run=1)
+  frappe.call("agriculture_management.integration.api.auto_map_items", dry_run=0)
+  ```
+- **Antrean macet**: buka `Integration Queue`, lihat `error_message`; **Retry Failed** mengulang item `Dead`/`Failed`.
+- **Tidak ada eksekusi otomatis**: pastikan `enable_integrations`, `integration_mode` = Automatic/Hybrid,
+  rule `enabled` + `execution_mode` = Automatic + `trigger_event` cocok.
+- **Target tetap Draft**: `auto_submit` mati atau `approval_required` aktif (memang by design).
+- **Error akuntansi**: Journal Entry butuh `expense_account`/`credit_account`; Asset butuh `item_code` aset +
+  `location`; Stock Entry butuh `warehouse`; Sales butuh `Crop.erpnext_item`.
+- **Performa**: `doc_events("*")` memakai cache sumber otomatis (5 menit; invalid saat rule disimpan).
+- **Keamanan**: kredensial disimpan sebagai Password (tidak dikembalikan API); aksi test/retry hanya
+  System Manager/Master Admin; eksekusi hanya dari server.
+
 ## Migrasi & aktifasi
 `bench migrate` (membuat DocType + field Settings + rule contoh **disabled**), lalu `bench restart`.
 Rule contoh dibuat patch `setup_integration_defaults` (nonaktif) — aktifkan setelah mapping Item siap.
