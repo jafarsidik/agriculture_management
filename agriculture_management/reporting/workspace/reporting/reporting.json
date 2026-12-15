@@ -38,7 +38,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Reports",
-   "link_count": 30,
+   "link_count": 29,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -316,16 +316,6 @@
   {
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Surveyor Productivity",
-   "link_count": 0,
-   "link_to": "Surveyor Productivity",
-   "link_type": "Report",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 1,
    "label": "Farm and Plot Master",
    "link_count": 0,
    "link_to": "Farm and Plot Master",
@@ -344,7 +334,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-13 17:31:55.783748",
+ "modified": "2026-12-15 23:10:00",
  "modified_by": "Administrator",
  "module": "Reporting",
  "name": "Reporting",
