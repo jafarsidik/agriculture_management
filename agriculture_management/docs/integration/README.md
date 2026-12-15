@@ -43,6 +43,21 @@ All behavior is controlled from **Agriculture Settings → Integration & Automat
 5. Jalankan: **Integration Dashboard → Sync Now**, atau submit dokumen (bila Automatic).
    Target dibuat **Draft** (kecuali rule `auto_submit` + tanpa approval).
 
+## Handler ERPNext yang didukung
+| Source | Target | Parameters |
+|---|---|---|
+| Farm Purchase Order | Purchase Order / Material Request | `workflow`, `create_po_too` |
+| Farm Sales Order | Sales Order | — |
+| Farm Sales Order | Sales Invoice | — (mengacu ke Sales Order bila sudah ada) |
+| Farm Expense | Journal Entry | `expense_account`, `credit_account`, `cost_center?` |
+| Input Stock Record | Stock Entry | `warehouse`, `stock_entry_type?` |
+| Farm Equipment | Asset | `item_code`, `location`, `asset_category?` |
+
+Mapping baris: **PO → `Farm Input.erpnext_item`**, **Sales → `Crop.erpnext_item`**.
+UOM otomatis fallback (`default_uom`/`Nos`) bila UOM tidak ada. Target dibuat **Draft**;
+submit hanya bila `auto_submit` dan tanpa approval. Satu sumber boleh punya **beberapa rule**
+(mis. Sales Order lalu Sales Invoice); External Reference dipisah per `integration_configuration`.
+
 ## Prinsip
 - **Non-blocking**: submit dokumen tidak menunggu API eksternal (`frappe.enqueue`, `after_commit`).
 - **Idempoten**: `idempotency_key` (rule+doctype+doc+operation) + `External Reference Mapping`.

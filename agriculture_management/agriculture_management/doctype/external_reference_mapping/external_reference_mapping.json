@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "integration_configuration",
   "naming_series",
   "source_system",
   "source_doctype",
@@ -19,6 +20,13 @@
   "last_synced_at"
  ],
  "fields": [
+  {
+   "fieldname": "integration_configuration",
+   "fieldtype": "Link",
+   "label": "Configuration",
+   "options": "Integration Configuration",
+   "in_list_view": 1
+  },
   {
    "fieldname": "naming_series",
    "fieldtype": "Select",

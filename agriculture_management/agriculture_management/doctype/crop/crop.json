@@ -25,7 +25,8 @@
   "description",
   "section_break_qdxd",
   "crop_growth_stage",
-  "crop_fertilizer_rec"
+  "crop_fertilizer_rec",
+  "erpnext_item"
  ],
  "fields": [
   {
@@ -104,12 +105,12 @@
   {
    "fieldname": "temp_min",
    "fieldtype": "Float",
-   "label": "Optimal Temp Min (\u00b0C)"
+   "label": "Optimal Temp Min (°C)"
   },
   {
    "fieldname": "temp_max",
    "fieldtype": "Float",
-   "label": "Optimal Temp Max (\u00b0C)"
+   "label": "Optimal Temp Max (°C)"
   },
   {
    "fieldname": "optimal_rainfall",
@@ -151,6 +152,13 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "erpnext_item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "label": "ERPNext Item",
+   "description": "Pemetaan ke Item ERPNext (penjualan/asuransi produk)."
   }
  ],
  "grid_page_length": 50,

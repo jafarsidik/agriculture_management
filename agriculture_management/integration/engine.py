@@ -124,7 +124,7 @@ def process_queue_item(queue_name):
     source_doc = frappe.get_doc(queue.source_doctype, queue.source_document)
 
     try:
-        reference = get_reference(queue.source_doctype, queue.source_document, config.get("integration_provider"))
+        reference = get_reference(queue.source_doctype, queue.source_document, config.get("integration_provider"), config.name)
         if reference and reference.get("target_document"):
             queue.status = "Success"
             queue.completed_at = now_datetime()
@@ -143,7 +143,7 @@ def process_queue_item(queue_name):
 
         upsert_reference(
             queue.source_doctype, queue.source_document,
-            config.get("integration_provider"), target_doctype, target_name,
+            config.get("integration_provider"), target_doctype, target_name, config.name,
         )
         queue.status = "Success"
         queue.error_message = None
@@ -185,32 +185,35 @@ def _handle_failure(queue, config, error):
 # --- references & logs ------------------------------------------------------
 
 
-def get_reference(source_doctype, source_document, target_system):
+def get_reference(source_doctype, source_document, target_system, config_name=None):
+    filters = {
+        "source_system": "Agriculture Management",
+        "source_doctype": source_doctype,
+        "source_document": source_document,
+        "target_system": target_system,
+    }
+    if config_name:
+        filters["integration_configuration"] = config_name
     return frappe.db.get_value(
         REFERENCE,
-        {
-            "source_system": "Agriculture Management",
-            "source_doctype": source_doctype,
-            "source_document": source_document,
-            "target_system": target_system,
-        },
+        filters,
         ["name", "target_doctype", "target_document"],
         as_dict=True,
     )
 
 
-def upsert_reference(source_doctype, source_document, target_system, target_doctype, target_document):
-    name = frappe.db.get_value(
-        REFERENCE,
-        {
-            "source_system": "Agriculture Management",
-            "source_doctype": source_doctype,
-            "source_document": source_document,
-            "target_system": target_system,
-        },
-        "name",
-    )
+def upsert_reference(source_doctype, source_document, target_system, target_doctype, target_document, config_name=None):
+    filters = {
+        "source_system": "Agriculture Management",
+        "source_doctype": source_doctype,
+        "source_document": source_document,
+        "target_system": target_system,
+    }
+    if config_name:
+        filters["integration_configuration"] = config_name
+    name = frappe.db.get_value(REFERENCE, filters, "name")
     values = {
+        "integration_configuration": config_name,
         "target_doctype": target_doctype,
         "target_document": target_document,
         "external_id": target_document,

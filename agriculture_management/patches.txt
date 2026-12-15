@@ -7,3 +7,4 @@
 agriculture_management.patches.v1_0.consolidate_rehab_into_agriculture
 agriculture_management.patches.v1_0.ensure_penyuluh_role
 agriculture_management.patches.v1_0.setup_integration_defaults
+agriculture_management.patches.v1_0.setup_integration_defaults_v2
