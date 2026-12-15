@@ -1,0 +1,221 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 11:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "farm",
+  "farm_plot",
+  "planting_record",
+  "test_date",
+  "col_a",
+  "sample_id",
+  "lab_name",
+  "section_nutrients",
+  "ph",
+  "nitrogen",
+  "phosphorus",
+  "potassium",
+  "organic_matter",
+  "cec",
+  "moisture",
+  "texture",
+  "col_b",
+  "notes",
+  "attachment",
+  "client_uuid"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "SOIL-.####",
+   "hidden": 1,
+   "default": "SOIL-.####"
+  },
+  {
+   "fieldname": "farm",
+   "fieldtype": "Link",
+   "label": "Farm",
+   "options": "Farm",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "farm_plot",
+   "fieldtype": "Link",
+   "label": "Farm Plot",
+   "options": "Farm Plot",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "planting_record",
+   "fieldtype": "Link",
+   "label": "Planting Record",
+   "options": "Planting Record"
+  },
+  {
+   "fieldname": "test_date",
+   "fieldtype": "Date",
+   "label": "Tanggal Uji",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sample_id",
+   "fieldtype": "Data",
+   "label": "ID Sampel"
+  },
+  {
+   "fieldname": "lab_name",
+   "fieldtype": "Data",
+   "label": "Laboratorium"
+  },
+  {
+   "fieldname": "section_nutrients",
+   "fieldtype": "Section Break",
+   "label": "Hasil Analisis"
+  },
+  {
+   "fieldname": "ph",
+   "fieldtype": "Float",
+   "label": "pH"
+  },
+  {
+   "fieldname": "nitrogen",
+   "fieldtype": "Float",
+   "label": "Nitrogen (N)"
+  },
+  {
+   "fieldname": "phosphorus",
+   "fieldtype": "Float",
+   "label": "Fosfor (P)"
+  },
+  {
+   "fieldname": "potassium",
+   "fieldtype": "Float",
+   "label": "Kalium (K)"
+  },
+  {
+   "fieldname": "organic_matter",
+   "fieldtype": "Float",
+   "label": "Bahan Organik (%)"
+  },
+  {
+   "fieldname": "cec",
+   "fieldtype": "Float",
+   "label": "CEC"
+  },
+  {
+   "fieldname": "moisture",
+   "fieldtype": "Float",
+   "label": "Kadar Air (%)"
+  },
+  {
+   "fieldname": "texture",
+   "fieldtype": "Data",
+   "label": "Tekstur"
+  },
+  {
+   "fieldname": "col_b",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Catatan"
+  },
+  {
+   "fieldname": "attachment",
+   "fieldtype": "Attach",
+   "label": "Lampiran Hasil Lab"
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "unique": 1,
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-15 11:00:00",
+ "modified_by": "Administrator",
+ "module": "Agriculture Management",
+ "name": "Soil Test",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1
+  },
+  {
+   "role": "Master Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1
+  },
+  {
+   "role": "Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1
+  },
+  {
+   "role": "Surveyor",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Konsultan",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 0,
+ "autoname": "naming_series:",
+ "title_field": "farm_plot"
+}

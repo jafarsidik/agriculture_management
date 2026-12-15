@@ -1,0 +1,223 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-12-15 11:00:00",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "planting_record",
+  "farm",
+  "farm_plot",
+  "crop",
+  "season",
+  "col_a",
+  "assessment_date",
+  "health_status",
+  "health_score",
+  "pest_present",
+  "disease_present",
+  "section_symptoms",
+  "symptoms",
+  "notes",
+  "photo",
+  "col_geo",
+  "latitude",
+  "longitude",
+  "client_uuid"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Series",
+   "options": "PHA-.####",
+   "hidden": 1,
+   "default": "PHA-.####"
+  },
+  {
+   "fieldname": "planting_record",
+   "fieldtype": "Link",
+   "label": "Planting Record",
+   "options": "Planting Record",
+   "reqd": 1,
+   "in_list_view": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "farm",
+   "fieldtype": "Link",
+   "label": "Farm",
+   "options": "Farm",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "farm_plot",
+   "fieldtype": "Link",
+   "label": "Farm Plot",
+   "options": "Farm Plot",
+   "read_only": 1
+  },
+  {
+   "fieldname": "crop",
+   "fieldtype": "Link",
+   "label": "Crop",
+   "options": "Crop",
+   "read_only": 1
+  },
+  {
+   "fieldname": "season",
+   "fieldtype": "Link",
+   "label": "Crop Season",
+   "options": "Crop Season",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_a",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "assessment_date",
+   "fieldtype": "Date",
+   "label": "Tanggal Penilaian",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "health_status",
+   "fieldtype": "Select",
+   "label": "Status Kesehatan",
+   "options": "\nSehat\nRingan\nSedang\nBerat",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "health_score",
+   "fieldtype": "Int",
+   "label": "Skor Kesehatan (0-100)"
+  },
+  {
+   "fieldname": "pest_present",
+   "fieldtype": "Check",
+   "label": "Ada Hama"
+  },
+  {
+   "fieldname": "disease_present",
+   "fieldtype": "Check",
+   "label": "Ada Penyakit"
+  },
+  {
+   "fieldname": "section_symptoms",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "symptoms",
+   "fieldtype": "Small Text",
+   "label": "Gejala"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Catatan"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach",
+   "label": "Foto"
+  },
+  {
+   "fieldname": "col_geo",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude"
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "unique": 1,
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-15 11:00:00",
+ "modified_by": "Administrator",
+ "module": "Agriculture Management",
+ "name": "Plant Health Assessment",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1
+  },
+  {
+   "role": "Master Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1
+  },
+  {
+   "role": "Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "email": 1,
+   "print": 1,
+   "share": 1
+  },
+  {
+   "role": "Surveyor",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Konsultan",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 0,
+ "autoname": "naming_series:",
+ "title_field": "planting_record"
+}

@@ -1389,6 +1389,108 @@ def _sync_pest_log(payload, ctx, client_uuid):
     return [], _create_pest_log(payload, client_uuid)
 
 
+def _validate_agronomy(payload, ctx, date_field, require_planting=True):
+    farm = cstr(payload.get("farm")).strip()
+    if not farm or farm not in ctx.farm_names:
+        return ["farm_not_owned"]
+    if require_planting:
+        planting = cstr(payload.get("planting_record")).strip()
+        if not planting or not frappe.db.exists("Planting Record", planting):
+            return ["missing_required_link"]
+    if not payload.get(date_field):
+        return ["missing_required_link"]
+    return []
+
+
+def _create_crop_observation(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Crop Observation",
+            "client_uuid": client_uuid,
+            "planting_record": cstr(payload.get("planting_record")).strip(),
+            "observation_date": getdate(payload.get("observation_date")),
+            "growth_stage": payload.get("growth_stage") or None,
+            "plant_height_cm": flt(payload.get("plant_height_cm")),
+            "leaf_count": int(flt(payload.get("leaf_count"))),
+            "condition": payload.get("condition") or None,
+            "notes": payload.get("notes") or None,
+            "latitude": flt(payload.get("lat")) if payload.get("lat") is not None else None,
+            "longitude": flt(payload.get("lon")) if payload.get("lon") is not None else None,
+            "observed_by": frappe.session.user,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    return doc.name
+
+
+def _sync_crop_observation(payload, ctx, client_uuid):
+    reasons = _validate_agronomy(payload, ctx, "observation_date")
+    if reasons:
+        return reasons, None
+    return [], _create_crop_observation(payload, client_uuid)
+
+
+def _create_soil_test(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Soil Test",
+            "client_uuid": client_uuid,
+            "farm": cstr(payload.get("farm")).strip(),
+            "farm_plot": cstr(payload.get("farm_plot")).strip() or None,
+            "planting_record": cstr(payload.get("planting_record")).strip() or None,
+            "test_date": getdate(payload.get("test_date")),
+            "sample_id": payload.get("sample_id") or None,
+            "lab_name": payload.get("lab_name") or None,
+            "ph": flt(payload.get("ph")),
+            "nitrogen": flt(payload.get("nitrogen")),
+            "phosphorus": flt(payload.get("phosphorus")),
+            "potassium": flt(payload.get("potassium")),
+            "organic_matter": flt(payload.get("organic_matter")),
+            "cec": flt(payload.get("cec")),
+            "moisture": flt(payload.get("moisture")),
+            "texture": payload.get("texture") or None,
+            "notes": payload.get("notes") or None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    return doc.name
+
+
+def _sync_soil_test(payload, ctx, client_uuid):
+    reasons = _validate_agronomy(payload, ctx, "test_date", require_planting=False)
+    if reasons:
+        return reasons, None
+    return [], _create_soil_test(payload, client_uuid)
+
+
+def _create_plant_health(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Plant Health Assessment",
+            "client_uuid": client_uuid,
+            "planting_record": cstr(payload.get("planting_record")).strip(),
+            "assessment_date": getdate(payload.get("assessment_date")),
+            "health_status": payload.get("health_status") or None,
+            "health_score": int(flt(payload.get("health_score"))),
+            "pest_present": 1 if payload.get("pest_present") else 0,
+            "disease_present": 1 if payload.get("disease_present") else 0,
+            "symptoms": payload.get("symptoms") or None,
+            "notes": payload.get("notes") or None,
+            "latitude": flt(payload.get("lat")) if payload.get("lat") is not None else None,
+            "longitude": flt(payload.get("lon")) if payload.get("lon") is not None else None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    return doc.name
+
+
+def _sync_plant_health(payload, ctx, client_uuid):
+    reasons = _validate_agronomy(payload, ctx, "assessment_date")
+    if reasons:
+        return reasons, None
+    return [], _create_plant_health(payload, client_uuid)
+
+
 # Registry doctype -> handler(payload, ctx, client_uuid) -> (reasons, created_name).
 _SYNC_HANDLERS = {
     "Plant Geotag": _apply_plant_geotag,
@@ -1396,6 +1498,9 @@ _SYNC_HANDLERS = {
     "Harvest Record": _sync_harvest_record,
     "Pest and Disease Log": _sync_pest_log,
     "Farm Expense": _sync_farm_expense,
+    "Crop Observation": _sync_crop_observation,
+    "Soil Test": _sync_soil_test,
+    "Plant Health Assessment": _sync_plant_health,
 }
 
 
@@ -1567,6 +1672,9 @@ ATTACHMENT_FIELDS = {
     "Pest and Disease Log": "foto",
     "Farm Activity": "attachment",
     "Harvest Record": "attachment",
+    "Crop Observation": "photo",
+    "Plant Health Assessment": "photo",
+    "Soil Test": "attachment",
 }
 
 

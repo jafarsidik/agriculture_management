@@ -24,21 +24,21 @@
   {
    "added": 1,
    "hidden": 0,
-   "icon": "book-open",
-   "link_type": "URL",
-   "title": "Documentation",
-   "url": "/desk/agriculture-docs"
+   "icon": "integration",
+   "link_to": "Agriculture Integration",
+   "link_type": "Sidebar",
+   "title": "Agriculture Integrations"
   },
   {
    "added": 1,
    "hidden": 0,
-   "icon": "plug",
-   "link_to": "Agriculture Integration",
-   "link_type": "Workspace",
-   "title": "Agriculture Integration"
+   "icon": "book-open",
+   "link_type": "URL",
+   "title": "Documentation",
+   "url": "/desk/agriculture-docs"
   }
  ],
- "modified": "2026-12-13 17:26:36.257203",
+ "modified": "2026-12-15 19:11:02.685819",
  "modified_by": "Administrator",
  "mount_on": "",
  "name": "agriculture_management",

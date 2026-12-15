@@ -193,6 +193,65 @@
   {
    "hidden": 0,
    "is_query_report": 0,
+   "label": "Agronomi",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crop Observation",
+   "link_count": 0,
+   "link_to": "Crop Observation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Soil Test",
+   "link_count": 0,
+   "link_to": "Soil Test",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Plant Health Assessment",
+   "link_count": 0,
+   "link_to": "Plant Health Assessment",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crop Nutrient Plan",
+   "link_count": 0,
+   "link_to": "Crop Nutrient Plan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crop Treatment Plan",
+   "link_count": 0,
+   "link_to": "Crop Treatment Plan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
    "label": "Production",
    "link_count": 2,
    "link_type": "DocType",
