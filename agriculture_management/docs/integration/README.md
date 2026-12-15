@@ -62,12 +62,24 @@ Desk → `/desk/integration-dashboard`: status koneksi, jumlah rule, antrean, su
 external references, error terbaru, dan tombol **Test ERPNext / Test GreenCore / Sync Now /
 Retry Failed / Buka Settings / Lihat Log**.
 
-## GreenCore (pull vs push)
-- **Push** (default adapter): rule `direction=Push`, `target_api` = path endpoint GreenCore;
-  payload dari `field_mapping` + `source_system/doctype/document`. Header `X-API-KEY`.
-- **Pull**: GreenCore admin membuat **Data Source (API)** + **Data Sync Job** menuju
-  `agriculture_management.integration.api.get_source_data` (whitelisted, butuh role Admin),
-  memakai `Field Mapping` milik GreenCore.
+## GreenCore (dua arah + mode Local/Remote)
+GreenCore juga Frappe, jadi tidak perlu framework baru.
+
+**Mode koneksi (`greencore_auth_method`):**
+- **Local** (default): GreenCore di **site yang sama** → dibuat langsung lewat ORM
+  (`frappe.new_doc(target_doctype).insert()`), **tanpa API key/HTTP** (hemat).
+- **API Key**: remote, header `X-API-KEY`.
+- **Token**: remote, header `Authorization: token key:secret` (Frappe REST).
+
+**Push (Agri → GreenCore):** rule `direction=Push`, `target_doctype` = DocType GreenCore
+(mode Local) atau `target_api` = `/api/resource/<DocType>` (remote); payload dari
+`Integration Field Mapping`.
+**Pull (GreenCore → Agri):** GreenCore admin membuat **Data Source (API)** + **Data Sync Job**
+menuju `agriculture_management.integration.api.get_source_data` (pakai user integrasi Agri
++ API key/secret), lalu **Field Mapping** milik GreenCore memetakan ke target doctype-nya.
+
+> Jika GreenCore satu site: gunakan **Local** untuk push (tanpa API key), dan untuk pull
+> GreenCore tetap bisa memakai Data Source (API) — atau memanggil helper Python langsung.
 
 ## Migrasi & aktifasi
 `bench migrate` (membuat DocType + field Settings + rule contoh **disabled**), lalu `bench restart`.
