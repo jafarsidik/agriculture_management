@@ -338,6 +338,8 @@ override_whitelisted_methods = {
 	"geotag_das.api.mobile.upload_evidence": "agriculture_management.field_api.api.mobile.upload_evidence",
 	"geotag_das.api.weather.get_weather": "agriculture_management.field_api.api.weather.get_weather",
 	"geotag_das.api.diagnosis.diagnose": "agriculture_management.field_api.api.diagnosis.diagnose",
+	"geotag_das.api.traceability.get_traceability": "agriculture_management.field_api.api.traceability.get_traceability",
+	"geotag_das.api.traceability.get_label": "agriculture_management.field_api.api.traceability.get_label",
 }
 
 # Alias publik baru untuk pihak ketiga; `geotag_das.api.*` dipertahankan sebagai alias.
