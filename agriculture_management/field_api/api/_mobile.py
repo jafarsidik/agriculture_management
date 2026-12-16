@@ -73,7 +73,7 @@ def to_frappe_datetime(value):
 def resolve_surveyor(user=None):
     user = user or frappe.session.user
     row = frappe.db.get_value(
-        "Surveyor", {"user": user}, ["name", "nama", "user", "device_id"], as_dict=True
+        "Surveyor", {"user": user}, ["name", "nama", "user"], as_dict=True
     )
     if not row:
         frappe.throw(
@@ -82,56 +82,45 @@ def resolve_surveyor(user=None):
     return row
 
 
-def resolve_device_for_surveyor(surveyor):
-    """Perangkat aktif surveyor: utamakan Surveyor.device_id, lalu fallback ke
-    Device approved milik surveyor ini. Fallback menjaga kasus admin menyetujui
-    Device tapi field device_id di Surveyor belum terikat."""
-    if surveyor.get("device_id"):
-        device = frappe.db.get_value(
-            "Device",
-            {"device_id": surveyor["device_id"]},
-            ["name", "device_id", "status", "surveyor"],
-            as_dict=True,
-        )
-        if device and device["surveyor"] == surveyor["name"]:
-            if device["status"] == "approved":
-                return device
-            # Field terikat ke device non-approved; cek apakah ada approved lain.
-            approved = frappe.db.get_value(
-                "Device",
-                {"surveyor": surveyor["name"], "status": "approved"},
-                ["name", "device_id", "status", "surveyor"],
-                as_dict=True,
-            )
-            return approved or device
-        # Field terikat ke device milik orang lain - abaikan, cari milik sendiri.
+def resolve_device_for_user(user):
+    """Perangkat aktif user: utamakan is_primary, lalu device approved milik user."""
+    if not user:
+        return None
+    primary = frappe.db.get_value(
+        "Device",
+        {"user": user, "status": "approved", "is_primary": 1},
+        ["name", "device_id", "status", "user", "surveyor"],
+        as_dict=True,
+    )
+    if primary:
+        return primary
     return frappe.db.get_value(
         "Device",
-        {"surveyor": surveyor["name"], "status": "approved"},
-        ["name", "device_id", "status", "surveyor"],
+        {"user": user, "status": "approved"},
+        ["name", "device_id", "status", "user", "surveyor"],
         as_dict=True,
     )
 
 
 def device_reasons(surveyor, payload_device_id=None):
-    device_id = payload_device_id or surveyor.get("device_id")
+    user = surveyor.get("user") if isinstance(surveyor, dict) else cstr(surveyor)
     device = None
-    if device_id:
+    if payload_device_id:
         device = frappe.db.get_value(
             "Device",
-            {"device_id": device_id},
-            ["name", "device_id", "status", "surveyor"],
+            {"device_id": payload_device_id},
+            ["name", "device_id", "status", "user", "surveyor"],
             as_dict=True,
         )
-    if not device or device["surveyor"] != surveyor["name"] or device["status"] != "approved":
-        fallback = resolve_device_for_surveyor(surveyor)
+    if not device or device.get("user") != user or device["status"] != "approved":
+        fallback = resolve_device_for_user(user)
         if fallback and fallback["status"] == "approved":
             device = fallback
     reasons = []
     if not device:
         reasons.append("device_not_approved")
         return None, reasons
-    if device["surveyor"] != surveyor["name"]:
+    if device.get("user") and device["user"] != user:
         reasons.append("device_mismatch")
     if device["status"] != "approved":
         reasons.append("device_not_approved")
@@ -247,49 +236,20 @@ def remove_chunk_dir(client_uuid):
         shutil.rmtree(path, ignore_errors=True)
 
 
-def owned_farm_names(user=None):
-    user = user or frappe.session.user
-    return [
-        row["name"]
-        for row in frappe.get_all(
-            "Farm", filters={"owner_user": user}, fields=["name"], ignore_permissions=True
-        )
-    ]
-
-
-def is_petani(user=None):
-    """Petani = user yang memiliki kebun, atau punya Role "Petani" (boleh tanpa kebun)."""
-    user = user or frappe.session.user
-    if owned_farm_names(user):
-        return True
-    return "Petani" in frappe.get_roles(user)
-
-
 def resolve_field_user(user=None):
-    """User lapangan: Surveyor bila terhubung, kalau tidak petani; selain itu ditolak."""
+    """User lapangan: Surveyor (field officer) yang terhubung ke User."""
     user = user or frappe.session.user
     surveyor = frappe.db.get_value(
-        "Surveyor", {"user": user}, ["name", "nama", "user", "device_id"], as_dict=True
+        "Surveyor", {"user": user}, ["name", "nama", "user"], as_dict=True
     )
     if surveyor:
         surveyor["kind"] = "surveyor"
         return surveyor
-    penyuluh = frappe.db.get_value(
-        "Penyuluh", {"user": user}, ["name", "nama", "user"], as_dict=True
+    frappe.throw(
+        "Akun ini belum terhubung ke Surveyor (field officer).", frappe.PermissionError
     )
-    if penyuluh:
-        penyuluh["kind"] = "penyuluh"
-        return penyuluh
-    if is_petani(user):
-        full_name = frappe.db.get_value("User", user, "full_name") or user
-        return frappe._dict(
-            kind="petani", name=user, nama=full_name, user=user, device_id=None
-        )
-    frappe.throw("Akun ini belum terhubung ke Surveyor atau kebun.", frappe.PermissionError)
 
 
 def field_farm_names(field_user):
-    """Farm yang berhak diakses user lapangan: penugasan (surveyor) atau miliknya (petani)."""
-    if field_user.get("kind") == "petani":
-        return owned_farm_names(field_user["user"])
+    """Farm yang berhak diakses user lapangan (dari penugasan surveyor)."""
     return active_farm_names(field_user["name"])

@@ -12,7 +12,10 @@
   "status",
   "section_break_device",
   "info",
-  "reason"
+  "reason",
+  "user",
+  "is_primary",
+  "last_seen"
  ],
  "fields": [
   {
@@ -24,12 +27,27 @@
    "unique": 1
   },
   {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
    "fieldname": "surveyor",
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Surveyor",
    "options": "Surveyor",
    "search_index": 1
+  },
+  {
+   "fieldname": "is_primary",
+   "fieldtype": "Check",
+   "label": "Perangkat Utama",
+   "default": "0"
   },
   {
    "fieldname": "column_break_device",
@@ -57,6 +75,12 @@
    "fieldname": "reason",
    "fieldtype": "Small Text",
    "label": "Reason"
+  },
+  {
+   "fieldname": "last_seen",
+   "fieldtype": "Datetime",
+   "label": "Terakhir Online",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

@@ -5,7 +5,6 @@
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 agriculture_management.patches.v1_0.consolidate_rehab_into_agriculture
-agriculture_management.patches.v1_0.ensure_penyuluh_role
 agriculture_management.patches.v1_0.setup_integration_defaults
 agriculture_management.patches.v1_0.setup_integration_defaults_v2
 agriculture_management.patches.v1_0.fix_integration_dashboard_page
@@ -14,3 +13,5 @@ agriculture_management.patches.v1_0.ensure_production_doctypes
 agriculture_management.patches.v1_0.ensure_post_harvest_doctypes
 agriculture_management.patches.v1_0.remove_sesi_surveyor
 agriculture_management.patches.v1_0.ensure_ag_roles
+agriculture_management.patches.v1_0.ensure_ag_employee_fields
+agriculture_management.patches.v1_0.backfill_ag_identity

@@ -179,7 +179,11 @@ doc_events = {
 		"on_update": "agriculture_management.agriculture_integration.engine.on_document_event",
 		"on_submit": "agriculture_management.agriculture_integration.engine.on_document_event",
 		"on_cancel": "agriculture_management.agriculture_integration.engine.on_document_event",
-	}
+	},
+	"Employee": {
+		"after_insert": "agriculture_management.employee_hooks.sync_field_officer",
+		"on_update": "agriculture_management.employee_hooks.sync_field_officer",
+	},
 }
 
 # Fixtures
@@ -319,8 +323,6 @@ override_whitelisted_methods = {
 	"geotag_das.api.mobile.get_evidence_targets": "agriculture_management.field_api.api.mobile.get_evidence_targets",
 	"geotag_das.api.mobile.upload_evidence": "agriculture_management.field_api.api.mobile.upload_evidence",
 	"geotag_das.api.weather.get_weather": "agriculture_management.field_api.api.weather.get_weather",
-	"geotag_das.api.koperasi.get_kelompok_overview": "agriculture_management.field_api.api.koperasi.get_kelompok_overview",
-	"geotag_das.api.koperasi.broadcast_plan": "agriculture_management.field_api.api.koperasi.broadcast_plan",
 	"geotag_das.api.diagnosis.diagnose": "agriculture_management.field_api.api.diagnosis.diagnose",
 }
 

@@ -27,9 +27,7 @@
   "boundary",
   "bbox",
   "perizinan",
-  "notes",
-  "owner_user",
-  "kelompok"
+  "notes"
  ],
  "fields": [
   {
@@ -169,19 +167,6 @@
    "fieldname": "notes",
    "fieldtype": "Text",
    "label": "Notes"
-  },
-  {
-   "fieldname": "owner_user",
-   "fieldtype": "Link",
-   "label": "Owner User",
-   "options": "User"
-  },
-  {
-   "fieldname": "kelompok",
-   "fieldtype": "Link",
-   "label": "Kelompok Tani",
-   "options": "Kelompok Tani",
-   "in_standard_filter": 1
   }
  ],
  "grid_page_length": 50,

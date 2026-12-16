@@ -164,7 +164,7 @@ export function makeBlok(skName: string, count: number): Record<string, unknown>
       sk_rehab_das: skName,
       luasan_ha: round2(40 + rnd() * 160),
       status: ['Belum Ditanam', 'Sedang Ditanam', 'Selesai'][Math.floor(rnd() * 3)],
-      pemilik: `Kelompok Tani ${kode}`,
+      pemilik: `Kelompok ${kode}`,
       boundary: boundaryOf(bbox),
       bbox,
     })

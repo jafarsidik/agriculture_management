@@ -171,13 +171,11 @@ def run():
 			"naming_series": "SRV-.####",
 			"nama": "Surveyor Demo",
 			"status": "Aktif",
-			"device_id": "DEV-DEMO",
 		}
 	)
 	device = _insert(
 		{
 			"doctype": "Device",
-			"device_id": "DEV-DEMO",
 			"surveyor": surveyor.name,
 			"status": "approved",
 		}

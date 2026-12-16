@@ -27,10 +27,11 @@ def decide_device(device_id, aksi, alasan=None):
     if aksi == "setujui":
         doc.status = "approved"
         doc.reason = ""
-        # Ikat Surveyor.device_id agar get_bundle/upload_photo mengenali device ini
-        # meski admin menyetujui dari desk tanpa mengisi field di Surveyor.
-        if doc.surveyor:
-            frappe.db.set_value("Surveyor", doc.surveyor, "device_id", doc.device_id)
+        # Jadikan perangkat utama bila user belum punya primary lain.
+        if doc.user and not frappe.db.exists(
+            "Device", {"user": doc.user, "is_primary": 1, "name": ["!=", doc.name]}
+        ):
+            doc.is_primary = 1
     elif aksi == "tolak":
         doc.status = "rejected"
         doc.reason = (alasan or "").strip()

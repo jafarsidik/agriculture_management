@@ -189,30 +189,7 @@ class MobileTestBase(IntegrationTestCase):
 				"status": "Berjalan",
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True)
-		cls.petani_user = frappe.get_doc(
-			{
-				"doctype": "User",
-				"email": "petani-uji@example.com",
-				"first_name": "Petani Uji",
-				"new_password": PASSWORD,
-				"send_welcome_email": 0,
-			}
-		).insert(ignore_permissions=True)
-		cls.petani_no_farm = frappe.get_doc(
-			{
-				"doctype": "User",
-				"email": "petani-kosong@example.com",
-				"first_name": "Petani Kosong",
-				"new_password": PASSWORD,
-				"send_welcome_email": 0,
-			}
-		).insert(ignore_permissions=True)
-		if not frappe.db.exists("Role", "Petani"):
-			frappe.get_doc({"doctype": "Role", "role_name": "Petani"}).insert(
-				ignore_permissions=True
-			)
-		frappe.get_doc("User", cls.petani_no_farm.name).add_roles("Petani")
-		frappe.db.set_value("Farm", cls.farm.name, "owner_user", cls.petani_user.name)
+
 
 	def setUp(self):
 		frappe.db.savepoint("mobile_test_case")
@@ -463,13 +440,6 @@ class TestSyncableClientUuid(IntegrationTestCase):
 			self.assertTrue(field.unique, doctype)
 
 
-class TestFarmerOwnership(IntegrationTestCase):
-	def test_farm_has_owner_user(self):
-		field = frappe.get_meta("Farm").get_field("owner_user")
-		self.assertIsNotNone(field)
-		self.assertEqual(field.options, "User")
-
-
 class TestHarvestRecordSync(MobileTestBase):
 	def _item(self, client_uuid, **overrides):
 		payload = {
@@ -529,57 +499,6 @@ class TestFarmActivitySync(MobileTestBase):
 		self.assertFalse(frappe.db.exists("Farm Activity", {"client_uuid": "fa-2"}))
 
 
-class TestFarmerBundle(MobileTestBase):
-	def test_farmer_bundle_for_farm_owner(self):
-		frappe.set_user(self.petani_user.name)
-		result = mobile.get_bundle()
-		self.assertEqual(result["role"], "petani")
-		self.assertEqual([f["id"] for f in result["farms"]], [self.farm.name])
-		self.assertTrue(result["farms"][0]["plots"])
-		self.assertIn(self.crop.name, [row["id"] for row in result["crops"]])
-		self.assertTrue(result["activity_types"])
-
-	def test_farmer_with_no_farms_gets_empty_bundle(self):
-		frappe.set_user(self.petani_no_farm.name)
-		result = mobile.get_bundle()
-		self.assertEqual(result["role"], "petani")
-		self.assertEqual(result["farms"], [])
-
-	def test_farmer_can_sync_activity_on_owned_farm(self):
-		frappe.set_user(self.petani_user.name)
-		item = {
-			"client_uuid": "fa-petani-1",
-			"doctype": "Farm Activity",
-			"payload": {
-				"farm": self.farm.name,
-				"farm_plot": self.plot.name,
-				"activity_type": self.activity_type.name,
-				"activity_date": "2026-12-13",
-				"status": "Completed",
-				"device_id": "PETANI-DEV",
-			},
-		}
-		row = mobile.sync_batch([item])["results"][0]
-		self.assertEqual(row["status"], "accepted", row)
-
+class TestSurveyorBundle(MobileTestBase):
 	def test_surveyor_bundle_has_role(self):
 		self.assertEqual(mobile.get_bundle()["role"], "surveyor")
-
-
-class TestPetaniLogin(MobileTestBase):
-	def test_petani_login_auto_approves_device_and_returns_petani_role(self):
-		result = mobile.login_device(
-			username=self.petani_user.name,
-			password=PASSWORD,
-			device_id="PETANI-DEV-1",
-			device_info={"platform": "android"},
-		)
-		self.assertEqual(result["role"], "Petani")
-		self.assertEqual(result["device"]["status"], "Disetujui")
-		self.assertTrue(result["token"])
-		self.assertEqual(result["user"]["province"], self.farm.province)
-		device = frappe.db.get_value(
-			"Device", {"device_id": "PETANI-DEV-1"}, ["status", "surveyor"], as_dict=True
-		)
-		self.assertEqual(device["status"], "approved")
-		self.assertFalse(device["surveyor"])

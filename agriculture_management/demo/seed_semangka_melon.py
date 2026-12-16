@@ -626,13 +626,11 @@ def run():
 				"naming_series": "SRV-.####",
 				"nama": f"Surveyor {region}",
 				"status": "Aktif",
-				"device_id": f"DEV-{region.upper()}",
 			}
 		)
 		ins(
 			{
 				"doctype": "Device",
-				"device_id": f"DEV-{region.upper()}",
 				"surveyor": surveyor.name,
 				"status": "approved",
 			}

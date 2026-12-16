@@ -7,11 +7,11 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "employee",
   "nama",
   "user",
   "column_break_surveyor",
-  "status",
-  "device_id"
+  "status"
  ],
  "fields": [
   {
@@ -21,6 +21,14 @@
    "hidden": 1,
    "label": "Series",
    "options": "SRV-.####"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee (HR)",
+   "options": "Employee",
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "nama",
@@ -49,12 +57,6 @@
    "in_standard_filter": 1,
    "label": "Status",
    "options": "\nAktif\nLibur"
-  },
-  {
-   "fieldname": "device_id",
-   "fieldtype": "Data",
-   "in_list_view": 1,
-   "label": "Device ID"
   }
  ],
  "grid_page_length": 50,
