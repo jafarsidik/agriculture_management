@@ -1,248 +1,129 @@
 <div class="docs-layout">
   <nav class="docs-nav" aria-label="Daftar isi dokumentasi">
     <div class="docs-nav-title">Daftar Isi</div>
-    <a href="#akses" data-target="akses">1. Akses &amp; Navigasi</a>
-    <a href="#master" data-target="master">2. Master Data</a>
-    <a href="#musim" data-target="musim">3. Musim &amp; Penanaman</a>
-    <a href="#aktivitas" data-target="aktivitas">4. Aktivitas &amp; Tenaga Kerja</a>
-    <a href="#stok" data-target="stok">5. Input, Stok &amp; Pembelian</a>
-    <a href="#panen" data-target="panen">6. Panen &amp; Penjualan</a>
-    <a href="#alat" data-target="alat">7. Alat &amp; Pemeliharaan</a>
-    <a href="#biaya" data-target="biaya">8. Biaya, Irigasi &amp; Hama</a>
-    <a href="#kpi" data-target="kpi">9. Cost Sheet &amp; KPI</a>
-    <a href="#laporan" data-target="laporan">10. Laporan &amp; Reporting</a>
+
+    <div class="docs-nav-group">A · Pengenalan</div>
+    <a href="#overview" data-target="overview">1. Overview</a>
+    <a href="#alur" data-target="alur">2. Alur Kerja (PDCA)</a>
+    <a href="#pengguna" data-target="pengguna">3. Siapa yang Menggunakan</a>
+    <a href="#mulai" data-target="mulai">4. Memulai: Akses &amp; Navigasi</a>
+
+    <div class="docs-nav-group">B · Fitur</div>
+    <a href="#master" data-target="master">5. Master Data &amp; Referensi</a>
+    <a href="#rencana" data-target="rencana">6. Perencanaan</a>
+    <a href="#lapangan" data-target="lapangan">7. Pelaksanaan Lapangan</a>
+    <a href="#agronomi" data-target="agronomi">8. Agronomi &amp; Pemantauan</a>
+    <a href="#panen" data-target="panen">9. Panen, Pasca-Panen &amp; Penjualan</a>
+
+    <div class="docs-nav-group">C · Melihat &amp; Membaca</div>
+    <a href="#laporan" data-target="laporan">10. Cara Membaca Laporan</a>
     <a href="#webgis" data-target="webgis">11. WebGIS &amp; Peta Publik</a>
     <a href="#mobile" data-target="mobile">12. Aplikasi Mobile</a>
-    <a href="#demo" data-target="demo">13. Data Demo</a>
-    <a href="#peran" data-target="peran">14. Peran &amp; Izin</a>
-    <a href="#alur" data-target="alur">15. Alur Kerja PDCA</a>
-    <a href="#api" data-target="api">16. API Mobile &amp; Pihak Ketiga</a>
+
+    <div class="docs-nav-group">D · Integrasi &amp; Admin</div>
+    <a href="#integrasi" data-target="integrasi">13. Integrasi ERPNext &amp; GreenCore</a>
+    <a href="#api" data-target="api">14. API untuk Pihak Ketiga</a>
+    <a href="#admin" data-target="admin">15. Administrasi &amp; Pengaturan</a>
+    <a href="#lampiran" data-target="lampiran">16. Lampiran</a>
   </nav>
 
   <div class="docs-content">
     <p class="docs-lead">
-      <b>Dokumentasi lengkap Agriculture Management</b> — master data kebun, perencanaan musim,
-      aktivitas &amp; tenaga kerja, stok input, panen &amp; penjualan, biaya &amp; analisis,
-      laporan, WebGIS, serta aplikasi mobile surveyor.
+      <b>Panduan penggunaan Agriculture Management</b> — kenali dulu <i>apa</i> dan <i>untuk siapa</i>
+      aplikasi ini, lalu alur kerjanya; setelah itu fitur, cara membaca laporan, WebGIS &amp; mobile,
+      serta integrasi ke ERPNext/GreenCore. Gunakan daftar isi di kiri untuk melompat.
     </p>
 
-    <h2 id="akses">1. Akses &amp; Navigasi</h2>
-    <p><b>Dock</b> aplikasi berisi 3 pintu masuk:</p>
+    <!-- ===================== A · PENGENALAN ===================== -->
+
+    <h2 id="overview">1. Overview</h2>
+    <p><b>Agriculture Management</b> adalah aplikasi operasional pertanian: mencatat lahan, rencana
+      tanam, aktivitas lapangan, input &amp; stok, panen, pasca-panen, biaya, sampai traceability hasil.
+      Aplikasi ini <b>tidak menggantikan</b> akuntansi/stok/sales, dan tidak menjalankan mesin risiko
+      sendiri — pekerjaan itu milik sistem lain. Prinsipnya: <b>satu domain, satu pemilik</b>.</p>
+
+    <figure class="docs-diagram">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Ekosistem Agriculture Management, ERPNext, GreenCore, WebGIS, dan Mobile">
+        <defs>
+          <marker id="eco-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#6b7280"/></marker>
+          <marker id="eco-arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 z" fill="#6b7280"/></marker>
+        </defs>
+        <rect x="40" y="18" width="210" height="44" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+        <text x="145" y="45" text-anchor="middle" font-size="13" fill="#065f46">WebGIS (Desk)</text>
+        <rect x="510" y="18" width="210" height="44" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+        <text x="615" y="45" text-anchor="middle" font-size="13" fill="#065f46">Mobile — Surveyor &amp; Petani</text>
+
+        <rect x="265" y="96" width="230" height="62" rx="10" fill="#047857"/>
+        <text x="380" y="122" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">Agriculture Management</text>
+        <text x="380" y="142" text-anchor="middle" font-size="12" fill="#d1fae5">operasional pertanian</text>
+
+        <rect x="20" y="184" width="225" height="54" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="132" y="207" text-anchor="middle" font-size="13" fill="#3730a3" font-weight="700">ERPNext</text>
+        <text x="132" y="225" text-anchor="middle" font-size="11" fill="#4338ca">akuntansi · stok · pembelian · sales</text>
+        <rect x="515" y="184" width="225" height="54" rx="10" fill="#fef2f2" stroke="#fecaca"/>
+        <text x="627" y="207" text-anchor="middle" font-size="13" fill="#991b1b" font-weight="700">GreenCore</text>
+        <text x="627" y="225" text-anchor="middle" font-size="11" fill="#b91c1c">risk · compliance · ESG</text>
+
+        <line x1="380" y1="96" x2="380" y2="64" stroke="#6b7280" stroke-width="1.5" marker-end="url(#eco-arrow)"/>
+        <line x1="265" y1="140" x2="238" y2="184" stroke="#6b7280" stroke-width="1.5" marker-end="url(#eco-arrow)" marker-start="url(#eco-arrow-start)"/>
+        <line x1="495" y1="140" x2="522" y2="184" stroke="#6b7280" stroke-width="1.5" marker-end="url(#eco-arrow)" marker-start="url(#eco-arrow-start)"/>
+      </svg>
+      <figcaption>WebGIS &amp; Mobile sebagai kanal ke Agriculture; ERPNext dan GreenCore sebagai sistem pendamping (dua arah lewat Integration Engine).</figcaption>
+    </figure>
+
     <table>
-      <thead><tr><th>Dock</th><th>Membuka</th></tr></thead>
+      <thead><tr><th>Sistem</th><th>Yang dimiliki</th><th>Contoh isi</th></tr></thead>
       <tbody>
-        <tr><td><b>Home</b></td><td>Workspace Agriculture Management (master &amp; transaksi) &middot; sidebar berisi link <b>WebGIS</b></td></tr>
-        <tr><td><b>Reporting</b></td><td>Workspace Reporting (chart + 30 laporan)</td></tr>
-        <tr><td><b>Documentation</b></td><td>Halaman ini (<code>/desk/agriculture-docs</code>)</td></tr>
+        <tr><td><b>Agriculture Management</b></td><td>Operasional kebun</td><td>Farm/Plot, musim, aktivitas, input &amp; stok kebun, panen, pasca-panen, biaya, KPI, WebGIS</td></tr>
+        <tr><td><b>ERPNext</b></td><td>Akuntansi, stok, pembelian, sales</td><td>Purchase Order, Sales Order/Invoice, Journal Entry, Stock Entry, Asset</td></tr>
+        <tr><td><b>GreenCore</b></td><td>Risk, compliance, ESG</td><td>Observasi lingkungan, kepatuhan, sustainability, traceability eksternal</td></tr>
       </tbody>
     </table>
-    <p><b>WebGIS</b> dibuka dari item sidebar <b>WebGIS</b> (di grup <i>WebGIS &amp; Legal</i>, membuka tab baru <code>/agriculture-management/webgis</code>).
-      Sidebar Home disusun mengikuti alur kerja (Plan → Do → Check → Act) tanpa label fase:
-      <b>Mapping &amp; Area</b>, <b>Season &amp; Planting</b>, <b>Production Planning</b>, <b>Agronomy</b>,
-      <b>Field Team</b>, <b>Field Activities &amp; Labor</b>, <b>Inputs &amp; Procurement</b>,
-      <b>Equipment, Irrigation &amp; Pest</b>, <b>Cost &amp; KPI</b>, <b>WebGIS &amp; Legal</b>,
-      <b>Harvest &amp; Sales</b>, <b>Post-Harvest &amp; Traceability</b>, lalu <b>Master Data</b> dan <b>Settings</b>.
-      Posisi live surveyor tetap tersedia dari <b>Titik Track</b>.</p>
 
-    <h2 id="master">2. Master Data</h2>
-    <table>
-      <thead><tr><th>Doctype</th><th>Fungsi</th><th>Field penting</th></tr></thead>
-      <tbody>
-        <tr><td><b>Farm</b></td><td>Kebun/estate (unit utama)</td><td>farm_name, farm_code, owner, total_area, farm_type, status, province/location, boundary/bbox, perizinan</td></tr>
-        <tr><td><b>Farm Plot</b></td><td>Plot/lahan di dalam kebun</td><td>plot_name, farm, area, plot_status, irrigation_type, target_plants, boundary/bbox</td></tr>
-        <tr><td><b>Crop</b></td><td>Komoditas (mis. Semangka, Melon)</td><td>crop_name, crop_category, growth_duration, expected_yield, yield_unit, growth stage, rekomendasi pupuk</td></tr>
-        <tr><td><b>Crop Category</b></td><td>Kategori komoditas</td><td>category_name</td></tr>
-        <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>farm, year, season_type, start/end, status, budget, target_plants, progress_percent</td></tr>
-        <tr><td><b>Soil Type</b></td><td>Jenis tanah</td><td>soil_type_name, texture, pH, organic matter</td></tr>
-        <tr><td><b>Farm Worker</b></td><td>Tenaga kerja</td><td>worker_name/code, worker_type, daily_wage_rate, hourly/overtime, assigned_farm, skill, status</td></tr>
-        <tr><td><b>Farm Equipment</b></td><td>Alat berat/mesin</td><td>equipment_name/code, category, purchase_value, status, fuel_type, total_usage_hours, maintenance_interval</td></tr>
-        <tr><td><b>Equipment Category</b></td><td>Kategori alat</td><td>equipment_category</td></tr>
-        <tr><td><b>Farm Input</b></td><td>Bahan input (benih/pupuk/pestisida)</td><td>input_name/code, input_category, input_type, unit_price, default_uom, min_stock</td></tr>
-        <tr><td><b>Farm Input Category</b></td><td>Kategori input</td><td>category_name, input_type</td></tr>
-        <tr><td><b>Farm Activity Type</b></td><td>Jenis aktivitas lapangan</td><td>activity_name, activity_category, requires_input/equipment</td></tr>
-        <tr><td><b>Harvest Grade</b></td><td>Kelas mutu panen</td><td>grade_name/code, price_multiplier</td></tr>
-        <tr><td><b>Perizinan</b></td><td>Legalitas lahan/perizinan</td><td>nomor_sk, tanggal, jenis, entitas, luas_ha, file</td></tr>
-        <tr><td><b>Agriculture Settings</b></td><td>Pengaturan default</td><td>default_farm, default_yield_unit, low_stock_pct, enable_weather/soil_test</td></tr>
-      </tbody>
-    </table>
+    <div class="docs-callout tip"><b>Pilih peran Anda</b>
+      Admin/Manajer mulai dari <a href="#mulai" data-target="mulai">Memulai</a> &amp; <a href="#laporan" data-target="laporan">Membaca Laporan</a>.
+      Penyuluh dari <a href="#pengguna" data-target="pengguna">Pengguna</a> &amp; <a href="#alur" data-target="alur">Alur Kerja</a>.
+      Surveyor dari <a href="#lapangan" data-target="lapangan">Pelaksanaan</a> &amp; <a href="#mobile" data-target="mobile">Mobile</a>.
+      Petani langsung ke <a href="#mobile" data-target="mobile">Aplikasi Mobile</a>.</div>
 
-    <h2 id="musim">3. Perencanaan Musim &amp; Penanaman</h2>
-    <h4>Crop Season</h4>
-    <p>Satu musim per kebun: pilih <code>farm</code>, tahun, tipe musim, tanggal mulai/selesai, status, budget, dan target tanaman. Progres (target vs realisasi) dipakai untuk pemantauan.</p>
-    <h4>Planting Record</h4>
-    <ul>
-      <li>Catat penanaman per <b>plot</b>, <b>crop</b>, dan <b>season</b>.</li>
-      <li>Field: tanggal tanam, sumber benih, area tanam, metode (Direct Seeding/Transplanting/Vegetative/Hydroponic), kepadatan, estimasi yield, tanggal estimasi panen, jumlah benih.</li>
-      <li>Saat dibuat, status plot menjadi <b>Planted</b>; pembatalan mengembalikan ke <b>Available</b>.</li>
-    </ul>
+    <h2 id="alur">2. Alur Kerja (PDCA)</h2>
+    <p>Seluruh pekerjaan mengikuti siklus <b>PDCA</b>: <b>Plan</b> (rencana) → <b>Do</b> (pelaksanaan)
+      → <b>Check</b> (pemantauan) → <b>Action</b> (tindak lanjut). Sidebar tidak memakai label fase;
+      urutannya saja yang mengikuti siklus.</p>
 
-    <h2 id="aktivitas">4. Aktivitas Lapangan &amp; Tenaga Kerja</h2>
-    <h4>Farm Activity</h4>
-    <ul>
-      <li>Aktivitas harian per kebun/plot/penanaman/musim dengan tipe (olah lahan, tanam, pupuk, semprot, irigasi, penyiangan, panen, pascapanen).</li>
-      <li>Child: <b>Activity Worker</b> (peran, jam, upah, lembur), <b>Activity Input</b> (bahan, jumlah, tarif), <b>Activity Equipment</b> (jam pakai, BBM, biaya).</li>
-      <li>Sistem menjumlahkan biaya tenaga/input/alat; submit membuat stok keluar &amp; menambah jam pakai alat.</li>
-    </ul>
-    <h4>Labor Attendance</h4>
-    <ul>
-      <li>Absensi per pekerja per tanggal (cek in/out, jam kerja, status Present/Absent/Half Day/Permit/Sick).</li>
-      <li>Upah reguler + lembur, tunjangan transport/makan, net pay. Duplikasi per pekerja+tanggal dicegah.</li>
-    </ul>
+    <figure class="docs-diagram">
+      <svg viewBox="0 0 760 220" role="img" aria-label="Siklus Plan, Do, Check, Action">
+        <defs>
+          <marker id="pdca-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#6b7280"/></marker>
+        </defs>
+        <rect x="20" y="46" width="160" height="78" rx="10" fill="#ecfdf5" stroke="#a7f3d0"/>
+        <text x="100" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">Plan</text>
+        <text x="100" y="94" text-anchor="middle" font-size="11" fill="#374151">Musim, produksi,</text>
+        <text x="100" y="108" text-anchor="middle" font-size="11" fill="#374151">agronomi, kalender</text>
+        <rect x="210" y="46" width="160" height="78" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+        <text x="290" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#1e40af">Do</text>
+        <text x="290" y="94" text-anchor="middle" font-size="11" fill="#374151">Aktivitas, input,</text>
+        <text x="290" y="108" text-anchor="middle" font-size="11" fill="#374151">alat, biaya, panen</text>
+        <rect x="400" y="46" width="160" height="78" rx="10" fill="#fffbeb" stroke="#fde68a"/>
+        <text x="480" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">Check</text>
+        <text x="480" y="94" text-anchor="middle" font-size="11" fill="#374151">WebGIS, laporan,</text>
+        <text x="480" y="108" text-anchor="middle" font-size="11" fill="#374151">KPI, mutu</text>
+        <rect x="590" y="46" width="150" height="78" rx="10" fill="#fef2f2" stroke="#fecaca"/>
+        <text x="665" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">Action</text>
+        <text x="665" y="94" text-anchor="middle" font-size="11" fill="#374151">Validasi, revisi,</text>
+        <text x="665" y="108" text-anchor="middle" font-size="11" fill="#374151">keputusan jual</text>
 
-    <h2 id="stok">5. Input, Stok &amp; Pembelian</h2>
-    <table>
-      <thead><tr><th>Doctype</th><th>Fungsi</th></tr></thead>
-      <tbody>
-        <tr><td><b>Input Stock Record</b></td><td>Mutasi stok: In (Purchase/Transfer), Out (Activity/Disposal), Adjustment; referensi dokumen sumber, batch, expiry, saldo setelah</td></tr>
-        <tr><td><b>Input Stock Balance</b></td><td>Saldo stok per kebun+item, min stok, status (Normal/Low/Out of Stock)</td></tr>
-        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk</td></tr>
-      </tbody>
-    </table>
-    <p>Submit <b>Farm Activity</b> memvalidasi kecukupan stok; jika kurang, sistem menolak dengan nama item &amp; jumlah.</p>
-
-    <h2 id="panen">6. Panen &amp; Penjualan</h2>
-    <h4>Harvest Record</h4>
-    <ul>
-      <li>Per penanaman/plot/crop/season; tanggal panen, status (Draft/Submitted/Available/Sold/Waste).</li>
-      <li><b>Harvest Line</b> per grade: gross/tare/net, unit, harga pasar, tujuan (Storage/Market/Processor/Export/Waste).</li>
-      <li>Total berat bersih, nilai, estimasi, dan variance.</li>
-    </ul>
-    <h4>Farm Sales Order</h4>
-    <ul>
-      <li>Penjualan hasil: customer, tanggal order/pengiriman, status, pembayaran.</li>
-      <li><b>Farm Sales Line</b>: harvest record, crop, grade, qty, unit, harga.</li>
-    </ul>
-
-    <h2 id="alat">7. Alat Berat &amp; Pemeliharaan</h2>
-    <ul>
-      <li><b>Farm Equipment</b>: master alat (kategori, nilai, status, jam pakai, interval servis).</li>
-      <li><b>Equipment Maintenance</b>: tipe (Preventive/Corrective/Emergency/Inspection), jadwal, teknisi, biaya jasa, <b>Maintenance Part</b> (spare part), status, tautan ke farm/activity.</li>
-    </ul>
-
-    <h2 id="biaya">8. Biaya, Irigasi &amp; Hama</h2>
-    <ul>
-      <li><b>Farm Expense</b>: biaya overhead (Land Rent, Electricity, Water Fee, Tax, Insurance, Transport, Miscellaneous) + pajak &amp; total.</li>
-      <li><b>Irrigation Log</b>: irigasi per plot/penanaman (durasi, volume, metode, sumber air, kelembapan).</li>
-      <li><b>Pest and Disease Log</b>: catatan hama/penyakit lapangan (skema ringkas).</li>
-    </ul>
-
-    <h2 id="kpi">9. Cost Sheet &amp; KPI</h2>
-    <ul>
-      <li><b>Farm Cost Sheet</b> mengagregasi biaya tenaga, input, alat, pemeliharaan, overhead, serta revenue/yield.</li>
-      <li>KPI otomatis: total cost, <code>cost_per_ha</code>, <code>cost_per_kg</code>, gross profit, profit margin, ROI.</li>
-      <li>Tombol <b>Refresh Data</b> menarik ulang angka dari dokumen sumber.</li>
-    </ul>
-
-    <h2 id="laporan">10. Laporan &amp; Reporting</h2>
-    <p><b>Reporting</b> punya shell sendiri: item dock <b>Reporting</b> membuka Workspace Reporting yang
-      menampilkan <b>chart lebih dulu</b> (Panen per Kebun, Pendapatan per Kebun, Biaya per Kebun,
-      Status Validasi Tanaman, Luas Kebun per Status), lalu kartu <b>Laporan</b>. Sidebar Reporting
-      dikelompokkan menjadi 9 grup.</p>
-    <table>
-      <thead><tr><th>Grup</th><th>Laporan</th></tr></thead>
-      <tbody>
-        <tr><td><b>Executive</b></td><td>Farm Management Summary · Cost Breakdown Analysis · Budget vs Actual · Cost per Ha Kg Trend · Farm Profitability</td></tr>
-        <tr><td><b>Production</b></td><td>Harvest Summary Report · Crop Yield Analysis · Planting Register · Harvest Grade Quality · Land Utilization · Crop Season Progress</td></tr>
-        <tr><td><b>Finance</b></td><td>Sales Revenue Report · Sales by Customer Crop · AR Payment Status · Farm Expense Recap · Procurement Register</td></tr>
-        <tr><td><b>Labor</b></td><td>Labor Cost Recap · Worker Productivity</td></tr>
-        <tr><td><b>Inventory</b></td><td>Input Stock Balance Report · Stock Movement Ledger · Input Consumption vs Stock · Input Usage and Cost</td></tr>
-        <tr><td><b>Equipment</b></td><td>Equipment Utilization · Equipment Maintenance History</td></tr>
-        <tr><td><b>Field Operations</b></td><td>Farm Activity Cost · Irrigation Summary</td></tr>
-        <tr><td><b>WebGIS</b></td><td>Plant Geotag Validation</td></tr>
-        <tr><td><b>Master</b></td><td>Farm and Plot Master · Perizinan Register</td></tr>
-      </tbody>
-    </table>
-    <p>Setiap laporan mendukung filter (Farm/Plot/Crop/Season/Periode) dan export (Excel/CSV/PDF).
-      Filter <b>Include Draft</b> aktif secara default agar data draft (termasuk data demo) ikut tampil;
-      matikan untuk hanya menampilkan data yang sudah submitted.</p>
-
-    <h2 id="webgis">11. WebGIS &amp; Peta Publik</h2>
-    <h4>Layer</h4>
-    <ul>
-      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Titik Tanam (Plant Geotag)</b>, <b>Aktivitas Lapangan</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>, <b>Waypoint</b>, <b>Perangkat</b>, <b>Posisi Surveyor (live)</b>.</li>
-      <li>Aktivitas &amp; panen tampil di koordinat aslinya bila ada, atau di pusat plot.</li>
-      <li>Kontrol: visibilitas, opasitas, legenda (juga mengambang di kanan peta), Zoom ke layer; basemap OSM/Satelit/Kosong; ukur jarak/luas; kursor koordinat; lokasi saya; layar penuh; reset.</li>
-    </ul>
-    <h4>Filter &amp; waktu</h4>
-    <p>Cari Farm, pilih Farm, Status farm, Kondisi, Validasi, Crop, Provinsi, Lokasi, serta <b>rentang tanggal</b> (aktivitas/panen/tanam). Scope Farm/Provinsi/Lokasi berlaku ke semua layer ber-farm.</p>
-    <h4>Penugasan dari peta</h4>
-    <p>Pilih <b>Farm</b> → <b>Buat Penugasan</b>: pilih surveyor, wilayah, periode; tersimpan sebagai dokumen <code>Penugasan</code>.</p>
-    <h4>Analitik (choropleth)</h4>
-    <p>Pilih metrik <b>hasil panen</b>, <b>biaya per ha</b>, atau <b>progres tanaman</b> → batas plot diwarnai gradasi beserta legenda.</p>
-    <h4>Geofence surveyor</h4>
-    <p>Tombol <b>Geofence</b> memeriksa posisi terakhir surveyor aktif terhadap batas kebun penugasannya; peringatan muncul bila berada di luar area.</p>
-    
-    <h4>Bagikan tampilan</h4>
-    <p><b>Salin tautan</b> menyimpan filter, rentang tanggal, dan layer aktif ke URL — bisa dikirim ke rekan.</p>
-    <h4>Ekspor &amp; cetak</h4>
-    <p>Unduh <b>PNG</b> peta, <b>GeoJSON</b>, <b>CSV</b> dari layer yang tampil, atau <b>Cetak</b> (layout dengan judul, tanggal, legenda, arah utara).</p>
-    <h4>Editor batas</h4>
-    <p>Pilih Farm Plot → <b>Edit batas plot</b>: klik peta / rekam GPS untuk menambah titik, Undo, lalu Simpan. Server memvalidasi polygon dan memberi peringatan tumpang tindih (non-blocking); hak tulis Admin/Master Admin.</p>
-    <h4>Kualitas data</h4>
-    <p>Dialog <b>Periksa kualitas data</b>: jumlah &amp; daftar <b>perlu review</b>, <b>tanaman di luar plot</b>, dan <b>plot tanpa tanaman</b>; role review bisa <b>setujui/tolak massal</b>.</p>
-    <h4>Detail &amp; Validasi</h4>
-    <p>Klik fitur → panel Data menampilkan detail (label manusiawi: kode tanaman, nama plot/crop/kebun). Untuk Titik Tanam, role review dapat <b>Setujui/Tolak</b>.</p>
-    <h4>Share WebGIS</h4>
-    <p>Buat tautan publik read-only (<code>Share WebGIS</code>): token, judul, layer aktif, bbox, kedaluwarsa. URL: <code>/share/&lt;token&gt;</code>.</p>
-    <h4>Export Job</h4>
-    <p>Ekspor geospasial (Shapefile/File GDB/GeoPDF) per kebun + periode; status &amp; unduhan.</p>
-    <h4>Lapangan</h4>
-    <p><b>Surveyor</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b> (Surveyor Assignment), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
-
-    <h2 id="mobile">12. Aplikasi Mobile Lapangan (Surveyor &amp; Petani)</h2>
-    <p>Satu aplikasi Expo dipakai di HP masing-masing orang lapangan; beranda berbeda per peran.</p>
-    <ul>
-      <li><b>Login dulu</b>: app langsung membuka Login; isi <b>URL server</b> lewat baris
-        <b>Server · Atur</b> (tersimpan di secure storage, bisa diubah kapan saja).</li>
-      <li><b>Login</b> (username/password) mendaftarkan <b>device id</b>. Device surveyor menunggu persetujuan admin; device petani langsung disetujui.</li>
-      <li><b>Surveyor</b>: peta + penugasan, tangkap geotag tanaman (watermark) → antrean lokal → sinkron → titik muncul di layer <b>Titik Tanam</b>.</li>
-      <li><b>Petani</b>: “Kebun Saya” (kebun/plot/musim miliknya), catat aktivitas &amp; panen offline, lalu sinkron.</li>
-      <li>Idempoten per <code>client_uuid</code>; upload foto per potongan (resumable).</li>
-    </ul>
-
-    <h2 id="demo">13. Data Demo &amp; Seeder</h2>
-    <ul>
-      <li>Studi kasus <b>Semangka &amp; Melon Jawa Barat</b> (Indramayu, Subang, Majalengka, Cianjur, Garut).</li>
-      <li>Seed: <code>bench --site dev16.local execute agriculture_management.demo.seed_semangka_melon.run</code></li>
-      <li>Dokumentasi page: <code>bench --site dev16.local execute agriculture_management.demo.seed_docs.run</code></li>
-    </ul>
-
-    <h2 id="peran">14. Peran &amp; Izin</h2>
-    <ul>
-      <li><b>Surveyor</b>: menulis data lapangan (Plant Geotag, Absensi, dll).</li>
-      <li><b>Admin / Master Admin</b>: menulis &amp; validasi.</li>
-      <li><b>Konsultan / Management</b>: hanya baca.</li>
-      <li>Izin detail per doctype diatur lewat Role Permission Manager.</li>
-    </ul>
-
-    <h3>Membuat akun Petani (aplikasi mobile)</h3>
-    <ol>
-      <li>Buat <b>User</b> baru: isi <b>email</b> + nama, lalu set password
-        (<b>Set New Password</b>). Login di app memakai <b>email</b> ini, bukan username.</li>
-      <li>Tandai user sebagai petani dengan <b>salah satu</b>:
-        <ul>
-          <li><b>Punya kebun</b> — isi field <code>owner_user</code> pada <code>Farm</code> = user tadi; atau</li>
-          <li><b>Tanpa kebun</b> — tambahkan Role <code>Petani</code> ke user (buat Role-nya dulu bila belum ada:
-            Role → New → <code>Petani</code>).</li>
-        </ul>
-      </li>
-      <li>Pastikan user <b>tidak</b> terhubung ke dokumen <code>Surveyor</code> (jika ada, ia dideteksi sebagai Surveyor,
-        bukan Petani).</li>
-      <li>Login di app pakai email + password tadi. Perangkat petani <b>langsung Disetujui</b> (tidak perlu approve
-        manual) dan token langsung terbit; perangkat Surveyor baru tetap <b>Pending</b> sampai disetujui.</li>
-    </ol>
-    <p>Urutan deteksi peran: dokumen <code>Surveyor</code> diperiksa lebih dulu; bila tidak ada,
-      <code>is_petani</code> = memiliki <code>Farm.owner_user</code> <b>atau</b> Role <code>Petani</code>.</p>
-
-    <h2 id="alur">15. Alur Kerja End-to-End (PDCA)</h2>
-    <p>Alur kerja mengikuti siklus <b>PDCA</b>: <b>Plan</b> (rencana) → <b>Do</b> (pelaksanaan) →
-      <b>Check</b> (pemantauan) → <b>Action</b> (tindak lanjut). Tiap fase menyebutkan peran,
-      langkah di Desk/WebGIS/Mobile, dan data yang tersimpan. Kolom <b>Status</b>:
-      <b>Ada</b> = sudah tersedia, <b>Rencana</b> = belum dibangun.</p>
+        <line x1="180" y1="85" x2="208" y2="85" stroke="#6b7280" stroke-width="1.5" marker-end="url(#pdca-arrow)"/>
+        <line x1="370" y1="85" x2="398" y2="85" stroke="#6b7280" stroke-width="1.5" marker-end="url(#pdca-arrow)"/>
+        <line x1="560" y1="85" x2="588" y2="85" stroke="#6b7280" stroke-width="1.5" marker-end="url(#pdca-arrow)"/>
+        <path d="M665,124 L665,165 L100,165 L100,126" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#pdca-arrow)"/>
+        <text x="380" y="182" text-anchor="middle" font-size="11" fill="#6b7280">perbaikan berkelanjutan</text>
+      </svg>
+      <figcaption>Empat fase PDCA dan contoh pekerjaan di tiap fase.</figcaption>
+    </figure>
 
     <h3>Peta sidebar ke PDCA</h3>
-    <p>Sidebar hanya dua level (Section → Link), jadi label fase tidak ditampilkan. Urutan section
-      mengikuti siklus; satu section bisa muncul di lebih dari satu fase.</p>
+    <p>Sidebar hanya dua level (Section → Link); satu section bisa muncul di lebih dari satu fase.</p>
     <table id="pdca-map">
       <thead><tr><th>Fase</th><th>Section sidebar</th><th>Catatan</th></tr></thead>
       <tbody>
@@ -254,104 +135,84 @@
       </tbody>
     </table>
 
-    <h3>15.1 Peta PDCA per Peran</h3>
-    <table>
-      <thead><tr><th>Fase</th><th>Peran</th><th>Langkah utama</th><th>Data tersimpan</th></tr></thead>
-      <tbody>
-        <tr><td><b>Plan</b></td><td>Admin / Penyuluh</td>
-          <td>Master data → Crop Season (budget, target) → Planting Record per petak → (Rencana) Rencana Kegiatan + kalender</td>
-          <td><code>Crop Season</code>, <code>Planting Record</code>, <code>Rencana Kegiatan</code>*</td></tr>
-        <tr><td><b>Do</b></td><td>Petani / Surveyor</td>
-          <td>Catat kegiatan, panen, biaya (offline di HP) + foto; Surveyor capture geotag</td>
-          <td><code>Farm Activity</code>, <code>Harvest Record</code>, <code>Farm Expense</code>, <code>Plant Geotag</code></td></tr>
-        <tr><td><b>Check</b></td><td>Admin / Penyuluh / Surveyor</td>
-          <td>Validasi geotag di WebGIS, pantau progres musim, baca laporan biaya/hasil</td>
-          <td>Status validasi, quality check, laporan</td></tr>
-        <tr><td><b>Action</b></td><td>Penyuluh / Admin</td>
-          <td>Approve/reject, revisi rencana, tindak lanjut &amp; broadcast, keputusan panen/jual</td>
-          <td>Keputusan validasi, catatan tindak lanjut</td></tr>
-      </tbody>
-    </table>
-    <p>Status fitur lanjutan ada di <b>15.4</b>.</p>
-
-    <h3>15.2 Data yang disimpan di aplikasi mobile</h3>
-    <p>Mobile menyimpan data secara lokal lalu mengirimnya lewat antrean <b>outbox</b> saat ada jaringan
-      (idempoten per <code>client_uuid</code>). Bentuk data mengikuti doctype server agar sync-nya langsung
-      membuat dokumen yang benar.</p>
-    <table>
-      <thead><tr><th>Layar</th><th>Data inti</th><th>Doctype server</th><th>Status</th></tr></thead>
-      <tbody>
-        <tr><td><b>Geotag Tanaman</b></td><td>foto + koordinat + akurasi + watermark</td>
-          <td><code>Plant Geotag</code> + <code>Foto Tanaman</code></td><td>Ada</td></tr>
-        <tr><td><b>Catat Kegiatan</b></td><td>jenis, tanggal, petak, catatan, foto; tenaga (pekerja, jam);
-          input (item, jumlah, satuan)</td>
-          <td><code>Farm Activity</code> + <code>Activity Worker/Input/Equipment</code></td><td>Ada</td></tr>
-        <tr><td><b>Catat Panen</b></td><td>tanggal, petak, grade + berat kotor/tara/bersih, harga, foto</td>
-          <td><code>Harvest Record</code> + <code>Harvest Line</code></td><td>Ada</td></tr>
-        <tr><td><b>Catat Biaya</b></td><td>tanggal, kategori, jumlah, keterangan, foto struk</td>
-          <td><code>Farm Expense</code></td><td>Ada</td></tr>
-        <tr><td><b>Lapor Hama/Penyakit</b></td><td>tanggal, petak, jenis, tingkat serangan, foto gejala, catatan; hasil AI (label/keyakinan/rekomendasi)</td>
-          <td><code>Pest and Disease Log</code></td><td>Ada</td></tr>
-      </tbody>
-    </table>
-    <p>Master yang wajib ikut di bundel offline: <code>farm</code>, <code>plot</code>, <code>crop</code>,
-      <code>crop season</code>, <code>planting record</code>, <code>activity type</code>, <code>worker</code>,
-      <code>input</code>, <code>harvest grade</code>, <code>unit</code>.</p>
-
-    <h3>15.3 Alur tiap fase</h3>
+    <h3>Alur tiap fase</h3>
     <h4>Plan — rencana</h4>
-    <ol>
+    <ol class="docs-steps">
       <li>Admin/Penyuluh melengkapi master: Crop, Farm, Farm Plot, Worker, Input, Activity Type, Harvest Grade.</li>
       <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak (estimasi hasil &amp; tanggal panen).</li>
-      <li><b>Rencana:</b> susun <b>Rencana Kegiatan</b> per petak di kalender dan tetapkan penanggung jawab.</li>
+      <li>Susun <b>Production Plan</b> (target per petak), <b>Agronomy plan</b> (nutrisi/perawatan), dan <b>Activity Plan</b> di kalender.</li>
       <li>Petani melihat jadwal di HP; pengingat dikirim menjelang tanggal (H-1).</li>
     </ol>
     <h4>Do — pelaksanaan</h4>
-    <ol>
+    <ol class="docs-steps">
       <li>Petani/Surveyor membuka app → pilih Kebun/Petak.</li>
       <li>Catat kegiatan/panen/biaya (tetap bisa saat offline) + foto; Surveyor capture geotag tanaman.</li>
       <li>Data masuk antrean <b>Menunggu</b>; sync otomatis atau lewat tombol <b>Sinkron sekarang</b> → server membuat dokumen.</li>
-      <li><b>Rencana:</b> menandai Rencana Kegiatan "selesai" otomatis membuat <code>Farm Activity</code>.</li>
     </ol>
     <h4>Check — pemantauan</h4>
-    <ol>
+    <ol class="docs-steps">
       <li>WebGIS menampilkan layer Farm/Plot/Plant Geotag beserta data kualitas.</li>
       <li>Validasi geotag (approve/reject, bulk) dan pantau progres musim (target vs realisasi).</li>
-      <li>Laporan biaya, hasil, dan produktivitas; <b>Rencana:</b> perbandingan rencana vs realisasi.</li>
+      <li>Laporan biaya, hasil, dan produktivitas; bandingkan rencana vs realisasi.</li>
     </ol>
     <h4>Action — tindak lanjut</h4>
-    <ol>
+    <ol class="docs-steps">
       <li>Validasi/penolakan dengan alasan; revisi rencana bila perlu.</li>
-      <li><b>Rencana:</b> Penyuluh menindaklanjuti hasil pemantauan dan mengirim rekomendasi/tugas ke kelompok.</li>
+      <li>Penyuluh menindaklanjuti hasil pemantauan dan mengirim rekomendasi/tugas ke kelompok.</li>
       <li>Keputusan panen/jual serta pembagian laporan (share publik).</li>
     </ol>
 
-    <h3>15.4 Fitur PDCA lanjutan</h3>
+    <h2 id="pengguna">3. Siapa yang Menggunakan</h2>
+    <p>Setiap orang punya beranda dan tugas berbeda. Tabel berikut memetakan peran ke pekerjaan
+      harian dan menu yang paling sering dipakai.</p>
     <table>
-      <thead><tr><th>Fitur</th><th>Fase PDCA</th><th>Ringkasan</th><th>Status</th></tr></thead>
+      <thead><tr><th>Peran</th><th>Pekerjaan harian</th><th>Menu / halaman utama</th></tr></thead>
       <tbody>
-        <tr><td><b>Rencana tugas + kalender + pengingat</b></td><td>Plan</td>
-          <td>Doctype <code>Rencana Kegiatan</code>; kalender di HP; pengingat lokal H-1 (notifikasi perangkat)</td>
-          <td>Ada</td></tr>
-        <tr><td><b>Cuaca + advisory</b></td><td>Plan/Do</td>
-          <td>Provider dipilih di <b>Agriculture Settings</b> (<code>weather_provider</code>: Open-Meteo default,
-            OpenWeather + API key); di-proxy &amp; di-cache di server; rekomendasi risiko (mis. hujan → tunda semprot)</td>
-          <td>Ada</td></tr>
-        <tr><td><b>Kelompok tani/koperasi &amp; penyuluh</b></td><td>Action/Plan</td>
-          <td>Doctype <code>Kelompok Tani</code> + <code>Penyuluh</code> (+ Role Penyuluh) dan <code>Farm.kelompok</code>;
-            dashboard agregasi multi-kebun &amp; broadcast tugas</td>
-          <td>Ada</td></tr>
-        <tr><td><b>Diagnosa hama/penyakit dari foto (AI)</b></td><td>Check</td>
-          <td>Provider dipilih di <b>Agriculture Settings</b> (<code>diagnosis_provider</code>, endpoint + API key
-            disimpan di server); foto gejala → label/keyakinan/rekomendasi → tersimpan di
-            <code>Pest and Disease Log</code></td>
-          <td>Ada (butuh provider)</td></tr>
+        <tr><td><b>Admin / Manajer</b></td><td>Menyiapkan master &amp; musim, memantau biaya/hasil, validasi, mengatur integrasi</td><td>Workspace, Master Data, Cost &amp; KPI, Reporting, Integration Dashboard</td></tr>
+        <tr><td><b>Penyuluh / Extension Officer</b></td><td>Mendampingi petani, mengelola kelompok tani, broadcast tugas, tindak lanjut</td><td>Kelompok Tani, Penyuluh, Activity Plan, WebGIS</td></tr>
+        <tr><td><b>Surveyor</b></td><td>Capture geotag tanaman, mencatat aktivitas lapangan</td><td>Mobile (Geotag), Field Team, WebGIS</td></tr>
+        <tr><td><b>Petani</b></td><td>Mencatat aktivitas, panen, biaya (offline); melihat jadwal &amp; cuaca</td><td>Mobile (Kebun Saya, Catat, Jadwal, Cuaca, Diagnosa)</td></tr>
+        <tr><td><b>Konsultan / Management</b></td><td>Membaca laporan &amp; memantau kinerja</td><td>Reporting, WebGIS, Farm Cost Sheet</td></tr>
       </tbody>
     </table>
 
-    <h3>15.5 Peta menu</h3>
-    <p>Sidebar Home memakai 14 section dua level. Label link berbahasa Inggris; nama DocType tetap
-      (mis. <code>Penugasan</code>, <code>Penyuluh</code>, <code>Kelompok Tani</code>).</p>
+    <h3>Izin (ringkas)</h3>
+    <ul>
+      <li><b>Surveyor</b>: menulis data lapangan (Plant Geotag, Absensi, dll).</li>
+      <li><b>Admin / Master Admin</b>: menulis &amp; validasi.</li>
+      <li><b>Konsultan / Management</b>: hanya baca.</li>
+      <li>Izin detail per doctype diatur lewat <b>Role Permission Manager</b>.</li>
+    </ul>
+
+    <h3>Membuat akun Petani (aplikasi mobile)</h3>
+    <ol class="docs-steps">
+      <li>Buat <b>User</b> baru: isi <b>email</b> + nama, lalu set password (<b>Set New Password</b>). Login di app memakai <b>email</b> ini, bukan username.</li>
+      <li>Tandai user sebagai petani dengan <b>salah satu</b>:
+        <ul>
+          <li><b>Punya kebun</b> — isi field <code>owner_user</code> pada <code>Farm</code> = user tadi; atau</li>
+          <li><b>Tanpa kebun</b> — tambahkan Role <code>Petani</code> ke user (buat Role-nya dulu bila belum ada: Role → New → <code>Petani</code>).</li>
+        </ul>
+      </li>
+      <li>Pastikan user <b>tidak</b> terhubung ke dokumen <code>Surveyor</code> (jika ada, ia dideteksi sebagai Surveyor, bukan Petani).</li>
+      <li>Login di app pakai email + password tadi. Perangkat petani <b>langsung Disetujui</b>; perangkat Surveyor baru tetap <b>Pending</b> sampai disetujui.</li>
+    </ol>
+    <p>Urutan deteksi peran: dokumen <code>Surveyor</code> diperiksa lebih dulu; bila tidak ada,
+      <code>is_petani</code> = memiliki <code>Farm.owner_user</code> <b>atau</b> Role <code>Petani</code>.</p>
+
+    <h2 id="mulai">4. Memulai: Akses &amp; Navigasi</h2>
+    <p><b>Dock</b> aplikasi berisi 3 pintu masuk:</p>
+    <table>
+      <thead><tr><th>Dock</th><th>Membuka</th></tr></thead>
+      <tbody>
+        <tr><td><b>Home</b></td><td>Workspace Agriculture Management (master &amp; transaksi) · sidebar berisi link <b>WebGIS</b></td></tr>
+        <tr><td><b>Reporting</b></td><td>Workspace Reporting (chart + 30 laporan)</td></tr>
+        <tr><td><b>Documentation</b></td><td>Halaman ini (<code>/desk/agriculture-docs</code>)</td></tr>
+      </tbody>
+    </table>
+    <p><b>WebGIS</b> dibuka dari item sidebar <b>WebGIS</b> (di grup <i>WebGIS &amp; Legal</i>, membuka tab
+      baru <code>/agriculture-management/webgis</code>). Sidebar Home berisi 14 section dua level;
+      label link berbahasa Inggris, nama DocType tetap (mis. <code>Penugasan</code>).</p>
+
     <table>
       <thead><tr><th>Section</th><th>Link</th></tr></thead>
       <tbody>
@@ -371,10 +232,428 @@
         <tr><td><b>Settings</b></td><td>Agriculture Settings</td></tr>
       </tbody>
     </table>
-    <p>Mobile tetap: Petani (Kebun Saya, Catat Aktivitas/Panen/Biaya, Jadwal, Cuaca, Diagnosa) dan
-      Penyuluh (dashboard kelompok + broadcast).</p>
 
-    <h2 id="api">16. Akses API untuk Mobile &amp; Device Pihak Ketiga</h2>
+    <div class="docs-callout tip"><b>Quick Start 10 menit</b>
+      <ol class="docs-steps">
+        <li>Isi <b>Master Data</b> minimum: Farm, Farm Plot, Crop, Crop Season.</li>
+        <li>Buat <b>Planting Record</b> per petak.</li>
+        <li>Catat satu <b>Farm Activity</b> (atau lewat mobile) dan satu <b>Harvest Record</b>.</li>
+        <li>Buka <b>WebGIS</b> untuk melihat titik; buka <b>Reporting</b> untuk melihat rekap.</li>
+      </ol>
+    </div>
+
+    <!-- ===================== B · FITUR ===================== -->
+
+    <h2 id="master">5. Master Data &amp; Referensi</h2>
+    <p>Data referensi disiapkan sekali di awal, lalu dipakai seluruh transaksi. Tanpa master ini,
+      transaksi tidak bisa dibuat.</p>
+    <table>
+      <thead><tr><th>Doctype</th><th>Fungsi</th><th>Field penting</th></tr></thead>
+      <tbody>
+        <tr><td><b>Farm</b></td><td>Kebun/estate (unit utama)</td><td>farm_name, farm_code, owner, total_area, farm_type, status, province/location, boundary/bbox, perizinan</td></tr>
+        <tr><td><b>Farm Plot</b></td><td>Plot/lahan di dalam kebun</td><td>plot_name, farm, area, plot_status, irrigation_type, target_plants, boundary/bbox</td></tr>
+        <tr><td><b>Crop</b></td><td>Komoditas (mis. Semangka, Melon)</td><td>crop_name, crop_category, growth_duration, expected_yield, yield_unit, growth stage, rekomendasi pupuk</td></tr>
+        <tr><td><b>Crop Category</b></td><td>Kategori komoditas</td><td>category_name</td></tr>
+        <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>farm, year, season_type, start/end, status, budget, target_plants, progress_percent</td></tr>
+        <tr><td><b>Soil Type</b></td><td>Jenis tanah</td><td>soil_type_name, texture, pH, organic matter</td></tr>
+        <tr><td><b>Farm Worker</b></td><td>Tenaga kerja</td><td>worker_name/code, worker_type, daily_wage_rate, hourly/overtime, assigned_farm, skill, status</td></tr>
+        <tr><td><b>Farm Equipment</b></td><td>Alat berat/mesin</td><td>equipment_name/code, category, purchase_value, status, fuel_type, total_usage_hours, maintenance_interval</td></tr>
+        <tr><td><b>Equipment Category</b></td><td>Kategori alat</td><td>equipment_category</td></tr>
+        <tr><td><b>Farm Input</b></td><td>Bahan input (benih/pupuk/pestisida)</td><td>input_name/code, input_category, input_type, unit_price, default_uom, min_stock, erpnext_item</td></tr>
+        <tr><td><b>Farm Input Category</b></td><td>Kategori input</td><td>category_name, input_type</td></tr>
+        <tr><td><b>Farm Activity Type</b></td><td>Jenis aktivitas lapangan</td><td>activity_name, activity_category, requires_input/equipment</td></tr>
+        <tr><td><b>Harvest Grade</b></td><td>Kelas mutu panen</td><td>grade_name/code, price_multiplier</td></tr>
+        <tr><td><b>Penyuluh</b> (Extension Officer)</td><td>Petugas pendamping/penyuluh</td><td>nama, user, status, wilayah, telepon</td></tr>
+        <tr><td><b>Kelompok Tani</b> (Farmer Group)</td><td>Kelompok tani/koperasi</td><td>nama, ketua, penyuluh, status, wilayah</td></tr>
+        <tr><td><b>Perizinan</b></td><td>Legalitas lahan/perizinan</td><td>nomor_sk, tanggal, jenis, entitas, luas_ha, file</td></tr>
+        <tr><td><b>Agriculture Settings</b></td><td>Pengaturan default</td><td>default_farm, default_yield_unit, low_stock_pct, enable_weather/soil_test, integrasi</td></tr>
+      </tbody>
+    </table>
+    <div class="docs-callout note"><b>Catatan</b> Farm &amp; Farm Plot muncul di section <b>Mapping &amp; Area</b>;
+      sisanya di section <b>Master Data</b>. <code>Farm Input.erpnext_item</code> dan
+      <code>Crop.erpnext_item</code> hanya perlu diisi bila Anda memakai integrasi ERPNext.</div>
+
+    <h2 id="rencana">6. Perencanaan</h2>
+
+    <h4>Crop Season</h4>
+    <p class="docs-meta">Plan · Admin/Manajer</p>
+    <p>Satu musim per kebun: pilih <code>farm</code>, tahun, tipe musim, tanggal mulai/selesai, status,
+      budget, dan target tanaman. Progres (target vs realisasi) dipakai untuk pemantauan.</p>
+
+    <h4>Planting Record</h4>
+    <p class="docs-meta">Plan · Admin/Penyuluh</p>
+    <ul>
+      <li>Catat penanaman per <b>plot</b>, <b>crop</b>, dan <b>season</b>.</li>
+      <li>Field: tanggal tanam, sumber benih, area tanam, metode (Direct Seeding/Transplanting/Vegetative/Hydroponic), kepadatan, estimasi yield, tanggal estimasi panen, jumlah benih.</li>
+      <li>Saat dibuat, status plot menjadi <b>Planted</b>; pembatalan mengembalikan ke <b>Available</b>.</li>
+    </ul>
+
+    <h4>Production Plan · Yield Forecast · Harvest Schedule</h4>
+    <p class="docs-meta">Plan · Admin/Manajer</p>
+    <ul>
+      <li><b>Production Plan</b>: target hasil per petak (<code>Production Plan Item</code>) per musim; status Draft/Approved/Completed.</li>
+      <li><b>Yield Forecast</b>: perkiraan hasil per <code>Planting Record</code> (metode Historical/Expert/Model + keyakinan).</li>
+      <li><b>Harvest Schedule</b>: jadwal &amp; jendela panen per planting (status Planned/Confirmed/Done).</li>
+      <li>Bandingkan target vs realisasi di laporan <b>Production Variance</b> (lihat bagian <a href="#laporan" data-target="laporan">Membaca Laporan</a>).</li>
+    </ul>
+
+    <h4>Agronomy plan &amp; Activity Plan</h4>
+    <p class="docs-meta">Plan · Admin/Penyuluh</p>
+    <ul>
+      <li><b>Crop Nutrient Plan</b> &amp; <b>Crop Treatment Plan</b>: rencana pemupukan/nutrisi dan penanganan hama/penyakit (bisa berbasis Soil Test).</li>
+      <li><b>Activity Plan</b> (DocType <code>Rencana Kegiatan</code>): tugas per petak di kalender; petani melihat di HP dan menerima pengingat H-1.</li>
+      <li><b>Weather &amp; Advisory</b>: prakiraan cuaca + rekomendasi risiko (mis. hujan → tunda semprot). Provider diatur di Agriculture Settings.</li>
+    </ul>
+
+    <h2 id="lapangan">7. Pelaksanaan Lapangan</h2>
+
+    <h4>Field Team — Surveyor, Surveyor Assignment, Device</h4>
+    <p class="docs-meta">Do · Admin</p>
+    <ul>
+      <li><b>Surveyor</b>: master orang lapangan (nama, user, status, device_id).</li>
+      <li><b>Surveyor Assignment</b> (DocType <code>Penugasan</code>): penugasan surveyor ke farm/wilayah/periode; dipakai mobile untuk tahu kebun aktif.</li>
+      <li><b>Device</b>: pendaftaran &amp; persetujuan perangkat (approved/pending/blocked).</li>
+    </ul>
+
+    <h4>Farm Activity</h4>
+    <p class="docs-meta">Do · Petani/Surveyor</p>
+    <ul>
+      <li>Aktivitas harian per kebun/plot/penanaman/musim dengan tipe (olah lahan, tanam, pupuk, semprot, irigasi, penyiangan, panen, pascapanen).</li>
+      <li>Child: <b>Activity Worker</b> (peran, jam, upah, lembur), <b>Activity Input</b> (bahan, jumlah, tarif), <b>Activity Equipment</b> (jam pakai, BBM, biaya).</li>
+      <li>Sistem menjumlahkan biaya tenaga/input/alat; submit membuat stok keluar &amp; menambah jam pakai alat.</li>
+    </ul>
+
+    <h4>Labor Attendance</h4>
+    <p class="docs-meta">Do · Admin/Penyuluh</p>
+    <ul>
+      <li>Absensi per pekerja per tanggal (cek in/out, jam kerja, status Present/Absent/Half Day/Permit/Sick).</li>
+      <li>Upah reguler + lembur, tunjangan transport/makan, net pay. Duplikasi per pekerja+tanggal dicegah.</li>
+    </ul>
+
+    <h4>Input, Stok &amp; Pembelian</h4>
+    <p class="docs-meta">Do · Admin</p>
+    <table>
+      <thead><tr><th>Doctype</th><th>Fungsi</th></tr></thead>
+      <tbody>
+        <tr><td><b>Input Stock Record</b></td><td>Mutasi stok: In (Purchase/Transfer), Out (Activity/Disposal), Adjustment; referensi dokumen sumber, batch, expiry, saldo setelah</td></tr>
+        <tr><td><b>Input Stock Balance</b></td><td>Saldo stok per kebun+item, min stok, status (Normal/Low/Out of Stock)</td></tr>
+        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk</td></tr>
+      </tbody>
+    </table>
+    <p>Submit <b>Farm Activity</b> memvalidasi kecukupan stok; jika kurang, sistem menolak dengan nama item &amp; jumlah.</p>
+
+    <h4>Alat &amp; Pemeliharaan</h4>
+    <p class="docs-meta">Do · Admin</p>
+    <ul>
+      <li><b>Farm Equipment</b>: master alat (kategori, nilai, status, jam pakai, interval servis).</li>
+      <li><b>Equipment Maintenance</b>: tipe (Preventive/Corrective/Emergency/Inspection), jadwal, teknisi, biaya jasa, <b>Maintenance Part</b> (spare part), status, tautan ke farm/activity.</li>
+    </ul>
+
+    <h4>Irigasi &amp; Hama</h4>
+    <p class="docs-meta">Do · Petani/Surveyor</p>
+    <ul>
+      <li><b>Irrigation Log</b>: irigasi per plot/penanaman (durasi, volume, metode, sumber air, kelembapan).</li>
+      <li><b>Pest and Disease Log</b>: catatan hama/penyakit lapangan; bisa diisi dari Diagnosa AI di mobile.</li>
+    </ul>
+
+    <h4>Farm Expense</h4>
+    <p class="docs-meta">Do · Admin</p>
+    <ul>
+      <li>Biaya overhead (Land Rent, Electricity, Water Fee, Tax, Insurance, Transport, Miscellaneous) + pajak &amp; total.</li>
+      <li>Dari mobile: “Catat Biaya” (tanggal, kategori, jumlah, keterangan, foto struk).</li>
+    </ul>
+
+    <h4>Cost Sheet &amp; KPI</h4>
+    <p class="docs-meta">Check · Admin/Manajer</p>
+    <ul>
+      <li><b>Farm Cost Sheet</b> mengagregasi biaya tenaga, input, alat, pemeliharaan, overhead, serta revenue/yield.</li>
+      <li>KPI otomatis: total cost, <code>cost_per_ha</code>, <code>cost_per_kg</code>, gross profit, profit margin, ROI.</li>
+      <li>Tombol <b>Refresh Data</b> menarik ulang angka dari dokumen sumber.</li>
+    </ul>
+
+    <h2 id="agronomi">8. Agronomi &amp; Pemantauan</h2>
+    <p>Fase <b>Check</b> untuk tanaman: mengamati pertumbuhan, kondisi tanah, dan kesehatan tanaman.</p>
+    <table>
+      <thead><tr><th>Doctype</th><th>Fungsi</th><th>Field kunci</th></tr></thead>
+      <tbody>
+        <tr><td><b>Crop Observation</b></td><td>Observasi pertumbuhan per planting</td><td>planting_record, observation_date, growth_stage, plant_height_cm, leaf_count, condition, foto, lat/lon</td></tr>
+        <tr><td><b>Soil Test</b></td><td>Hasil uji/analisis tanah</td><td>farm, farm_plot, test_date, sample_id, lab_name, pH, N, P, K, organic_matter, cec, moisture, texture</td></tr>
+        <tr><td><b>Plant Health Assessment</b></td><td>Penilaian kesehatan/gejala</td><td>planting_record, assessment_date, health_status, health_score, pest/disease_present, symptoms, foto</td></tr>
+        <tr><td><b>Crop Nutrient Plan</b></td><td>Rencana pemupukan/nutrisi</td><td>planting_record, plan_date, basis, soil_test, status, <code>Crop Nutrient Plan Item</code></td></tr>
+        <tr><td><b>Crop Treatment Plan</b></td><td>Rencana penanganan hama/penyakit</td><td>planting_record, plan_date, target, problem, severity, status, <code>Crop Treatment Plan Item</code></td></tr>
+      </tbody>
+    </table>
+    <div class="docs-callout tip"><b>Diagnosa AI</b> Provider dipilih di <b>Agriculture Settings</b>
+      (<code>diagnosis_provider</code>, endpoint + API key disimpan di server). Foto gejala →
+      label/keyakinan/rekomendasi → tersimpan di <code>Pest and Disease Log</code>.</div>
+
+    <h2 id="panen">9. Panen, Pasca-Panen &amp; Penjualan</h2>
+
+    <h4>Harvest Record</h4>
+    <p class="docs-meta">Act · Petani/Surveyor</p>
+    <ul>
+      <li>Per penanaman/plot/crop/season; tanggal panen, status (Draft/Submitted/Available/Sold/Waste).</li>
+      <li><b>Harvest Line</b> per grade: gross/tare/net, unit, harga pasar, tujuan (Storage/Market/Processor/Export/Waste).</li>
+      <li>Total berat bersih, nilai, estimasi, dan variance.</li>
+    </ul>
+
+    <h4>Post-Harvest &amp; Traceability</h4>
+    <p class="docs-meta">Act · Admin</p>
+    <figure class="docs-diagram">
+      <svg viewBox="0 0 760 170" role="img" aria-label="Alur traceability dari panen sampai produk">
+        <defs><marker id="trc-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#6b7280"/></marker></defs>
+        <rect x="8" y="46" width="112" height="60" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
+        <text x="64" y="72" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">Harvest</text>
+        <text x="64" y="90" text-anchor="middle" font-size="10" fill="#374151">Record</text>
+        <rect x="136" y="46" width="112" height="60" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
+        <text x="192" y="72" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">Post Harvest</text>
+        <text x="192" y="90" text-anchor="middle" font-size="10" fill="#374151">Batch (trace_code)</text>
+        <rect x="264" y="46" width="112" height="60" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+        <text x="320" y="72" text-anchor="middle" font-size="12" fill="#1e40af" font-weight="700">Quality</text>
+        <text x="320" y="90" text-anchor="middle" font-size="10" fill="#374151">Inspection</text>
+        <rect x="392" y="46" width="112" height="60" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+        <text x="448" y="72" text-anchor="middle" font-size="12" fill="#1e40af" font-weight="700">Packaging</text>
+        <text x="448" y="90" text-anchor="middle" font-size="10" fill="#374151">Record</text>
+        <rect x="520" y="46" width="112" height="60" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+        <text x="576" y="72" text-anchor="middle" font-size="12" fill="#92400e" font-weight="700">Storage</text>
+        <text x="576" y="90" text-anchor="middle" font-size="10" fill="#374151">Movement</text>
+        <rect x="648" y="46" width="104" height="60" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+        <text x="700" y="72" text-anchor="middle" font-size="12" fill="#991b1b" font-weight="700">Traceability</text>
+        <text x="700" y="90" text-anchor="middle" font-size="10" fill="#374151">Report/API</text>
+        <line x1="120" y1="76" x2="134" y2="76" stroke="#6b7280" stroke-width="1.5" marker-end="url(#trc-arrow)"/>
+        <line x1="248" y1="76" x2="262" y2="76" stroke="#6b7280" stroke-width="1.5" marker-end="url(#trc-arrow)"/>
+        <line x1="376" y1="76" x2="390" y2="76" stroke="#6b7280" stroke-width="1.5" marker-end="url(#trc-arrow)"/>
+        <line x1="504" y1="76" x2="518" y2="76" stroke="#6b7280" stroke-width="1.5" marker-end="url(#trc-arrow)"/>
+        <line x1="632" y1="76" x2="646" y2="76" stroke="#6b7280" stroke-width="1.5" marker-end="url(#trc-arrow)"/>
+      </svg>
+      <figcaption>Rantai asal-usul: dari catatan panen sampai batch, mutu, kemasan, gudang, dan laporan/API traceability.</figcaption>
+    </figure>
+    <ul>
+      <li><b>Post Harvest Batch</b>: lot hasil panen dengan <code>trace_code</code> otomatis (TRC-…), mewarisi farm/plot/crop/season, kuantitas, grade, dan lokasi simpan.</li>
+      <li><b>Harvest Quality Inspection</b>: mutu/grading per batch (moisture, defects, foreign matter, grade, result).</li>
+      <li><b>Packaging Record</b> (+ <code>Packaging Item</code>): pengemasan batch; total kemasan/qty dihitung otomatis.</li>
+      <li><b>Storage Location</b> &amp; <b>Storage Movement</b>: master gudang dan log In/Out/Transfer.</li>
+      <li><b>Product Traceability</b>: report + API (<code>get_traceability</code>) untuk QR/mobile. Storage Movement bersifat logistik — bukan ledger stok; valuasi tetap di ERPNext.</li>
+    </ul>
+
+    <h4>Farm Sales Order</h4>
+    <p class="docs-meta">Act · Admin</p>
+    <ul>
+      <li>Penjualan hasil: customer, tanggal order/pengiriman, status, pembayaran.</li>
+      <li><b>Farm Sales Line</b>: harvest record, crop, grade, qty, unit, harga.</li>
+    </ul>
+
+    <!-- ===================== C · MELIHAT / MEMBACA ===================== -->
+
+    <h2 id="laporan">10. Cara Membaca Laporan</h2>
+    <p>Semua laporan dibuka dari shell <b>Reporting</b> (item dock <b>Reporting</b>). Workspace Reporting
+      menampilkan <b>chart lebih dulu</b> (Panen per Kebun, Pendapatan per Kebun, Biaya per Kebun,
+      Status Validasi Tanaman, Luas Kebun per Status), lalu kartu <b>Laporan</b> yang dikelompokkan
+      menjadi 9 grup.</p>
+
+    <h3>Anatomi satu halaman laporan</h3>
+    <ol class="docs-steps">
+      <li><b>Filter</b> di atas: biasanya Farm/Plot/Crop/Season/Periode. Pilih sesempit mungkin agar angka fokus.</li>
+      <li><b>Include Draft</b> aktif secara default — data draft (termasuk data demo) ikut tampil. Matikan untuk hanya data submitted.</li>
+      <li><b>Kolom</b> = ukuran utama. Angka <i>per ha</i> atau <i>per kg</i> berguna untuk membandingkan antar petak berukuran beda.</li>
+      <li><b>Chart</b> (bila ada) membandingkan seri, mis. target vs realisasi.</li>
+      <li><b>Export</b> ke Excel/CSV/PDF lewat menu di kanan atas; gunakan untuk rapat/klien.</li>
+    </ol>
+
+    <div class="docs-callout note"><b>Tips membaca</b>
+      <ul>
+        <li>Mulai dari <b>Executive</b> (Farm Management Summary, Farm Profitability) untuk gambaran besar, baru masuk detail.</li>
+        <li>Bandingkan <b>target vs realisasi</b> di Production Variance / Crop Season Progress.</li>
+        <li>Cek anomali biaya lewat Cost Breakdown / Cost per Ha Kg Trend sebelum menyimpulkan profitabilitas.</li>
+      </ul>
+    </div>
+
+    <table>
+      <thead><tr><th>Grup</th><th>Laporan</th></tr></thead>
+      <tbody>
+        <tr><td><b>Executive</b></td><td>Farm Management Summary · Cost Breakdown Analysis · Budget vs Actual · Cost per Ha Kg Trend · Farm Profitability</td></tr>
+        <tr><td><b>Production</b></td><td>Harvest Summary Report · Crop Yield Analysis · Planting Register · Harvest Grade Quality · Land Utilization · Crop Season Progress</td></tr>
+        <tr><td><b>Finance</b></td><td>Sales Revenue Report · Sales by Customer Crop · AR Payment Status · Farm Expense Recap · Procurement Register</td></tr>
+        <tr><td><b>Labor</b></td><td>Labor Cost Recap · Worker Productivity</td></tr>
+        <tr><td><b>Inventory</b></td><td>Input Stock Balance Report · Stock Movement Ledger · Input Consumption vs Stock · Input Usage and Cost</td></tr>
+        <tr><td><b>Equipment</b></td><td>Equipment Utilization · Equipment Maintenance History</td></tr>
+        <tr><td><b>Field Operations</b></td><td>Farm Activity Cost · Irrigation Summary</td></tr>
+        <tr><td><b>WebGIS</b></td><td>Plant Geotag Validation</td></tr>
+        <tr><td><b>Master</b></td><td>Farm and Plot Master · Perizinan Register</td></tr>
+      </tbody>
+    </table>
+    <p>Laporan khas modul ini juga muncul di sidebar sesuai konteksnya: <b>Production Variance</b>
+      (di Production Planning) dan <b>Product Traceability</b> (di Post-Harvest &amp; Traceability).</p>
+
+    <h2 id="webgis">11. WebGIS &amp; Peta Publik</h2>
+    <h4>Layer</h4>
+    <ul>
+      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Titik Tanam (Plant Geotag)</b>, <b>Aktivitas Lapangan</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>, <b>Waypoint</b>, <b>Perangkat</b>, <b>Posisi Surveyor (live)</b>.</li>
+      <li>Aktivitas &amp; panen tampil di koordinat aslinya bila ada, atau di pusat plot.</li>
+      <li>Kontrol: visibilitas, opasitas, legenda (juga mengambang di kanan peta), Zoom ke layer; basemap OSM/Satelit/Kosong; ukur jarak/luas; kursor koordinat; lokasi saya; layar penuh; reset.</li>
+    </ul>
+    <h4>Filter &amp; waktu</h4>
+    <p>Cari Farm, pilih Farm, Status farm, Kondisi, Validasi, Crop, Provinsi, Lokasi, serta <b>rentang tanggal</b> (aktivitas/panen/tanam). Scope Farm/Provinsi/Lokasi berlaku ke semua layer ber-farm.</p>
+    <h4>Penugasan dari peta</h4>
+    <p>Pilih <b>Farm</b> → <b>Buat Penugasan</b>: pilih surveyor, wilayah, periode; tersimpan sebagai dokumen <code>Penugasan</code>.</p>
+    <h4>Analitik (choropleth)</h4>
+    <p>Pilih metrik <b>hasil panen</b>, <b>biaya per ha</b>, atau <b>progres tanaman</b> → batas plot diwarnai gradasi beserta legenda.</p>
+    <h4>Geofence surveyor</h4>
+    <p>Tombol <b>Geofence</b> memeriksa posisi terakhir surveyor aktif terhadap batas kebun penugasannya; peringatan muncul bila berada di luar area.</p>
+    <h4>Bagikan tampilan</h4>
+    <p><b>Salin tautan</b> menyimpan filter, rentang tanggal, dan layer aktif ke URL — bisa dikirim ke rekan.</p>
+    <h4>Ekspor &amp; cetak</h4>
+    <p>Unduh <b>PNG</b> peta, <b>GeoJSON</b>, <b>CSV</b> dari layer yang tampil, atau <b>Cetak</b> (layout dengan judul, tanggal, legenda, arah utara).</p>
+    <h4>Editor batas</h4>
+    <p>Pilih Farm Plot → <b>Edit batas plot</b>: klik peta / rekam GPS untuk menambah titik, Undo, lalu Simpan. Server memvalidasi polygon dan memberi peringatan tumpang tindih (non-blocking); hak tulis Admin/Master Admin.</p>
+    <h4>Kualitas data</h4>
+    <p>Dialog <b>Periksa kualitas data</b>: jumlah &amp; daftar <b>perlu review</b>, <b>tanaman di luar plot</b>, dan <b>plot tanpa tanaman</b>; role review bisa <b>setujui/tolak massal</b>.</p>
+    <h4>Detail &amp; Validasi</h4>
+    <p>Klik fitur → panel Data menampilkan detail (label manusiawi: kode tanaman, nama plot/crop/kebun). Untuk Titik Tanam, role review dapat <b>Setujui/Tolak</b>.</p>
+    <h4>Share WebGIS</h4>
+    <p>Buat tautan publik read-only (<code>Share WebGIS</code>): token, judul, layer aktif, bbox, kedaluwarsa. URL: <code>/share/&lt;token&gt;</code>.</p>
+    <h4>Export Job</h4>
+    <p>Ekspor geospasial (Shapefile/File GDB/GeoPDF) per kebun + periode; status &amp; unduhan.</p>
+    <h4>Lapangan</h4>
+    <p><b>Surveyor</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b> (Surveyor Assignment), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
+
+    <h2 id="mobile">12. Aplikasi Mobile</h2>
+    <p>Satu aplikasi Expo dipakai di HP masing-masing orang lapangan; beranda berbeda per peran.
+      Mobile bekerja <b>offline-first</b>: data disimpan lokal, lalu dikirim lewat antrean <b>outbox</b>
+      saat ada jaringan.</p>
+
+    <figure class="docs-diagram">
+      <svg viewBox="0 0 760 150" role="img" aria-label="Alur data mobile offline ke server lalu ke peta dan laporan">
+        <defs><marker id="flow-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#6b7280"/></marker></defs>
+        <rect x="8" y="44" width="128" height="60" rx="8" fill="#f0fdf4" stroke="#bbf7d0"/>
+        <text x="72" y="70" text-anchor="middle" font-size="12" fill="#166534" font-weight="700">Mobile</text>
+        <text x="72" y="88" text-anchor="middle" font-size="10" fill="#374151">offline (outbox)</text>
+        <rect x="166" y="44" width="128" height="60" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+        <text x="230" y="70" text-anchor="middle" font-size="12" fill="#1e40af" font-weight="700">Sync</text>
+        <text x="230" y="88" text-anchor="middle" font-size="10" fill="#374151">sync_batch / upload</text>
+        <rect x="324" y="44" width="128" height="60" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="388" y="70" text-anchor="middle" font-size="12" fill="#3730a3" font-weight="700">Server</text>
+        <text x="388" y="88" text-anchor="middle" font-size="10" fill="#374151">dokumen pertanian</text>
+        <rect x="482" y="44" width="128" height="60" rx="8" fill="#fffbeb" stroke="#fde68a"/>
+        <text x="546" y="70" text-anchor="middle" font-size="12" fill="#92400e" font-weight="700">WebGIS / Report</text>
+        <text x="546" y="88" text-anchor="middle" font-size="10" fill="#374151">peta &amp; laporan</text>
+        <rect x="640" y="44" width="112" height="60" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+        <text x="696" y="70" text-anchor="middle" font-size="12" fill="#991b1b" font-weight="700">Integration</text>
+        <text x="696" y="88" text-anchor="middle" font-size="10" fill="#374151">ERPNext/GreenCore</text>
+        <line x1="136" y1="74" x2="164" y2="74" stroke="#6b7280" stroke-width="1.5" marker-end="url(#flow-arrow)"/>
+        <line x1="294" y1="74" x2="322" y2="74" stroke="#6b7280" stroke-width="1.5" marker-end="url(#flow-arrow)"/>
+        <line x1="452" y1="74" x2="480" y2="74" stroke="#6b7280" stroke-width="1.5" marker-end="url(#flow-arrow)"/>
+        <line x1="610" y1="74" x2="638" y2="74" stroke="#6b7280" stroke-width="1.5" marker-end="url(#flow-arrow)"/>
+      </svg>
+      <figcaption>Dari HP (offline) → sync → dokumen server → WebGIS/laporan → integrasi.</figcaption>
+    </figure>
+
+    <ul>
+      <li><b>Login dulu</b>: app langsung membuka Login; isi <b>URL server</b> lewat baris <b>Server · Atur</b> (tersimpan di secure storage, bisa diubah kapan saja).</li>
+      <li><b>Login</b> (email/password) mendaftarkan <b>device id</b>. Device surveyor menunggu persetujuan admin; device petani langsung disetujui.</li>
+      <li><b>Surveyor</b>: peta + penugasan, tangkap geotag tanaman (watermark) → antrean lokal → sinkron → titik muncul di layer <b>Titik Tanam</b>.</li>
+      <li><b>Petani</b>: “Kebun Saya” (kebun/plot/musim miliknya), catat aktivitas &amp; panen offline, lalu sinkron.</li>
+      <li>Idempoten per <code>client_uuid</code>; upload foto per potongan (resumable).</li>
+    </ul>
+
+    <h3>Data yang disimpan di aplikasi mobile</h3>
+    <table>
+      <thead><tr><th>Layar</th><th>Data inti</th><th>Doctype server</th></tr></thead>
+      <tbody>
+        <tr><td><b>Geotag Tanaman</b></td><td>foto + koordinat + akurasi + watermark</td><td><code>Plant Geotag</code> + <code>Foto Tanaman</code></td></tr>
+        <tr><td><b>Catat Kegiatan</b></td><td>jenis, tanggal, petak, catatan, foto; tenaga (pekerja, jam); input (item, jumlah, satuan)</td><td><code>Farm Activity</code> + <code>Activity Worker/Input/Equipment</code></td></tr>
+        <tr><td><b>Catat Panen</b></td><td>tanggal, petak, grade + berat kotor/tara/bersih, harga, foto</td><td><code>Harvest Record</code> + <code>Harvest Line</code></td></tr>
+        <tr><td><b>Catat Biaya</b></td><td>tanggal, kategori, jumlah, keterangan, foto struk</td><td><code>Farm Expense</code></td></tr>
+        <tr><td><b>Lapor Hama/Penyakit</b></td><td>tanggal, petak, jenis, tingkat serangan, foto gejala, catatan; hasil AI (label/keyakinan/rekomendasi)</td><td><code>Pest and Disease Log</code></td></tr>
+      </tbody>
+    </table>
+    <p>Master yang wajib ikut di bundel offline: <code>farm</code>, <code>plot</code>, <code>crop</code>,
+      <code>crop season</code>, <code>planting record</code>, <code>activity type</code>, <code>worker</code>,
+      <code>input</code>, <code>harvest grade</code>, <code>unit</code>.</p>
+
+    <!-- ===================== D · INTEGRASI / ADMIN ===================== -->
+
+    <h2 id="integrasi">13. Integrasi ERPNext &amp; GreenCore</h2>
+    <p>Integrasi bersifat <b>konfigurasi</b>, bukan kode: semua diatur di <b>Agriculture Settings →
+      Integration &amp; Automation</b> dan dokumen <b>Integration Configuration</b>. Prinsipnya
+      <b>non-blocking</b> (submit tidak menunggu API), <b>idempoten</b>, <b>retry</b>, dan
+      <b>tercatat</b>.</p>
+
+    <figure class="docs-diagram">
+      <svg viewBox="0 0 760 150" role="img" aria-label="Alur data Agriculture ke ERPNext dan GreenCore">
+        <defs><marker id="int-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#6b7280"/></marker>
+          <marker id="int-arrow-start" markerWidth="10" markerHeight="10" refX="2" refY="3" orient="auto"><path d="M8,0 L0,3 L8,6 z" fill="#6b7280"/></marker></defs>
+        <rect x="20" y="44" width="200" height="62" rx="10" fill="#047857"/>
+        <text x="120" y="70" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="700">Agriculture</text>
+        <text x="120" y="88" text-anchor="middle" font-size="11" fill="#d1fae5">dokumen operasional</text>
+        <rect x="300" y="44" width="180" height="62" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+        <text x="390" y="70" text-anchor="middle" font-size="13" fill="#3730a3" font-weight="700">Integration Engine</text>
+        <text x="390" y="88" text-anchor="middle" font-size="11" fill="#4338ca">rule · queue · log</text>
+        <rect x="540" y="16" width="200" height="52" rx="10" fill="#f5f3ff" stroke="#ddd6fe"/>
+        <text x="640" y="40" text-anchor="middle" font-size="12" fill="#5b21b6" font-weight="700">ERPNext</text>
+        <text x="640" y="56" text-anchor="middle" font-size="10" fill="#6d28d9">PO · SO/Invoice · Stock · Asset</text>
+        <rect x="540" y="82" width="200" height="52" rx="10" fill="#fef2f2" stroke="#fecaca"/>
+        <text x="640" y="106" text-anchor="middle" font-size="12" fill="#991b1b" font-weight="700">GreenCore</text>
+        <text x="640" y="122" text-anchor="middle" font-size="10" fill="#b91c1c">risk · compliance · ESG</text>
+        <line x1="220" y1="75" x2="298" y2="75" stroke="#6b7280" stroke-width="1.5" marker-end="url(#int-arrow)" marker-start="url(#int-arrow-start)"/>
+        <line x1="480" y1="60" x2="538" y2="42" stroke="#6b7280" stroke-width="1.5" marker-end="url(#int-arrow)" marker-start="url(#int-arrow-start)"/>
+        <line x1="480" y1="90" x2="538" y2="108" stroke="#6b7280" stroke-width="1.5" marker-end="url(#int-arrow)" marker-start="url(#int-arrow-start)"/>
+      </svg>
+      <figcaption>Dokumen Agriculture dipetakan ke ERPNext/GreenCore lewat rule; arah bisa push dan pull.</figcaption>
+    </figure>
+
+    <h3>DocType &amp; mode</h3>
+    <table>
+      <thead><tr><th>DocType</th><th>Peran</th></tr></thead>
+      <tbody>
+        <tr><td><code>Integration Configuration</code></td><td>1 rule: provider, source/target, trigger, execution mode, mapping, params</td></tr>
+        <tr><td><code>Integration Field Mapping</code></td><td>child: <code>source_field → target_field</code>, transform, mandatory, default</td></tr>
+        <tr><td><code>Integration Log</code></td><td>riwayat eksekusi (status, error, correlation_id)</td></tr>
+        <tr><td><code>Integration Queue</code></td><td>antrean async + <code>idempotency_key</code> + retry</td></tr>
+        <tr><td><code>External Reference Mapping</code></td><td>relasi source↔target (cegah dobel)</td></tr>
+      </tbody>
+    </table>
+    <p>Execution mode per rule: <b>Manual</b> (tombol), <b>Automatic</b> (on submit), <b>Approval Required</b>,
+      atau <b>Scheduled</b>. Koneksi ERPNext: <b>Local</b> (satu site) atau <b>API Key</b>; GreenCore:
+      Local / API Key / Token. Target dibuat <b>Draft</b> kecuali rule <code>auto_submit</code> tanpa approval.</p>
+
+    <h3>Handler ERPNext yang didukung</h3>
+    <table>
+      <thead><tr><th>Source</th><th>Target</th><th>Parameters</th></tr></thead>
+      <tbody>
+        <tr><td>Farm Purchase Order</td><td>Purchase Order / Material Request</td><td><code>workflow</code>, <code>create_po_too</code></td></tr>
+        <tr><td>Farm Sales Order</td><td>Sales Order</td><td>—</td></tr>
+        <tr><td>Farm Sales Order</td><td>Sales Invoice</td><td>— (mengacu ke Sales Order bila ada)</td></tr>
+        <tr><td>Farm Expense</td><td>Journal Entry</td><td><code>expense_account</code>, <code>credit_account</code>, <code>cost_center?</code></td></tr>
+        <tr><td>Input Stock Record</td><td>Stock Entry</td><td><code>warehouse</code>, <code>stock_entry_type?</code></td></tr>
+        <tr><td>Farm Equipment</td><td>Asset</td><td><code>item_code</code>, <code>location</code>, <code>asset_category?</code></td></tr>
+      </tbody>
+    </table>
+    <p>Mapping baris: <b>PO → <code>Farm Input.erpnext_item</code></b>, <b>Sales → <code>Crop.erpnext_item</code></b>.
+      UOM otomatis fallback. Satu sumber boleh punya beberapa rule (mis. Sales Order lalu Sales Invoice).</p>
+
+    <h3>Contoh: Farm Purchase Order → Purchase Order</h3>
+    <ol class="docs-steps">
+      <li>Aktifkan <code>enable_integrations</code>, set <code>integration_mode</code> = Automatic (atau Hybrid), isi Default Company/Warehouse ERPNext.</li>
+      <li>Aktifkan <code>enable_erpnext_integration</code>, klik <b>Test ERPNext</b>.</li>
+      <li>Buat <b>Integration Configuration</b>: provider <code>ERPNext</code>, source <code>Farm Purchase Order</code>, target <code>Purchase Order</code>, <code>parameters = {"workflow":"purchase_order"}</code>.</li>
+      <li>Isi <code>erpnext_item</code> pada setiap <b>Farm Input</b> yang dipakai.</li>
+      <li>Jalankan: <b>Integration Dashboard → Sync Now</b>, atau submit dokumen (bila Automatic).</li>
+    </ol>
+
+    <h3>Prinsip &amp; operasional</h3>
+    <ul>
+      <li><b>Idempoten</b>: <code>idempotency_key</code> (rule+doctype+doc+operation) + External Reference; rule yang sama tidak mengeksekusi dokumen yang sama dua kali.</li>
+      <li><b>Retry</b>: gagal → diulang sesuai <code>max_retry_attempts</code>/<code>retry_interval</code>; habis → <code>Dead</code>.</li>
+      <li><b>Security</b>: kredensial di field Password (tidak dikembalikan API); konfigurasi hanya System Manager/Master Admin; eksekusi hanya dari server.</li>
+      <li><b>Scheduler</b>: hourly <code>process_due_queue</code>; daily <code>retry_failed</code>, <code>run_scheduled_rules</code>.</li>
+    </ul>
+
+    <div class="docs-callout tip"><b>Integration Dashboard</b> — <code>/desk/integration-dashboard</code>:
+      status koneksi, jumlah rule, antrean, sukses/gagal, external references, error terbaru, dan tombol
+      <b>Test ERPNext / Test GreenCore / Sync Now / Retry Failed / Buka Settings / Lihat Log</b>.</div>
+
+    <h2 id="api">14. API untuk Pihak Ketiga</h2>
     <p>Implementasi API lapangan berada di modul <code>agriculture_management.field_api.api.*</code>.
       Nama publik yang disarankan untuk integrasi baru adalah <b><code>field_api.api.*</code></b>;
       nama lama <b><code>geotag_das.api.*</code></b> tetap dialias agar klien yang sudah terpasang tidak putus.
@@ -382,50 +661,30 @@
 
     <h3>Autentikasi</h3>
     <ul>
-      <li><code>field_api.api.auth.login_device</code> — body <code>username</code>, <code>password</code>,
-        <code>device_id</code>, <code>device_info</code>. Balasan: <code>token</code> (Bearer),
-        <code>user</code>, <code>role</code> (<code>Surveyor</code>/<code>Petani</code>), <code>device</code>.</li>
+      <li><code>field_api.api.auth.login_device</code> — body <code>username</code>, <code>password</code>, <code>device_id</code>, <code>device_info</code>. Balasan: <code>token</code> (Bearer), <code>user</code>, <code>role</code> (<code>Surveyor</code>/<code>Petani</code>), <code>device</code>.</li>
       <li>Semua panggilan berikutnya: header <code>Authorization: Bearer &lt;token&gt;</code>.</li>
     </ul>
 
     <h3>Data &amp; sinkronisasi</h3>
     <ul>
-      <li><code>field_api.api.mobile.get_bundle</code> — bundel offline.
-        <code>role:"surveyor"</code> → penugasan + plot + crop; <code>role:"petani"</code> →
-        <code>farms</code>/<code>plots</code>/<code>seasons</code> + master (<code>crops</code>, <code>activity_types</code>, <code>inputs</code>).</li>
-      <li><code>field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>.
-        Doctype didukung: <code>Plant Geotag</code>, <code>Farm Activity</code>, <code>Harvest Record</code>.
-        Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
-      <li><code>field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code>
-        (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
-      <li><b>Hasil satu capture</b> = satu dokumen <b><code>Plant Geotag</code></b>
-        (<code>status_validasi</code> awal <code>Perlu Review</code>) dengan satu baris child
-        <b><code>Foto Tanaman</code></b> (<code>Plant Geotag.foto</code>). <code>upload_photo</code>
-        merakit potongan-potongan lalu menyimpannya sebagai <b><code>File</code></b> privat dengan
-        <code>attached_to_doctype = Plant Geotag</code>; URL-nya mengisi field
-        <code>Foto Tanaman.foto</code>. Capture tanpa foto dapat ditolak (<code>photo_missing</code>).</li>
+      <li><code>field_api.api.mobile.get_bundle</code> — bundel offline. <code>role:"surveyor"</code> → penugasan + plot + crop; <code>role:"petani"</code> → <code>farms</code>/<code>plots</code>/<code>seasons</code> + master (<code>crops</code>, <code>activity_types</code>, <code>inputs</code>).</li>
+      <li><code>field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>. Doctype didukung: <code>Plant Geotag</code>, <code>Farm Activity</code>, <code>Harvest Record</code>. Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
+      <li><code>field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code> (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
+      <li><b>Hasil satu capture</b> = satu dokumen <b><code>Plant Geotag</code></b> (<code>status_validasi</code> awal <code>Perlu Review</code>) dengan satu baris child <b><code>Foto Tanaman</code></b>. <code>upload_photo</code> merakit potongan lalu menyimpannya sebagai <b><code>File</code></b> privat (<code>attached_to_doctype = Plant Geotag</code>); URL-nya mengisi <code>Foto Tanaman.foto</code>. Capture tanpa foto dapat ditolak (<code>photo_missing</code>).</li>
     </ul>
 
     <h3>Kunci payload</h3>
     <ul>
-      <li><b>Plant Geotag</b>: <code>farm_plot_id</code>, <code>crop_id</code>, <code>lat</code>, <code>lon</code>,
-        <code>accuracy_m</code>, <code>photo_sha256</code>, <code>device_id</code>, <code>captured_wall_time</code>, <code>distance_confirmed_m</code>.</li>
+      <li><b>Plant Geotag</b>: <code>farm_plot_id</code>, <code>crop_id</code>, <code>lat</code>, <code>lon</code>, <code>accuracy_m</code>, <code>photo_sha256</code>, <code>device_id</code>, <code>captured_wall_time</code>, <code>distance_confirmed_m</code>.</li>
       <li><b>Farm Activity</b>: <code>farm</code>, <code>farm_plot</code>, <code>activity_type</code>, <code>activity_date</code>, <code>status</code>, <code>notes</code>, <code>attachment</code>.</li>
-      <li><b>Harvest Record</b>: <code>farm</code>, <code>farm_plot</code>, <code>crop</code>, <code>season</code>,
-        <code>planting_record</code>, <code>harvest_date</code>, <code>yield_unit</code>, <code>net_weight</code>.</li>
+      <li><b>Harvest Record</b>: <code>farm</code>, <code>farm_plot</code>, <code>crop</code>, <code>season</code>, <code>planting_record</code>, <code>harvest_date</code>, <code>yield_unit</code>, <code>net_weight</code>.</li>
     </ul>
 
     <h3>Foto: tanaman vs kegiatan</h3>
     <ul>
-      <li><b>Foto tanaman</b> (bukti geotag) → child <b><code>Foto Tanaman</code></b> di bawah
-        <code>Plant Geotag</code>: banyak foto, tiap baris punya <code>sha256</code>, geotag
-        (<code>longitude</code>/<code>latitude</code>), <code>waktu</code>, dan <code>keterangan</code>.</li>
-      <li><b>Foto kegiatan &amp; panen</b> → cukup field <code>attachment</code> pada
-        <code>Farm Activity</code>/<code>Harvest Record</code> (satu lampiran). Jadikan child
-        <code>Foto Kegiatan</code> hanya bila kelak butuh banyak foto atau perlu dijadikan bukti
-        ber-hash.</li>
-      <li>Jangan memakai <code>Foto Tanaman</code> untuk kegiatan — itu child khusus
-        <code>Plant Geotag</code>.</li>
+      <li><b>Foto tanaman</b> (bukti geotag) → child <b><code>Foto Tanaman</code></b> di bawah <code>Plant Geotag</code>: banyak foto, tiap baris punya <code>sha256</code>, geotag (<code>longitude</code>/<code>latitude</code>), <code>waktu</code>, dan <code>keterangan</code>.</li>
+      <li><b>Foto kegiatan &amp; panen</b> → cukup field <code>attachment</code> pada <code>Farm Activity</code>/<code>Harvest Record</code> (satu lampiran).</li>
+      <li>Jangan memakai <code>Foto Tanaman</code> untuk kegiatan — itu child khusus <code>Plant Geotag</code>.</li>
     </ul>
 
     <h3>Alasan tolak (contoh)</h3>
@@ -437,8 +696,60 @@
     <ul>
       <li><code>field_api.api.gis.get_features</code>, <code>get_feature_detail</code>, <code>review_validation</code>, <code>get_devices</code></li>
       <li><code>field_api.api.share.get_public_view</code>, <code>get_public_features</code></li>
-      <li><code>field_api.api.report.export_status</code></li>
+      <li><code>field_api.api.report.export_status</code>, <code>field_api.api.traceability.get_traceability</code></li>
     </ul>
     <p>Nama lama yang setara: ganti prefiks <code>field_api.api.</code> menjadi <code>geotag_das.api.</code>.</p>
+
+    <h2 id="admin">15. Administrasi &amp; Pengaturan</h2>
+    <h3>Agriculture Settings</h3>
+    <table>
+      <thead><tr><th>Grup</th><th>Isi</th></tr></thead>
+      <tbody>
+        <tr><td><b>Umum</b></td><td><code>default_farm</code>, <code>default_yield_unit</code>, <code>low_stock_pct</code>, <code>enable_weather</code>, <code>enable_soil_test</code></td></tr>
+        <tr><td><b>Integrasi</b></td><td><code>enable_integrations</code>, <code>integration_mode</code>, ERPNext (url/auth/company/warehouse), GreenCore (url/api key)</td></tr>
+        <tr><td><b>Cuaca</b></td><td><code>weather_provider</code> (Open-Meteo default, OpenWeather + API key), di-proxy &amp; di-cache di server</td></tr>
+        <tr><td><b>Diagnosa</b></td><td><code>diagnosis_provider</code>, endpoint + API key (disimpan di server)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Perizinan</h3>
+    <p>Doctype <b>Perizinan</b> menyimpan legalitas lahan; muncul juga di laporan <b>Perizinan Register</b>.</p>
+
+    <h3>Data Demo &amp; Seeder</h3>
+    <ul>
+      <li>Studi kasus <b>Semangka &amp; Melon Jawa Barat</b> (Indramayu, Subang, Majalengka, Cianjur, Garut).</li>
+      <li>Seed: <code>bench --site &lt;site&gt; execute agriculture_management.demo.seed_semangka_melon.run</code></li>
+      <li>Dokumentasi page: <code>bench --site &lt;site&gt; execute agriculture_management.demo.seed_docs.run</code></li>
+    </ul>
+
+    <h3>Peran &amp; izin</h3>
+    <ul>
+      <li><b>Surveyor</b>: menulis data lapangan. <b>Admin/Master Admin</b>: menulis &amp; validasi. <b>Konsultan</b>: hanya baca.</li>
+      <li>Izin detail per doctype diatur di <b>Role Permission Manager</b>.</li>
+      <li>Role tambahan: <b>Penyuluh</b> dan <b>Petani</b> (lihat bagian <a href="#pengguna" data-target="pengguna">Pengguna</a>).</li>
+    </ul>
+
+    <h2 id="lampiran">16. Lampiran</h2>
+    <h3>Glosarium</h3>
+    <table>
+      <thead><tr><th>Istilah</th><th>Arti</th></tr></thead>
+      <tbody>
+        <tr><td><b>Farm / Plot</b></td><td>Kebun (unit utama) dan petak/lahan di dalamnya.</td></tr>
+        <tr><td><b>Season</b></td><td>Musim tanam per kebun (budget &amp; target).</td></tr>
+        <tr><td><b>Geotag</b></td><td>Titik tanaman berfoto + koordinat + watermark (Plant Geotag).</td></tr>
+        <tr><td><b>Batch / trace_code</b></td><td>Lot hasil panen dan kode asal-usulnya (TRC-…).</td></tr>
+        <tr><td><b>Outbox</b></td><td>Antrean lokal di HP sebelum data terkirim ke server.</td></tr>
+        <tr><td><b>Idempoten</b></td><td>Kirim ulang data yang sama tidak menggandakan dokumen (<code>client_uuid</code>).</td></tr>
+        <tr><td><b>External Reference</b></td><td>Peta relasi dokumen sumber ↔ target lintas sistem (cegah dobel).</td></tr>
+        <tr><td><b>PDCA</b></td><td>Plan → Do → Check → Action; kerangka alur kerja aplikasi.</td></tr>
+      </tbody>
+    </table>
+    <h3>FAQ singkat</h3>
+    <ul>
+      <li><b>Kenapa laporan kosong?</b> Cek filter dan <b>Include Draft</b> (aktif default).</li>
+      <li><b>Kenapa perangkat surveyor belum bisa login?</b> Device masih <b>Pending</b>; setujui lewat <b>Device</b>.</li>
+      <li><b>Kenapa integrasi tidak jalan?</b> Pastikan <code>enable_integrations</code> menyala, koneksi lolos <b>Test</b>, dan rule aktif.</li>
+      <li><b>Kenapa Submit Farm Activity gagal?</b> Stok input kurang; sistem menyebut nama item &amp; jumlah.</li>
+    </ul>
   </div>
 </div>
