@@ -178,3 +178,36 @@ def _movements(batch):
 	for row in rows:
 		row["movement_date"] = _date(row.get("movement_date"))
 	return rows
+
+@frappe.whitelist()
+def get_label(batch=None, trace_code=None):
+    """Data label + QR (SVG data URI) untuk satu batch, siap dicetak."""
+    from frappe.utils.print_format_generator import get_qr_code
+
+    batch = cstr(batch).strip() or _batch_for_trace(trace_code)
+    if not batch or not frappe.db.exists("Post Harvest Batch", batch):
+        frappe.throw(_("Post Harvest Batch tidak ditemukan."), frappe.DoesNotExistError)
+    if not frappe.has_permission("Post Harvest Batch", "read", doc=batch):
+        frappe.throw(_("Tidak punya akses membaca batch ini."), frappe.PermissionError)
+
+    doc = frappe.get_doc("Post Harvest Batch", batch)
+    qr_value = cstr(doc.trace_code) or doc.name
+    try:
+        qr = get_qr_code(qr_value)
+    except Exception:  # pyqrcode tidak tersedia
+        qr = None
+    return {
+        "batch": doc.name,
+        "trace_code": cstr(doc.trace_code),
+        "crop": (
+            cstr(frappe.db.get_value("Crop", doc.crop, "crop_name")) if doc.crop else ""
+        ),
+        "farm": cstr(doc.farm),
+        "farm_plot": cstr(doc.farm_plot),
+        "harvest_date": cstr(doc.harvest_date),
+        "quantity": flt(doc.quantity),
+        "unit": cstr(doc.unit),
+        "grade": cstr(doc.grade),
+        "status": cstr(doc.status),
+        "qr": qr,
+    }
