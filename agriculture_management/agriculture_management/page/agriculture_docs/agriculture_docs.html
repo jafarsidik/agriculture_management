@@ -640,6 +640,17 @@
       status koneksi, jumlah rule, antrean, sukses/gagal, external references, error terbaru, dan tombol
       <b>Test ERPNext / Test GreenCore / Sync Now / Retry Failed / Buka Settings / Lihat Log</b>.</div>
 
+    <h3>Go-Live &amp; Import Data</h3>
+    <ol class="docs-steps">
+      <li><b>Master referensi</b> lewat fixtures (Crop Category, Soil Type, Farm Activity Type, Farm Input Category, Harvest Grade, Equipment Category).</li>
+      <li><b>Employee</b> (isi User ID) + centang <b>AG Field Officer</b> untuk staf lapangan; beri <b>AG Manager</b> ke owner/manajer.</li>
+      <li><b>Master inti</b>: Farm → Farm Plot → Crop → Crop Season → Farm Input → Farm Worker → Farm Equipment. Import lewat <b>Data Import</b> dengan urutan ini.</li>
+      <li><b>ERPNext</b>: Settings mode Local → Test ERPNext → isi company/warehouse, akun Journal Entry, <code>erpnext_item</code>, lalu aktifkan rule.</li>
+      <li><b>Uji 1 dokumen</b> tiap rule, cek Integration Dashboard sebelum mengaktifkan Automatic.</li>
+    </ol>
+    <p>Panduan lengkap + template kolom CSV: <code>agriculture_management/docs/golive/README.md</code>.</p>
+
+
     <h2 id="api">14. API untuk Pihak Ketiga</h2>
     <p>Implementasi API lapangan berada di modul <code>agriculture_management.field_api.api.*</code>.
       Nama publik yang disarankan untuk integrasi baru adalah <b><code>field_api.api.*</code></b>;
