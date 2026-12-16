@@ -15,7 +15,11 @@ import json
 import frappe
 from frappe.utils import add_days
 
-from agriculture_management.demo.seed_identity import demo_field_officer
+from agriculture_management.demo.seed_identity import (
+	demo_employee,
+	demo_field_officer,
+	demo_user,
+)
 
 MARKER_CODE = "WF-SEMANGKA-INDRAMAYU"
 SHARE_TOKEN = "demo-semangka-melon"
@@ -66,6 +70,80 @@ def goc(doctype, filters, doc):
 		if name:
 			return frappe.get_doc(doctype, name)
 	return ins(doc)
+
+
+def _seed_post_harvest(harvest_name, grades):
+	"""Get-or-create rantai pasca-panen demo (traceability)."""
+	if frappe.db.exists("Post Harvest Batch", {"notes": "Contoh batch pasca-panen (demo)."}):
+		return
+	# ── Pasca-panen (demo traceability) ─────────────────────
+	storage = goc(
+		"Storage Location",
+		{"location_name": "Gudang Demo"},
+		{
+			"doctype": "Storage Location",
+			"location_name": "Gudang Demo",
+			"location_code": "GD-DEMO",
+			"location_type": "Gudang",
+			"is_active": 1,
+		},
+	)
+	batch = ins(
+		{
+			"doctype": "Post Harvest Batch",
+			"harvest_record": harvest_name,
+			"batch_date": "2026-04-06",
+			"quantity": 400,
+			"unit": "Kg",
+			"grade": grades["A"],
+			"storage_location": storage.name,
+			"status": "Available",
+			"notes": "Contoh batch pasca-panen (demo).",
+		}
+	)
+	ins(
+		{
+			"doctype": "Harvest Quality Inspection",
+			"post_harvest_batch": batch.name,
+			"inspection_date": "2026-04-06",
+			"grade": grades["A"],
+			"result": "Lulus",
+			"moisture": 12,
+			"defects": 2,
+			"appearance": "Baik",
+		}
+	)
+	ins(
+		{
+			"doctype": "Packaging Record",
+			"post_harvest_batch": batch.name,
+			"packaging_date": "2026-04-06",
+			"status": "Completed",
+			"items": [
+				{
+					"package_type": "Karung 25kg",
+					"grade": grades["A"],
+					"units": 16,
+					"qty_per_unit": 25,
+					"unit": "Kg",
+				}
+			],
+			"notes": "Demo.",
+		}
+	)
+	ins(
+		{
+			"doctype": "Storage Movement",
+			"movement_date": "2026-04-06",
+			"direction": "In",
+			"post_harvest_batch": batch.name,
+			"to_location": storage.name,
+			"quantity": 400,
+			"unit": "Kg",
+			"reference": "Demo",
+		}
+	)
+
 
 
 def run():
@@ -672,76 +750,56 @@ def run():
 		}
 	)
 
-	# ── Pasca-panen (demo traceability) ─────────────────────
-	storage = goc(
-		"Storage Location",
-		{"location_name": "Gudang Demo"},
-		{
-			"doctype": "Storage Location",
-			"location_name": "Gudang Demo",
-			"location_code": "GD-DEMO",
-			"location_type": "Gudang",
-			"is_active": 1,
-		},
-	)
-	batch = ins(
-		{
-			"doctype": "Post Harvest Batch",
-			"harvest_record": harvest.name,
-			"batch_date": "2026-04-06",
-			"quantity": 400,
-			"unit": "Kg",
-			"grade": grades["A"],
-			"storage_location": storage.name,
-			"status": "Available",
-			"notes": "Contoh batch pasca-panen (demo).",
-		}
-	)
-	ins(
-		{
-			"doctype": "Harvest Quality Inspection",
-			"post_harvest_batch": batch.name,
-			"inspection_date": "2026-04-06",
-			"grade": grades["A"],
-			"result": "Lulus",
-			"moisture": 12,
-			"defects": 2,
-			"appearance": "Baik",
-		}
-	)
-	ins(
-		{
-			"doctype": "Packaging Record",
-			"post_harvest_batch": batch.name,
-			"packaging_date": "2026-04-06",
-			"status": "Completed",
-			"items": [
-				{
-					"package_type": "Karung 25kg",
-					"grade": grades["A"],
-					"units": 16,
-					"qty_per_unit": 25,
-					"unit": "Kg",
-				}
-			],
-			"notes": "Demo.",
-		}
-	)
-	ins(
-		{
-			"doctype": "Storage Movement",
-			"movement_date": "2026-04-06",
-			"direction": "In",
-			"post_harvest_batch": batch.name,
-			"to_location": storage.name,
-			"quantity": 400,
-			"unit": "Kg",
-			"reference": "Demo",
-		}
-	)
+	_seed_post_harvest(harvest.name, grades)
 
 	frappe.db.commit()
 	print(
 		f"Seed studi kasus selesai: {len(REGIONS)} kebun (Jawa Barat), "
 		f"{plant_total} titik tanaman, share token '{SHARE_TOKEN}'."
 	)
+
+def run_extras():
+	"""Lengkapi situs yang SUDAH ter-seed: field officer (User+Employee) + pasca-panen.
+
+	Idempoten. Dipakai bila seeder utama berhenti karena marker farm sudah ada,
+	sehingga field officer & data traceability baru belum ikut terbuat.
+	"""
+	grades = {}
+	for row in frappe.get_all("Harvest Grade", fields=["name", "grade_code"]):
+		grades[row.grade_code or row.name] = row.name
+
+	for idx, (region, _lon, _lat, _komoditas) in enumerate(REGIONS):
+		existing = frappe.db.get_value(
+			"Surveyor", {"nama": ["like", f"%{region}%"]}, "name"
+		)
+		if existing:
+			user = demo_user(f"ag.field{idx + 1}@demo.local", f"Field Officer {region}")
+			employee = demo_employee(user, f"Field Officer {region}")
+			frappe.db.set_value(
+				"Surveyor",
+				existing,
+				{"user": user.name, "employee": employee, "status": "Aktif"},
+			)
+			surveyor_name = existing
+		else:
+			surveyor, user = demo_field_officer(region, idx)
+			surveyor_name = surveyor.name
+
+		for device in frappe.get_all(
+			"Device", filters={"surveyor": surveyor_name}, fields=["name", "user"]
+		):
+			if not device.user:
+				frappe.db.set_value(
+					"Device", device.name, {"user": user.name, "is_primary": 1}
+				)
+
+	harvest = frappe.get_all(
+		"Harvest Record", fields=["name"], order_by="creation asc", limit_page_length=1
+	)
+	if harvest and grades:
+		_seed_post_harvest(harvest[0].name, grades)
+	else:
+		print("Lewati pasca-panen: butuh Harvest Record & Harvest Grade.")
+
+	frappe.db.commit()
+	print("Extras demo selesai: field officer + pasca-panen disiapkan.")
