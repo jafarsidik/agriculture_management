@@ -51,7 +51,7 @@
         <rect x="40" y="18" width="210" height="44" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
         <text x="145" y="45" text-anchor="middle" font-size="13" fill="#065f46">WebGIS (Desk)</text>
         <rect x="510" y="18" width="210" height="44" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
-        <text x="615" y="45" text-anchor="middle" font-size="13" fill="#065f46">Mobile — Surveyor &amp; Petani</text>
+        <text x="615" y="45" text-anchor="middle" font-size="13" fill="#065f46">Mobile — Field Officer</text>
 
         <rect x="265" y="96" width="230" height="62" rx="10" fill="#047857"/>
         <text x="380" y="122" text-anchor="middle" font-size="14" fill="#ffffff" font-weight="700">Agriculture Management</text>
@@ -81,10 +81,8 @@
     </table>
 
     <div class="docs-callout tip"><b>Pilih peran Anda</b>
-      Admin/Manajer mulai dari <a href="#mulai" data-target="mulai">Memulai</a> &amp; <a href="#laporan" data-target="laporan">Membaca Laporan</a>.
-      Penyuluh dari <a href="#pengguna" data-target="pengguna">Pengguna</a> &amp; <a href="#alur" data-target="alur">Alur Kerja</a>.
-      Surveyor dari <a href="#lapangan" data-target="lapangan">Pelaksanaan</a> &amp; <a href="#mobile" data-target="mobile">Mobile</a>.
-      Petani langsung ke <a href="#mobile" data-target="mobile">Aplikasi Mobile</a>.</div>
+      <b>AG Manager</b> (owner/manajer) mulai dari <a href="#mulai" data-target="mulai">Memulai</a> &amp; <a href="#laporan" data-target="laporan">Membaca Laporan</a>.
+      <b>AG Field Officer</b> (staf lapangan) dari <a href="#lapangan" data-target="lapangan">Pelaksanaan</a>, <a href="#agronomi" data-target="agronomi">Agronomi</a>, &amp; <a href="#mobile" data-target="mobile">Mobile</a>.</div>
 
     <h2 id="alur">2. Alur Kerja (PDCA)</h2>
     <p>Seluruh pekerjaan mengikuti siklus <b>PDCA</b>: <b>Plan</b> (rencana) → <b>Do</b> (pelaksanaan)
@@ -138,15 +136,15 @@
     <h3>Alur tiap fase</h3>
     <h4>Plan — rencana</h4>
     <ol class="docs-steps">
-      <li>Admin/Penyuluh melengkapi master: Crop, Farm, Farm Plot, Worker, Input, Activity Type, Harvest Grade.</li>
+      <li>AG Manager melengkapi master: Crop, Farm, Farm Plot, Worker, Input, Activity Type, Harvest Grade.</li>
       <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak (estimasi hasil &amp; tanggal panen).</li>
       <li>Susun <b>Production Plan</b> (target per petak), <b>Agronomy plan</b> (nutrisi/perawatan), dan <b>Activity Plan</b> di kalender.</li>
-      <li>Petani melihat jadwal di HP; pengingat dikirim menjelang tanggal (H-1).</li>
+      <li>Field officer melihat jadwal di HP; pengingat dikirim menjelang tanggal (H-1).</li>
     </ol>
     <h4>Do — pelaksanaan</h4>
     <ol class="docs-steps">
-      <li>Petani/Surveyor membuka app → pilih Kebun/Petak.</li>
-      <li>Catat kegiatan/panen/biaya (tetap bisa saat offline) + foto; Surveyor capture geotag tanaman.</li>
+      <li>AG Field Officer membuka app → pilih Kebun/Petak.</li>
+      <li>Catat kegiatan/panen/biaya (tetap bisa saat offline) + foto; capture geotag tanaman.</li>
       <li>Data masuk antrean <b>Menunggu</b>; sync otomatis atau lewat tombol <b>Sinkron sekarang</b> → server membuat dokumen.</li>
     </ol>
     <h4>Check — pemantauan</h4>
@@ -158,7 +156,7 @@
     <h4>Action — tindak lanjut</h4>
     <ol class="docs-steps">
       <li>Validasi/penolakan dengan alasan; revisi rencana bila perlu.</li>
-      <li>Penyuluh menindaklanjuti hasil pemantauan dan mengirim rekomendasi/tugas ke kelompok.</li>
+      <li>AG Manager menindaklanjuti hasil pemantauan dan memberi instruksi ke staf.</li>
       <li>Keputusan panen/jual serta pembagian laporan (share publik).</li>
     </ol>
 
@@ -168,36 +166,28 @@
     <table>
       <thead><tr><th>Peran</th><th>Pekerjaan harian</th><th>Menu / halaman utama</th></tr></thead>
       <tbody>
-        <tr><td><b>Admin / Manajer</b></td><td>Menyiapkan master &amp; musim, memantau biaya/hasil, validasi, mengatur integrasi</td><td>Workspace, Master Data, Cost &amp; KPI, Reporting, Integration Dashboard</td></tr>
-        <tr><td><b>Penyuluh / Extension Officer</b></td><td>Mendampingi petani, mengelola kelompok tani, broadcast tugas, tindak lanjut</td><td>Kelompok Tani, Penyuluh, Activity Plan, WebGIS</td></tr>
-        <tr><td><b>Surveyor</b></td><td>Capture geotag tanaman, mencatat aktivitas lapangan</td><td>Mobile (Geotag), Field Team, WebGIS</td></tr>
-        <tr><td><b>Petani</b></td><td>Mencatat aktivitas, panen, biaya (offline); melihat jadwal &amp; cuaca</td><td>Mobile (Kebun Saya, Catat, Jadwal, Cuaca, Diagnosa)</td></tr>
-        <tr><td><b>Konsultan / Management</b></td><td>Membaca laporan &amp; memantau kinerja</td><td>Reporting, WebGIS, Farm Cost Sheet</td></tr>
+        <tr><td><b>AG Manager</b> (owner/manajer)</td><td>Menyiapkan master &amp; musim, memantau biaya/hasil, validasi, mengatur integrasi, memberi instruksi</td><td>Workspace, Master Data, Cost &amp; KPI, Reporting, Integration Dashboard</td></tr>
+        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama)</td><td>Mobile (Geotag/Catat), Field Team, Agronomi, WebGIS</td></tr>
+        <tr><td><b>System Manager</b></td><td>Administrator teknis Frappe (setup, role, integrasi)</td><td>Semua + Pengaturan</td></tr>
       </tbody>
     </table>
 
     <h3>Izin (ringkas)</h3>
     <ul>
-      <li><b>Surveyor</b>: menulis data lapangan (Plant Geotag, Absensi, dll).</li>
-      <li><b>Admin / Master Admin</b>: menulis &amp; validasi.</li>
-      <li><b>Konsultan / Management</b>: hanya baca.</li>
+      <li><b>AG Manager</b>: menulis, memvalidasi, mengatur master &amp; integrasi.</li>
+      <li><b>AG Field Officer</b>: menulis data lapangan (Plant Geotag, aktivitas, agronomi).</li>
+      <li><b>System Manager</b>: administrator teknis.</li>
       <li>Izin detail per doctype diatur lewat <b>Role Permission Manager</b>.</li>
     </ul>
 
-    <h3>Membuat akun Petani (aplikasi mobile)</h3>
+    <h3>Menyiapkan akun Field Officer</h3>
     <ol class="docs-steps">
-      <li>Buat <b>User</b> baru: isi <b>email</b> + nama, lalu set password (<b>Set New Password</b>). Login di app memakai <b>email</b> ini, bukan username.</li>
-      <li>Tandai user sebagai petani dengan <b>salah satu</b>:
-        <ul>
-          <li><b>Punya kebun</b> — isi field <code>owner_user</code> pada <code>Farm</code> = user tadi; atau</li>
-          <li><b>Tanpa kebun</b> — tambahkan Role <code>Petani</code> ke user (buat Role-nya dulu bila belum ada: Role → New → <code>Petani</code>).</li>
-        </ul>
-      </li>
-      <li>Pastikan user <b>tidak</b> terhubung ke dokumen <code>Surveyor</code> (jika ada, ia dideteksi sebagai Surveyor, bukan Petani).</li>
-      <li>Login di app pakai email + password tadi. Perangkat petani <b>langsung Disetujui</b>; perangkat Surveyor baru tetap <b>Pending</b> sampai disetujui.</li>
+      <li>Buat <b>Employee</b> (HR) untuk staf lapangan; isi <b>User ID</b> (email) dan centang <b>AG Field Officer</b>.</li>
+      <li>Sistem otomatis membuat profil <code>Surveyor</code> dan memberi Role <code>AG Field Officer</code> ke user tersebut (hook <code>employee_hooks.sync_field_officer</code>).</li>
+      <li>Login di app: isi URL server lalu email + password.</li>
+      <li>Perangkat baru terdaftar <b>Pending</b>; setujui lewat menu <b>Device</b> (atau <code>decide_device</code>). Satu user boleh banyak perangkat; tandai salah satu sebagai <b>utama</b>.</li>
     </ol>
-    <p>Urutan deteksi peran: dokumen <code>Surveyor</code> diperiksa lebih dulu; bila tidak ada,
-      <code>is_petani</code> = memiliki <code>Farm.owner_user</code> <b>atau</b> Role <code>Petani</code>.</p>
+    <p><b>Employee adalah master orang</b> — user mengisi Employee sekali. Field officer = Employee dengan <code>ag_field_officer</code> dicentang.</p>
 
     <h2 id="mulai">4. Memulai: Akses &amp; Navigasi</h2>
     <p><b>Dock</b> aplikasi berisi 3 pintu masuk:</p>
@@ -263,15 +253,13 @@
         <tr><td><b>Farm Input Category</b></td><td>Kategori input</td><td>category_name, input_type</td></tr>
         <tr><td><b>Farm Activity Type</b></td><td>Jenis aktivitas lapangan</td><td>activity_name, activity_category, requires_input/equipment</td></tr>
         <tr><td><b>Harvest Grade</b></td><td>Kelas mutu panen</td><td>grade_name/code, price_multiplier</td></tr>
-        <tr><td><b>Penyuluh</b> (Extension Officer)</td><td>Petugas pendamping/penyuluh</td><td>nama, user, status, wilayah, telepon</td></tr>
-        <tr><td><b>Kelompok Tani</b> (Farmer Group)</td><td>Kelompok tani/koperasi</td><td>nama, ketua, penyuluh, status, wilayah</td></tr>
         <tr><td><b>Perizinan</b></td><td>Legalitas lahan/perizinan</td><td>nomor_sk, tanggal, jenis, entitas, luas_ha, file</td></tr>
         <tr><td><b>Agriculture Settings</b></td><td>Pengaturan default</td><td>default_farm, default_yield_unit, low_stock_pct, enable_weather/soil_test, integrasi</td></tr>
       </tbody>
     </table>
     <div class="docs-callout note"><b>Catatan</b> Farm &amp; Farm Plot muncul di section <b>Mapping &amp; Area</b>;
       sisanya di section <b>Master Data</b>. <code>Farm Input.erpnext_item</code> dan
-      <code>Crop.erpnext_item</code> hanya perlu diisi bila Anda memakai integrasi ERPNext.</div>
+      <code>Crop.erpnext_item</code> hanya perlu diisi bila Anda memakai integrasi ERPNext. Orang/staf berasal dari <b>Employee</b> (HR), bukan doctype di sini.</div>
 
     <h2 id="rencana">6. Perencanaan</h2>
 
@@ -281,7 +269,7 @@
       budget, dan target tanaman. Progres (target vs realisasi) dipakai untuk pemantauan.</p>
 
     <h4>Planting Record</h4>
-    <p class="docs-meta">Plan · Admin/Penyuluh</p>
+    <p class="docs-meta">Plan · AG Manager</p>
     <ul>
       <li>Catat penanaman per <b>plot</b>, <b>crop</b>, dan <b>season</b>.</li>
       <li>Field: tanggal tanam, sumber benih, area tanam, metode (Direct Seeding/Transplanting/Vegetative/Hydroponic), kepadatan, estimasi yield, tanggal estimasi panen, jumlah benih.</li>
@@ -298,7 +286,7 @@
     </ul>
 
     <h4>Agronomy plan &amp; Activity Plan</h4>
-    <p class="docs-meta">Plan · Admin/Penyuluh</p>
+    <p class="docs-meta">Plan · AG Manager</p>
     <ul>
       <li><b>Crop Nutrient Plan</b> &amp; <b>Crop Treatment Plan</b>: rencana pemupukan/nutrisi dan penanganan hama/penyakit (bisa berbasis Soil Test).</li>
       <li><b>Activity Plan</b> (DocType <code>Rencana Kegiatan</code>): tugas per petak di kalender; petani melihat di HP dan menerima pengingat H-1.</li>
@@ -310,13 +298,13 @@
     <h4>Field Team — Surveyor, Surveyor Assignment, Device</h4>
     <p class="docs-meta">Do · Admin</p>
     <ul>
-      <li><b>Surveyor</b>: master orang lapangan (nama, user, status, device_id).</li>
+      <li><b>Surveyor</b>: profil field officer, otomatis dari <b>Employee</b> (nama, user, status). Tidak diisi manual.</li>
       <li><b>Surveyor Assignment</b> (DocType <code>Penugasan</code>): penugasan surveyor ke farm/wilayah/periode; dipakai mobile untuk tahu kebun aktif.</li>
-      <li><b>Device</b>: pendaftaran &amp; persetujuan perangkat (approved/pending/blocked).</li>
+      <li><b>Device</b>: perangkat per <b>user</b> (1 user boleh banyak); status approved/pending/blocked, <b>Perangkat Utama</b>, dan <b>Terakhir Online</b>.</li>
     </ul>
 
     <h4>Farm Activity</h4>
-    <p class="docs-meta">Do · Petani/Surveyor</p>
+    <p class="docs-meta">Do · AG Field Officer</p>
     <ul>
       <li>Aktivitas harian per kebun/plot/penanaman/musim dengan tipe (olah lahan, tanam, pupuk, semprot, irigasi, penyiangan, panen, pascapanen).</li>
       <li>Child: <b>Activity Worker</b> (peran, jam, upah, lembur), <b>Activity Input</b> (bahan, jumlah, tarif), <b>Activity Equipment</b> (jam pakai, BBM, biaya).</li>
@@ -324,7 +312,7 @@
     </ul>
 
     <h4>Labor Attendance</h4>
-    <p class="docs-meta">Do · Admin/Penyuluh</p>
+    <p class="docs-meta">Do · AG Manager</p>
     <ul>
       <li>Absensi per pekerja per tanggal (cek in/out, jam kerja, status Present/Absent/Half Day/Permit/Sick).</li>
       <li>Upah reguler + lembur, tunjangan transport/makan, net pay. Duplikasi per pekerja+tanggal dicegah.</li>
@@ -350,7 +338,7 @@
     </ul>
 
     <h4>Irigasi &amp; Hama</h4>
-    <p class="docs-meta">Do · Petani/Surveyor</p>
+    <p class="docs-meta">Do · AG Field Officer</p>
     <ul>
       <li><b>Irrigation Log</b>: irigasi per plot/penanaman (durasi, volume, metode, sumber air, kelembapan).</li>
       <li><b>Pest and Disease Log</b>: catatan hama/penyakit lapangan; bisa diisi dari Diagnosa AI di mobile.</li>
@@ -390,7 +378,7 @@
     <h2 id="panen">9. Panen, Pasca-Panen &amp; Penjualan</h2>
 
     <h4>Harvest Record</h4>
-    <p class="docs-meta">Act · Petani/Surveyor</p>
+    <p class="docs-meta">Act · AG Field Officer</p>
     <ul>
       <li>Per penanaman/plot/crop/season; tanggal panen, status (Draft/Submitted/Available/Sold/Waste).</li>
       <li><b>Harvest Line</b> per grade: gross/tare/net, unit, harga pasar, tujuan (Storage/Market/Processor/Export/Waste).</li>
@@ -505,7 +493,7 @@
     <h4>Ekspor &amp; cetak</h4>
     <p>Unduh <b>PNG</b> peta, <b>GeoJSON</b>, <b>CSV</b> dari layer yang tampil, atau <b>Cetak</b> (layout dengan judul, tanggal, legenda, arah utara).</p>
     <h4>Editor batas</h4>
-    <p>Pilih Farm Plot → <b>Edit batas plot</b>: klik peta / rekam GPS untuk menambah titik, Undo, lalu Simpan. Server memvalidasi polygon dan memberi peringatan tumpang tindih (non-blocking); hak tulis Admin/Master Admin.</p>
+    <p>Pilih Farm Plot → <b>Edit batas plot</b>: klik peta / rekam GPS untuk menambah titik, Undo, lalu Simpan. Server memvalidasi polygon dan memberi peringatan tumpang tindih (non-blocking); hak tulis AG Manager.</p>
     <h4>Kualitas data</h4>
     <p>Dialog <b>Periksa kualitas data</b>: jumlah &amp; daftar <b>perlu review</b>, <b>tanaman di luar plot</b>, dan <b>plot tanpa tanaman</b>; role review bisa <b>setujui/tolak massal</b>.</p>
     <h4>Detail &amp; Validasi</h4>
@@ -550,9 +538,8 @@
 
     <ul>
       <li><b>Login dulu</b>: app langsung membuka Login; isi <b>URL server</b> lewat baris <b>Server · Atur</b> (tersimpan di secure storage, bisa diubah kapan saja).</li>
-      <li><b>Login</b> (email/password) mendaftarkan <b>device id</b>. Device surveyor menunggu persetujuan admin; device petani langsung disetujui.</li>
-      <li><b>Surveyor</b>: peta + penugasan, tangkap geotag tanaman (watermark) → antrean lokal → sinkron → titik muncul di layer <b>Titik Tanam</b>.</li>
-      <li><b>Petani</b>: “Kebun Saya” (kebun/plot/musim miliknya), catat aktivitas &amp; panen offline, lalu sinkron.</li>
+      <li><b>Login</b> (email/password) mendaftarkan <b>device id</b> milik user; perangkat baru <b>Pending</b> sampai disetujui.</li>
+      <li><b>Field Officer</b>: peta + penugasan, tangkap geotag (watermark), catat aktivitas/panen/biaya, dan cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) → antrean lokal → sinkron.</li>
       <li>Idempoten per <code>client_uuid</code>; upload foto per potongan (resumable).</li>
     </ul>
 
@@ -645,7 +632,7 @@
     <ul>
       <li><b>Idempoten</b>: <code>idempotency_key</code> (rule+doctype+doc+operation) + External Reference; rule yang sama tidak mengeksekusi dokumen yang sama dua kali.</li>
       <li><b>Retry</b>: gagal → diulang sesuai <code>max_retry_attempts</code>/<code>retry_interval</code>; habis → <code>Dead</code>.</li>
-      <li><b>Security</b>: kredensial di field Password (tidak dikembalikan API); konfigurasi hanya System Manager/Master Admin; eksekusi hanya dari server.</li>
+      <li><b>Security</b>: kredensial di field Password (tidak dikembalikan API); konfigurasi hanya System Manager/AG Manager; eksekusi hanya dari server.</li>
       <li><b>Scheduler</b>: hourly <code>process_due_queue</code>; daily <code>retry_failed</code>, <code>run_scheduled_rules</code>.</li>
     </ul>
 
@@ -661,13 +648,13 @@
 
     <h3>Autentikasi</h3>
     <ul>
-      <li><code>field_api.api.auth.login_device</code> — body <code>username</code>, <code>password</code>, <code>device_id</code>, <code>device_info</code>. Balasan: <code>token</code> (Bearer), <code>user</code>, <code>role</code> (<code>Surveyor</code>/<code>Petani</code>), <code>device</code>.</li>
+      <li><code>field_api.api.auth.login_device</code> — body <code>username</code>, <code>password</code>, <code>device_id</code>, <code>device_info</code>. Balasan: <code>token</code> (Bearer), <code>user</code>, <code>role</code> (<code>AG Field Officer</code>), <code>device</code>.</li>
       <li>Semua panggilan berikutnya: header <code>Authorization: Bearer &lt;token&gt;</code>.</li>
     </ul>
 
     <h3>Data &amp; sinkronisasi</h3>
     <ul>
-      <li><code>field_api.api.mobile.get_bundle</code> — bundel offline. <code>role:"surveyor"</code> → penugasan + plot + crop; <code>role:"petani"</code> → <code>farms</code>/<code>plots</code>/<code>seasons</code> + master (<code>crops</code>, <code>activity_types</code>, <code>inputs</code>).</li>
+      <li><code>field_api.api.mobile.get_bundle</code> — bundel offline field officer: penugasan + plot + crop + master.</li>
       <li><code>field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>. Doctype didukung: <code>Plant Geotag</code>, <code>Farm Activity</code>, <code>Harvest Record</code>. Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
       <li><code>field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code> (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
       <li><b>Hasil satu capture</b> = satu dokumen <b><code>Plant Geotag</code></b> (<code>status_validasi</code> awal <code>Perlu Review</code>) dengan satu baris child <b><code>Foto Tanaman</code></b>. <code>upload_photo</code> merakit potongan lalu menyimpannya sebagai <b><code>File</code></b> privat (<code>attached_to_doctype = Plant Geotag</code>); URL-nya mengisi <code>Foto Tanaman.foto</code>. Capture tanpa foto dapat ditolak (<code>photo_missing</code>).</li>
@@ -724,9 +711,9 @@
 
     <h3>Peran &amp; izin</h3>
     <ul>
-      <li><b>Surveyor</b>: menulis data lapangan. <b>Admin/Master Admin</b>: menulis &amp; validasi. <b>Konsultan</b>: hanya baca.</li>
+      <li><b>AG Manager</b>: menulis &amp; validasi + pengaturan. <b>AG Field Officer</b>: data lapangan. <b>System Manager</b>: administrator teknis.</li>
       <li>Izin detail per doctype diatur di <b>Role Permission Manager</b>.</li>
-      <li>Role tambahan: <b>Penyuluh</b> dan <b>Petani</b> (lihat bagian <a href="#pengguna" data-target="pengguna">Pengguna</a>).</li>
+      <li>Orang berasal dari <b>Employee</b> (HR): field officer = Employee dengan <code>ag_field_officer</code>.</li>
     </ul>
 
     <h2 id="lampiran">16. Lampiran</h2>
