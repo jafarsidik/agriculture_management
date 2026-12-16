@@ -15,6 +15,8 @@ import json
 import frappe
 from frappe.utils import add_days
 
+from agriculture_management.demo.seed_identity import demo_field_officer
+
 MARKER_CODE = "WF-SEMANGKA-INDRAMAYU"
 SHARE_TOKEN = "demo-semangka-melon"
 
@@ -620,18 +622,14 @@ def run():
 				"catatan": "Patok batas kebun",
 			}
 		)
-		surveyor = ins(
-			{
-				"doctype": "Surveyor",
-				"naming_series": "SRV-.####",
-				"nama": f"Surveyor {region}",
-				"status": "Aktif",
-			}
-		)
+		surveyor, field_user = demo_field_officer(region, idx)
 		ins(
 			{
 				"doctype": "Device",
+				"device_id": f"DEV-{region.upper()}",
+				"user": field_user.name,
 				"surveyor": surveyor.name,
+				"is_primary": 1,
 				"status": "approved",
 			}
 		)
@@ -671,6 +669,74 @@ def run():
 			"aktif": 1,
 			"layer_aktif": json.dumps(["farm", "farm_plot", "plant_geotag", "device"]),
 			"bbox": "[106.9,-7.4,108.5,-6.2]",
+		}
+	)
+
+	# ── Pasca-panen (demo traceability) ─────────────────────
+	storage = goc(
+		"Storage Location",
+		{"location_name": "Gudang Demo"},
+		{
+			"doctype": "Storage Location",
+			"location_name": "Gudang Demo",
+			"location_code": "GD-DEMO",
+			"location_type": "Gudang",
+			"is_active": 1,
+		},
+	)
+	batch = ins(
+		{
+			"doctype": "Post Harvest Batch",
+			"harvest_record": harvest.name,
+			"batch_date": "2026-04-06",
+			"quantity": 400,
+			"unit": "Kg",
+			"grade": grades["A"],
+			"storage_location": storage.name,
+			"status": "Available",
+			"notes": "Contoh batch pasca-panen (demo).",
+		}
+	)
+	ins(
+		{
+			"doctype": "Harvest Quality Inspection",
+			"post_harvest_batch": batch.name,
+			"inspection_date": "2026-04-06",
+			"grade": grades["A"],
+			"result": "Lulus",
+			"moisture": 12,
+			"defects": 2,
+			"appearance": "Baik",
+		}
+	)
+	ins(
+		{
+			"doctype": "Packaging Record",
+			"post_harvest_batch": batch.name,
+			"packaging_date": "2026-04-06",
+			"status": "Completed",
+			"items": [
+				{
+					"package_type": "Karung 25kg",
+					"grade": grades["A"],
+					"units": 16,
+					"qty_per_unit": 25,
+					"unit": "Kg",
+				}
+			],
+			"notes": "Demo.",
+		}
+	)
+	ins(
+		{
+			"doctype": "Storage Movement",
+			"movement_date": "2026-04-06",
+			"direction": "In",
+			"post_harvest_batch": batch.name,
+			"to_location": storage.name,
+			"quantity": 400,
+			"unit": "Kg",
+			"reference": "Demo",
 		}
 	)
 

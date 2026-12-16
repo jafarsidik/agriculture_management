@@ -15,6 +15,8 @@ import json
 
 import frappe
 
+from agriculture_management.demo.seed_identity import demo_field_officer
+
 FARM_NAME = "DEMO-FARM"
 
 # Farm: kotak 114.00..114.10 x -3.00..-2.90
@@ -165,18 +167,14 @@ def run():
 			}
 		)
 
-	surveyor = _insert(
-		{
-			"doctype": "Surveyor",
-			"naming_series": "SRV-.####",
-			"nama": "Surveyor Demo",
-			"status": "Aktif",
-		}
-	)
+	surveyor, demo_user = demo_field_officer("Demo", 0)
 	device = _insert(
 		{
 			"doctype": "Device",
+			"device_id": "DEV-DEMO",
+			"user": demo_user.name,
 			"surveyor": surveyor.name,
+			"is_primary": 1,
 			"status": "approved",
 		}
 	)
