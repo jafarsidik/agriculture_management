@@ -375,6 +375,22 @@ def _bundle_master(farm_name, plots_payload):
         order_by="planned_date asc",
         ignore_permissions=True,
     )
+    storage_locations = frappe.get_all(
+        "Storage Location",
+        filters={"is_active": 1},
+        fields=["name", "location_name"],
+        order_by="location_name asc",
+        ignore_permissions=True,
+    )
+    harvest_records = frappe.get_all(
+        "Harvest Record",
+        filters={"farm": farm_name},
+        fields=["name", "farm_plot", "crop", "harvest_date", "total_net_weight",
+                "yield_unit", "status"],
+        order_by="harvest_date desc, creation desc",
+        limit_page_length=50,
+        ignore_permissions=True,
+    )
     post_harvest_batches = frappe.get_all(
         "Post Harvest Batch",
         filters={"farm": farm_name},
@@ -443,6 +459,16 @@ def _bundle_master(farm_name, plots_payload):
              "planned_date": cstr(r["planned_date"]), "window_end": cstr(r["window_end"]),
              "estimated_qty": flt(r["estimated_qty"]), "unit": cstr(r["unit"]), "status": cstr(r["status"])}
             for r in harvest_schedules
+        ],
+        "storage_locations": [
+            {"id": r["name"], "name": cstr(r["location_name"]) or r["name"]}
+            for r in storage_locations
+        ],
+        "harvest_records": [
+            {"id": r["name"], "farm_plot": r["farm_plot"], "crop": cstr(r["crop"]),
+             "harvest_date": cstr(r["harvest_date"]), "net_weight": flt(r["total_net_weight"]),
+             "unit": cstr(r["yield_unit"]), "status": cstr(r["status"])}
+            for r in harvest_records
         ],
         "post_harvest_batches": [
             {"id": r["name"], "trace_code": cstr(r["trace_code"]), "harvest_record": cstr(r["harvest_record"]),
@@ -1146,6 +1172,184 @@ def _sync_plant_health(payload, ctx, client_uuid):
 
 
 # Registry doctype -> handler(payload, ctx, client_uuid) -> (reasons, created_name).
+def _validate_post_harvest_batch(payload, ctx):
+    harvest = cstr(payload.get("harvest_record")).strip()
+    if not harvest or not frappe.db.exists("Harvest Record", harvest):
+        return ["missing_required_link"]
+    farm = frappe.db.get_value("Harvest Record", harvest, "farm")
+    if not farm or farm not in ctx.farm_names:
+        return ["farm_not_owned"]
+    qty = flt(payload.get("quantity")) or flt(
+        frappe.db.get_value("Harvest Record", harvest, "total_net_weight")
+    )
+    if qty <= 0:
+        return ["invalid_quantity"]
+    return []
+
+
+def _create_post_harvest_batch(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Post Harvest Batch",
+            "client_uuid": client_uuid,
+            "harvest_record": cstr(payload.get("harvest_record")).strip(),
+            "batch_date": getdate(payload["batch_date"]) if payload.get("batch_date") else None,
+            "quantity": flt(payload.get("quantity")),
+            "unit": payload.get("unit") or "Kg",
+            "grade": payload.get("grade") or None,
+            "storage_location": payload.get("storage_location") or None,
+            "status": payload.get("status") or "Draft",
+            "notes": payload.get("notes") or None,
+            "attachment": payload.get("attachment") or None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    return doc.name
+
+
+def _sync_post_harvest_batch(payload, ctx, client_uuid):
+    reasons = _validate_post_harvest_batch(payload, ctx)
+    if reasons:
+        return reasons, None
+    return [], _create_post_harvest_batch(payload, client_uuid)
+
+
+def _batch_in_scope(batch, ctx):
+    if not batch or not frappe.db.exists("Post Harvest Batch", batch):
+        return False
+    farm = frappe.db.get_value("Post Harvest Batch", batch, "farm")
+    return not farm or farm in ctx.farm_names
+
+
+def _validate_harvest_quality(payload, ctx):
+    if not _batch_in_scope(cstr(payload.get("post_harvest_batch")).strip(), ctx):
+        return ["missing_required_link"]
+    if payload.get("inspection_date"):
+        try:
+            getdate(payload["inspection_date"])
+        except (TypeError, ValueError):
+            return ["invalid_inspection_date"]
+    return []
+
+
+def _create_harvest_quality(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Harvest Quality Inspection",
+            "client_uuid": client_uuid,
+            "post_harvest_batch": cstr(payload.get("post_harvest_batch")).strip(),
+            "inspection_date": getdate(payload["inspection_date"]) if payload.get("inspection_date") else None,
+            "grade": payload.get("grade") or None,
+            "result": payload.get("result") or None,
+            "moisture": flt(payload.get("moisture")),
+            "defects": flt(payload.get("defects")),
+            "foreign_matter": flt(payload.get("foreign_matter")),
+            "quality_score": flt(payload.get("quality_score")),
+            "appearance": payload.get("appearance") or None,
+            "notes": payload.get("notes") or None,
+            "attachment": payload.get("attachment") or None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    return doc.name
+
+
+def _sync_harvest_quality(payload, ctx, client_uuid):
+    reasons = _validate_harvest_quality(payload, ctx)
+    if reasons:
+        return reasons, None
+    return [], _create_harvest_quality(payload, client_uuid)
+
+
+def _packaging_items(payload):
+    rows = []
+    for row in payload.get("items") or []:
+        rows.append(
+            {
+                "package_type": cstr(row.get("package_type")).strip(),
+                "grade": row.get("grade") or None,
+                "units": int(flt(row.get("units"))),
+                "qty_per_unit": flt(row.get("qty_per_unit")),
+                "unit": row.get("unit") or "Kg",
+                "label_code": row.get("label_code") or None,
+            }
+        )
+    return rows
+
+
+def _validate_packaging(payload, ctx):
+    if not _batch_in_scope(cstr(payload.get("post_harvest_batch")).strip(), ctx):
+        return ["missing_required_link"]
+    if not payload.get("items"):
+        return ["missing_items"]
+    return []
+
+
+def _create_packaging(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Packaging Record",
+            "client_uuid": client_uuid,
+            "post_harvest_batch": cstr(payload.get("post_harvest_batch")).strip(),
+            "packaging_date": getdate(payload["packaging_date"]) if payload.get("packaging_date") else None,
+            "status": payload.get("status") or "Draft",
+            "items": _packaging_items(payload),
+            "notes": payload.get("notes") or None,
+            "attachment": payload.get("attachment") or None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    return doc.name
+
+
+def _sync_packaging(payload, ctx, client_uuid):
+    reasons = _validate_packaging(payload, ctx)
+    if reasons:
+        return reasons, None
+    return [], _create_packaging(payload, client_uuid)
+
+
+def _validate_storage_movement(payload, ctx):
+    if not _batch_in_scope(cstr(payload.get("post_harvest_batch")).strip(), ctx):
+        return ["missing_required_link"]
+    if cstr(payload.get("direction")).strip() not in ("In", "Out", "Transfer"):
+        return ["invalid_direction"]
+    if flt(payload.get("quantity")) <= 0:
+        return ["invalid_quantity"]
+    return []
+
+
+def _create_storage_movement(payload, client_uuid):
+    doc = frappe.get_doc(
+        {
+            "doctype": "Storage Movement",
+            "client_uuid": client_uuid,
+            "movement_date": getdate(payload["movement_date"]) if payload.get("movement_date") else None,
+            "direction": cstr(payload.get("direction")).strip(),
+            "post_harvest_batch": cstr(payload.get("post_harvest_batch")).strip(),
+            "from_location": payload.get("from_location") or None,
+            "to_location": payload.get("to_location") or None,
+            "quantity": flt(payload.get("quantity")),
+            "unit": payload.get("unit") or "Kg",
+            "reference": payload.get("reference") or None,
+            "notes": payload.get("notes") or None,
+        }
+    )
+    doc.insert(ignore_permissions=True)
+    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
+    return doc.name
+
+
+def _sync_storage_movement(payload, ctx, client_uuid):
+    reasons = _validate_storage_movement(payload, ctx)
+    if reasons:
+        return reasons, None
+    return [], _create_storage_movement(payload, client_uuid)
+
+
 _SYNC_HANDLERS = {
     "Plant Geotag": _apply_plant_geotag,
     "Farm Activity": _sync_farm_activity,
@@ -1155,6 +1359,10 @@ _SYNC_HANDLERS = {
     "Crop Observation": _sync_crop_observation,
     "Soil Test": _sync_soil_test,
     "Plant Health Assessment": _sync_plant_health,
+    "Post Harvest Batch": _sync_post_harvest_batch,
+    "Harvest Quality Inspection": _sync_harvest_quality,
+    "Packaging Record": _sync_packaging,
+    "Storage Movement": _sync_storage_movement,
 }
 
 
@@ -1329,6 +1537,9 @@ ATTACHMENT_FIELDS = {
     "Crop Observation": "photo",
     "Plant Health Assessment": "photo",
     "Soil Test": "attachment",
+    "Post Harvest Batch": "attachment",
+    "Harvest Quality Inspection": "attachment",
+    "Packaging Record": "attachment",
 }
 
 

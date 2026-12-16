@@ -15,7 +15,8 @@
   "quantity",
   "unit",
   "reference",
-  "notes"
+  "notes",
+  "client_uuid"
  ],
  "fields": [
   {
@@ -94,6 +95,13 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Catatan"
+  },
+  {
+   "fieldname": "client_uuid",
+   "fieldtype": "Data",
+   "label": "Client UUID",
+   "unique": 1,
+   "hidden": 1
   }
  ],
  "grid_page_length": 50,
