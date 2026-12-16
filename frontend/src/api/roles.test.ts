@@ -3,26 +3,15 @@ import { can, roleSummary } from './roles'
 import type { Capability } from './roles'
 
 describe('api/roles', () => {
-  it('Konsultan tidak punya kemampuan menulis', () => {
-    expect(can(['Konsultan'], 'canWrite')).toBe(false)
-    expect(can(['Konsultan'], 'canReview')).toBe(false)
+  it('AG Field Officer bisa menulis, tapi tidak review/admin', () => {
+    expect(can(['AG Field Officer'], 'canWrite')).toBe(true)
+    expect(can(['AG Field Officer'], 'canReview')).toBe(false)
+    expect(can(['AG Field Officer'], 'canAdmin')).toBe(false)
   })
 
-  it('Admin bisa menulis & review, tapi bukan admin', () => {
-    expect(can(['Admin'], 'canWrite')).toBe(true)
-    expect(can(['Admin'], 'canReview')).toBe(true)
-    expect(can(['Admin'], 'canAdmin')).toBe(false)
-  })
-
-  it('Surveyor bisa menulis, tapi tidak review/admin', () => {
-    expect(can(['Surveyor'], 'canWrite')).toBe(true)
-    expect(can(['Surveyor'], 'canReview')).toBe(false)
-    expect(can(['Surveyor'], 'canAdmin')).toBe(false)
-  })
-
-  it('Master Admin punya semua kemampuan', () => {
+  it('AG Manager punya semua kemampuan', () => {
     const caps: Capability[] = ['canWrite', 'canReview', 'canAdmin']
-    expect(caps.every((cap) => can(['Master Admin'], cap))).toBe(true)
+    expect(caps.every((cap) => can(['AG Manager'], cap))).toBe(true)
   })
 
   it('role tak dikenal diperlakukan read-only', () => {
@@ -31,18 +20,18 @@ describe('api/roles', () => {
   })
 
   it('roleSummary menyederhanakan peran tunggal', () => {
-    expect(roleSummary(['Konsultan'])).toBe('Konsultan')
-    expect(roleSummary(['Admin'])).toBe('Admin')
+    expect(roleSummary(['AG Manager'])).toBe('AG Manager')
+    expect(roleSummary(['Management'])).toBe('Management')
   })
 
   it('roleSummary memilih peran berprioritas tertinggi + sisanya', () => {
-    expect(roleSummary(['Surveyor', 'Admin', 'Master Admin'])).toBe('Master Admin +2 lainnya')
-    expect(roleSummary(['Admin', 'Surveyor'])).toBe('Admin +1 lainnya')
+    expect(roleSummary(['AG Field Officer', 'AG Manager'])).toBe('AG Manager +1 lainnya')
+    expect(roleSummary(['AG Field Officer', 'Management'])).toBe('AG Field Officer +1 lainnya')
   })
 
   it('roleSummary mengabaikan role Frappe tak dikenal', () => {
     expect(roleSummary(['Report User', 'Script Manager'])).toBe('Pengguna')
-    expect(roleSummary(['Admin', 'Report User'])).toBe('Admin')
+    expect(roleSummary(['AG Field Officer', 'Report User'])).toBe('AG Field Officer')
   })
 
   it('roleSummary menangani daftar kosong', () => {

@@ -1,21 +1,18 @@
 export type Capability = 'canWrite' | 'canReview' | 'canAdmin'
 
 /**
- * Pemetaan nama role Frappe → kapabilitas UI. Nama role diasumsikan dan harus
- * dikonfirmasi ke backend — lihat `docs/ASSUMPTIONS.md`. Role GIS dibuat oleh
- * patch `hse_qita.patches.v1_0.add_gis_roles`. Role yang tidak dikenal / daftar
- * kosong diperlakukan read-only (tanpa kapabilitas apa pun).
+ * Pemetaan nama role Frappe → kapabilitas UI.
+ * Role AG = role aplikasi (AG Manager, AG Field Officer). Role GIS berasal dari
+ * app lain dan tetap dipetakan agar WebGIS kompatibel.
  */
 const ROLE_CAPABILITIES: Record<string, Capability[]> = {
   'System Manager': ['canWrite', 'canReview', 'canAdmin'],
-  'Master Admin': ['canWrite', 'canReview', 'canAdmin'],
-  Admin: ['canWrite', 'canReview'],
+  'AG Manager': ['canWrite', 'canReview', 'canAdmin'],
+  'AG Field Officer': ['canWrite'],
   'GIS Administrator': ['canWrite', 'canReview'],
   'GIS Analyst': ['canWrite'],
   'Project Manager': ['canReview'],
   Supervisor: ['canReview'],
-  Surveyor: ['canWrite'],
-  Konsultan: [],
   Management: [],
 }
 
@@ -26,14 +23,12 @@ export function can(roles: string[], capability: Capability): boolean {
 /** Prioritas peran untuk ringkasan header; paling kaya izin lebih dulu. */
 const ROLE_PRIORITY = [
   'System Manager',
-  'Master Admin',
-  'Admin',
+  'AG Manager',
+  'AG Field Officer',
   'GIS Administrator',
   'GIS Analyst',
-  'Surveyor',
   'Project Manager',
   'Supervisor',
-  'Konsultan',
   'Management',
 ]
 
