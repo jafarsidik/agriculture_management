@@ -759,34 +759,34 @@ def run():
 	)
 
 def run_extras():
-	"""Lengkapi situs yang SUDAH ter-seed: field officer (User+Employee) + pasca-panen.
+	"""Lengkapi situs yang SUDAH ter-seed: akun field officer + pasca-panen.
 
-	Idempoten. Dipakai bila seeder utama berhenti karena marker farm sudah ada,
-	sehingga field officer & data traceability baru belum ikut terbuat.
+	Idempoten. Tidak membuat Employee di sini (agar hook tidak membuat Surveyor
+	kedua); cukup mengikat User ke Surveyor lama milik region, lalu menautkan device.
 	"""
 	grades = {}
 	for row in frappe.get_all("Harvest Grade", fields=["name", "grade_code"]):
 		grades[row.grade_code or row.name] = row.name
 
 	for idx, (region, _lon, _lat, _komoditas) in enumerate(REGIONS):
-		existing = frappe.db.get_value(
-			"Surveyor", {"nama": ["like", f"%{region}%"]}, "name"
-		)
-		if existing:
-			user = demo_user(f"ag.field{idx + 1}@demo.local", f"Field Officer {region}")
-			employee = demo_employee(user, f"Field Officer {region}")
-			frappe.db.set_value(
-				"Surveyor",
-				existing,
-				{"user": user.name, "employee": employee, "status": "Aktif"},
-			)
-			surveyor_name = existing
-		else:
-			surveyor, user = demo_field_officer(region, idx)
-			surveyor_name = surveyor.name
+		full_name = f"Field Officer {region}"
+		user = demo_user(f"ag.field{idx + 1}@demo.local", full_name)
+
+		target = frappe.db.get_value("Surveyor", {"nama": ["like", f"%{region}%"]}, "name")
+		if not target:
+			target = frappe.db.get_value("Surveyor", {"user": user.name}, "name")
+		if not target:
+			target = demo_field_officer(region, idx)[0].name
+
+		# Bebaskan kunci unik `user` dari Surveyor lain (mis. sisa percobaan gagal).
+		for other in frappe.get_all("Surveyor", filters={"user": user.name}, pluck="name"):
+			if other != target:
+				frappe.db.set_value("Surveyor", other, {"user": None})
+
+		frappe.db.set_value("Surveyor", target, {"user": user.name, "status": "Aktif"})
 
 		for device in frappe.get_all(
-			"Device", filters={"surveyor": surveyor_name}, fields=["name", "user"]
+			"Device", filters={"surveyor": target}, fields=["name", "user"]
 		):
 			if not device.user:
 				frappe.db.set_value(
@@ -802,4 +802,4 @@ def run_extras():
 		print("Lewati pasca-panen: butuh Harvest Record & Harvest Grade.")
 
 	frappe.db.commit()
-	print("Extras demo selesai: field officer + pasca-panen disiapkan.")
+	print("Extras demo selesai: akun field officer + pasca-panen disiapkan.")

@@ -16,13 +16,18 @@ def sync_field_officer(doc, method=None):
 	user = cstr(doc.get("user_id")).strip()
 	is_field_officer = bool(doc.get("ag_field_officer"))
 	surveyor = frappe.db.get_value("Surveyor", {"employee": doc.name}, "name")
+	if not surveyor and user:
+		# Sudah ada Surveyor untuk user ini (mis. hasil migrasi) → pakai yang itu.
+		surveyor = frappe.db.get_value("Surveyor", {"user": user}, "name")
 
 	if is_field_officer:
 		nama = cstr(doc.get("employee_name") or doc.name)
 		status = "Libur" if cstr(doc.get("status")) == "Left" else "Aktif"
 		if surveyor:
 			frappe.db.set_value(
-				"Surveyor", surveyor, {"nama": nama, "user": user or None, "status": status}
+				"Surveyor",
+				surveyor,
+				{"nama": nama, "user": user or None, "employee": doc.name, "status": status},
 			)
 		else:
 			frappe.get_doc(
