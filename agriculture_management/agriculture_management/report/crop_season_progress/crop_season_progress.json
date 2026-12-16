@@ -26,10 +26,7 @@
    "role": "System Manager"
   },
   {
-   "role": "Master Admin"
-  },
-  {
-   "role": "Admin"
+   "role": "AG Manager"
   }
  ],
  "snapshot_report": 0,

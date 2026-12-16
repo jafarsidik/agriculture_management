@@ -182,6 +182,20 @@ doc_events = {
 	}
 }
 
+# Fixtures
+# --------
+# Diekspor dengan `bench --site <site> export-fixtures` (role + master referensi).
+fixtures = [
+	{"dt": "Role", "filters": [["name", "in", ["AG Manager", "AG Field Officer"]]]},
+	{"dt": "Custom Field", "filters": [["dt", "in", ["Employee"]]]},
+	{"dt": "Crop Category"},
+	{"dt": "Soil Type"},
+	{"dt": "Farm Activity Type"},
+	{"dt": "Farm Input Category"},
+	{"dt": "Harvest Grade"},
+	{"dt": "Equipment Category"},
+]
+
 # Testing
 # -------
 

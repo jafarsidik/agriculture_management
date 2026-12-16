@@ -22,8 +22,8 @@ from ._utils import (
 
 # Role yang boleh memutuskan validasi geotag. Surveyor boleh menulis data
 # tanaman, tetapi tidak boleh menyetujui/menolak hasil kerjanya sendiri.
-REVIEW_ROLES = frozenset({"Administrator", "System Manager", "Master Admin", "Admin"})
-BOUNDARY_WRITE_ROLES = frozenset({"Administrator", "System Manager", "Master Admin", "Admin"})
+REVIEW_ROLES = frozenset({"Administrator", "System Manager", "AG Manager"})
+BOUNDARY_WRITE_ROLES = frozenset({"Administrator", "System Manager", "AG Manager"})
 
 LAYER_FIELDS = {
     "farm": (
@@ -511,7 +511,7 @@ def get_feature_detail(doctype, name):
 def save_boundary(doctype, name, boundary):
     """Simpan batas Farm/Farm Plot yang digambar di WebGIS.
 
-    Hanya Admin/Master Admin. Mengembalikan bbox + peringatan tumpang tindih
+    Hanya AG Manager. Mengembalikan bbox + peringatan tumpang tindih
     (perkiraan bbox) untuk plot dalam farm yang sama.
     """
     if doctype not in ("Farm", "Farm Plot"):
@@ -520,7 +520,7 @@ def save_boundary(doctype, name, boundary):
         frappe.throw("Tidak punya akses mengubah batas ini.", frappe.PermissionError)
     if not set(frappe.get_roles()).intersection(BOUNDARY_WRITE_ROLES):
         frappe.throw(
-            "Hanya Admin/Master Admin yang boleh mengubah batas.", frappe.PermissionError
+            "Hanya AG Manager yang boleh mengubah batas.", frappe.PermissionError
         )
 
     polygon = _normalise_polygon(boundary)
@@ -615,7 +615,7 @@ def review_validation(doctype, name, keputusan, catatan=""):
     roles = set(frappe.get_roles())
     if not roles.intersection(REVIEW_ROLES):
         frappe.throw(
-            "Hanya Admin/Master Admin yang boleh menyetujui atau menolak validasi.",
+            "Hanya AG Manager yang boleh menyetujui atau menolak validasi.",
             frappe.PermissionError,
         )
     if keputusan not in ("setujui", "tolak"):

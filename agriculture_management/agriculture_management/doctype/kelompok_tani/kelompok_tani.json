@@ -86,28 +86,16 @@
  "owner": "Administrator",
  "permissions": [
   {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Master Admin",
-   "share": 1,
-   "write": 1
-  },
-  {
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Admin",
-   "share": 1,
-   "write": 1
+   "create": true,
+   "delete": true,
+   "email": true,
+   "export": true,
+   "print": true,
+   "read": true,
+   "report": true,
+   "role": "AG Manager",
+   "share": true,
+   "write": true
   },
   {
    "create": 1,
@@ -127,15 +115,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Surveyor"
-  },
-  {
-   "email": 1,
-   "export": 1,
-   "print": 1,
-   "read": 1,
-   "report": 1,
-   "role": "Konsultan"
+   "role": "AG Field Officer"
   }
  ],
  "row_format": "Dynamic",

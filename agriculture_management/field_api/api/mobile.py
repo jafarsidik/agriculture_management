@@ -157,7 +157,7 @@ def login_device(username, password, device_id, device_info=None):
     elif is_penyuluh:
         role = "Penyuluh"
     else:
-        role = "Surveyor" if "Surveyor" in roles else next(
+        role = "AG Field Officer" if "AG Field Officer" in roles else next(
             (item for item in roles if item not in ("All", "Guest", "Desk User")), ""
         )
 

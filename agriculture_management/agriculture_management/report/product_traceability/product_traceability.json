@@ -24,16 +24,10 @@
    "role": "System Manager"
   },
   {
-   "role": "Master Admin"
+   "role": "AG Manager"
   },
   {
-   "role": "Admin"
-  },
-  {
-   "role": "Konsultan"
-  },
-  {
-   "role": "Surveyor"
+   "role": "AG Field Officer"
   }
  ],
  "timeout": 0

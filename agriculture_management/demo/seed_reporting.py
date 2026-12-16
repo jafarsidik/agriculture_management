@@ -96,8 +96,8 @@ def _ensure_reports():
 				"module": "Agriculture Management",
 				"roles": [
 					{"role": "System Manager"},
-					{"role": "Master Admin"},
-					{"role": "Admin"},
+					{"role": "AG Manager"},
+					{"role": "AG Manager"},
 				],
 			}
 		).insert(ignore_permissions=True)

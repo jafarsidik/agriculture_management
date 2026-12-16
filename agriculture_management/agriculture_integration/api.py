@@ -9,7 +9,7 @@ from . import engine, providers
 from .mapping import find_item_code, safe_get
 
 SETTINGS = "Agriculture Settings"
-ADMIN_ROLES = ("System Manager", "Master Admin", "Admin")
+ADMIN_ROLES = ("System Manager", "AG Manager")
 
 
 def _set_if_present(settings, field, value):
@@ -24,7 +24,7 @@ def _set_if_present(settings, field, value):
 @frappe.whitelist()
 def test_connection(provider):
     """Test ERPNext/GreenCore connectivity and persist the status on Settings."""
-    frappe.only_for(("System Manager", "Master Admin"))
+    frappe.only_for(("System Manager", "AG Manager"))
     settings = frappe.get_single(SETTINGS)
     ok, message = providers.get(provider).test_connection(settings)
     if provider == "ERPNext":
@@ -45,7 +45,7 @@ def run_now(configuration, source_document):
 
 @frappe.whitelist()
 def retry_failed_now():
-    frappe.only_for(("System Manager", "Master Admin"))
+    frappe.only_for(("System Manager", "AG Manager"))
     return {"count": engine.retry_failed()}
 
 
@@ -125,7 +125,7 @@ def auto_map_items(dry_run=1):
 
     Never creates Items; only fills `erpnext_item` on an unambiguous match.
     """
-    frappe.only_for(("System Manager", "Master Admin"))
+    frappe.only_for(("System Manager", "AG Manager"))
     dry = int(dry_run or 0)
     items = frappe.get_all(
         "Item", fields=["name", "item_code", "item_name"], limit_page_length=0, ignore_permissions=True

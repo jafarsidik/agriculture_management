@@ -13,3 +13,4 @@ agriculture_management.patches.v1_0.ensure_agronomy_doctypes
 agriculture_management.patches.v1_0.ensure_production_doctypes
 agriculture_management.patches.v1_0.ensure_post_harvest_doctypes
 agriculture_management.patches.v1_0.remove_sesi_surveyor
+agriculture_management.patches.v1_0.ensure_ag_roles
