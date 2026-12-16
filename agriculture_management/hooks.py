@@ -158,6 +158,7 @@ scheduler_events = {
 	"agriculture_management.tasks.check_maintenance_due",		
 	"agriculture_management.tasks.fetch_weather_data",		
 	"agriculture_management.tasks.check_low_stock",
+	"agriculture_management.tasks.send_plan_reminders",
 	"agriculture_management.agriculture_integration.engine.retry_failed",
 	"agriculture_management.agriculture_integration.engine.run_scheduled_rules",
 	],

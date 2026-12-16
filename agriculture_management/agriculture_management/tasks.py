@@ -203,3 +203,50 @@ def fetch_weather_data():
 		
     frappe.logger().info(f"[fetch_weather_data] Completed for {len(farms)} farms.")		
 		
+
+
+# ── 4. Plan Reminder (H-1) ───────────────────────────────────
+def send_plan_reminders():
+    """Runs daily. Emails each assignee their Rencana Kegiatan due tomorrow (H-1)."""
+    tomorrow = add_days(today(), 1)
+    plans = frappe.get_all(
+        "Rencana Kegiatan",
+        filters={"planned_date": tomorrow, "status": "Rencana"},
+        fields=[
+            "name", "farm", "farm_plot", "activity_type", "planned_date",
+            "assigned_to", "priority", "notes",
+        ],
+        order_by="assigned_to asc",
+    )
+    if not plans:
+        return
+
+    settings = frappe.get_single("Agriculture Settings")
+    by_user = {}
+    for plan in plans:
+        by_user.setdefault(plan.assigned_to or "", []).append(plan)
+
+    sent = 0
+    for user, items in by_user.items():
+        recipients = user or settings.notif_email
+        if not recipients:
+            continue
+        rows = "".join(
+            f"<tr><td>{i.farm}</td><td>{i.farm_plot}</td><td>{i.activity_type}</td>"
+            f"<td>{i.planned_date}</td><td>{i.priority}</td><td>{i.notes or ''}</td></tr>"
+            for i in items
+        )
+        frappe.sendmail(
+            recipients=recipients,
+            subject=f"[Agriculture] {len(items)} rencana kegiatan besok",
+            message=(
+                "<p>Rencana kegiatan untuk besok:</p>"
+                "<table border='1' cellpadding='5' style='border-collapse:collapse'>"
+                "<tr><th>Farm</th><th>Plot</th><th>Aktivitas</th><th>Tanggal</th>"
+                "<th>Prioritas</th><th>Catatan</th></tr>"
+                f"{rows}</table>"
+            ),
+            now=True,
+        )
+        sent += 1
+    frappe.logger().info(f"[send_plan_reminders] {sent} reminder email(s) sent.")
