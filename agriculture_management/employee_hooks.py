@@ -41,3 +41,27 @@ def sync_field_officer(doc, method=None):
 			frappe.db.set_value("Surveyor", surveyor, {"status": "Libur"})
 		if user and frappe.db.exists("User", user) and "AG Field Officer" in frappe.get_roles(user):
 			frappe.get_doc("User", user).remove_roles("AG Field Officer")
+
+def _sync_all():
+	"""Sinkronkan semua Employee ber-AG Field Officer ke profil Surveyor."""
+	if not frappe.db.exists("DocType", "Employee"):
+		return 0
+	fields = {f.fieldname for f in frappe.get_meta("Employee").fields}
+	if "ag_field_officer" not in fields:
+		return 0
+	count = 0
+	for row in frappe.get_all("Employee", filters={"ag_field_officer": 1}, pluck="name"):
+		sync_field_officer(frappe.get_doc("Employee", row))
+		count += 1
+	return count
+
+
+@frappe.whitelist()
+def resync_field_officers():
+	"""Buat/perbarui profil Surveyor + Role AG Field Officer dari Employee."""
+	roles = set(frappe.get_roles())
+	if not roles.intersection({"System Manager", "AG Manager"}):
+		frappe.throw("Hanya AG Manager yang boleh menyinkronkan.", frappe.PermissionError)
+	count = _sync_all()
+	frappe.clear_cache()
+	return {"synced": count}
