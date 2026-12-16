@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 add_to_apps_screen = [
@@ -191,6 +191,19 @@ doc_events = {
 # Diekspor dengan `bench --site <site> export-fixtures` (role + master referensi).
 fixtures = [
 	{"dt": "Role", "filters": [["name", "in", ["AG Manager", "AG Field Officer"]]]},
+	{
+		"dt": "Integration Configuration",
+		"filters": [
+			["integration_name", "in", [
+				"Farm Purchase Order -> ERPNext Purchase Order",
+				"Farm Sales Order -> ERPNext Sales Order",
+				"Farm Sales Order -> ERPNext Sales Invoice",
+				"Farm Expense -> ERPNext Journal Entry",
+				"Input Stock Record -> ERPNext Stock Entry",
+				"Farm Equipment -> ERPNext Asset",
+			]],
+		],
+	},
 	{"dt": "Custom Field", "filters": [["dt", "in", ["Employee"]]]},
 	{"dt": "Crop Category"},
 	{"dt": "Soil Type"},

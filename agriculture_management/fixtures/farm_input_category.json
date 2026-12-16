@@ -1,0 +1,29 @@
+[
+ {
+  "category_name": "Benih",
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Input Category",
+  "input_type": "Seed",
+  "modified": "2026-12-13 14:59:03.020676",
+  "name": "tdmun7c9ha"
+ },
+ {
+  "category_name": "Pupuk",
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Input Category",
+  "input_type": "Fertilizer",
+  "modified": "2026-12-13 14:59:03.024488",
+  "name": "tdmt0ogot8"
+ },
+ {
+  "category_name": "Pestisida",
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Input Category",
+  "input_type": "Pesticide",
+  "modified": "2026-12-13 14:59:03.026328",
+  "name": "tdmtpps12a"
+ }
+]

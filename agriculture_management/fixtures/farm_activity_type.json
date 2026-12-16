@@ -1,0 +1,62 @@
+[
+ {
+  "activity_category": "Land Preparation",
+  "activity_name": "Pengolahan Lahan",
+  "default_duration": 0.0,
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Activity Type",
+  "modified": "2026-12-13 14:59:03.043152",
+  "name": "tdmk06vp0b",
+  "requires_equipment": 0,
+  "requires_input": 0
+ },
+ {
+  "activity_category": "Planting",
+  "activity_name": "Penanaman",
+  "default_duration": 0.0,
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Activity Type",
+  "modified": "2026-12-13 14:59:03.046759",
+  "name": "tdmqalo52i",
+  "requires_equipment": 0,
+  "requires_input": 0
+ },
+ {
+  "activity_category": "Fertilizing",
+  "activity_name": "Pemupukan",
+  "default_duration": 0.0,
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Activity Type",
+  "modified": "2026-12-13 14:59:03.048432",
+  "name": "tdma1d4j62",
+  "requires_equipment": 0,
+  "requires_input": 0
+ },
+ {
+  "activity_category": "Pesticide Application",
+  "activity_name": "Penyemprotan",
+  "default_duration": 0.0,
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Activity Type",
+  "modified": "2026-12-13 14:59:03.050003",
+  "name": "tdmjc3o6r1",
+  "requires_equipment": 0,
+  "requires_input": 0
+ },
+ {
+  "activity_category": "Harvesting",
+  "activity_name": "Panen",
+  "default_duration": 0.0,
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Farm Activity Type",
+  "modified": "2026-12-13 14:59:03.051634",
+  "name": "tdm22lv148",
+  "requires_equipment": 0,
+  "requires_input": 0
+ }
+]

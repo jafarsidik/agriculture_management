@@ -249,7 +249,8 @@
    "fieldtype": "Select",
    "label": "Auth Method",
    "options": "\nLocal\nAPI Key",
-   "default": "Local"
+   "default": "Local",
+   "description": "ERPNext harus terpasang di site yang sama (pilih Local) karena Employee dipakai untuk data karyawan; API Key hanya untuk mode remote."
   },
   {
    "fieldname": "erpnext_api_key",

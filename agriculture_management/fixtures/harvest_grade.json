@@ -1,0 +1,28 @@
+[
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Harvest Grade",
+  "grade_code": "A",
+  "grade_name": "Grade A",
+  "max_weight": 0.0,
+  "min_weight": 0.0,
+  "modified": "2026-12-13 14:59:03.062987",
+  "name": "tdma0e1hei",
+  "price_multiplier": 1.2,
+  "visual_standard": null
+ },
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Harvest Grade",
+  "grade_code": "B",
+  "grade_name": "Grade B",
+  "max_weight": 0.0,
+  "min_weight": 0.0,
+  "modified": "2026-12-13 14:59:03.066571",
+  "name": "tdmnia6oa3",
+  "price_multiplier": 1.0,
+  "visual_standard": null
+ }
+]

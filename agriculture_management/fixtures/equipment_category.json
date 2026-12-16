@@ -1,0 +1,26 @@
+[
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Equipment Category",
+  "equipment_category": "Alat Berat",
+  "modified": "2026-12-13 14:59:03.054491",
+  "name": "tdmhjlm6us"
+ },
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Equipment Category",
+  "equipment_category": "Pompa",
+  "modified": "2026-12-13 14:59:03.057797",
+  "name": "tdmae939gj"
+ },
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Equipment Category",
+  "equipment_category": "Alat Semprot",
+  "modified": "2026-12-13 14:59:03.059735",
+  "name": "tdmvkqvb86"
+ }
+]

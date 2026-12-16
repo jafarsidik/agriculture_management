@@ -1,0 +1,41 @@
+[
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Soil Type",
+  "modified": "2026-12-13 14:59:02.997983",
+  "name": "tdljldjs9r",
+  "organic_matter": 0.0,
+  "ph_max": 0.0,
+  "ph_min": 0.0,
+  "soil_type_name": "Andosol",
+  "suitable_crops": null,
+  "texture": "Loamy"
+ },
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Soil Type",
+  "modified": "2026-12-13 14:59:03.001894",
+  "name": "tdmmoug7h4",
+  "organic_matter": 0.0,
+  "ph_max": 0.0,
+  "ph_min": 0.0,
+  "soil_type_name": "Latosol",
+  "suitable_crops": null,
+  "texture": "Clay"
+ },
+ {
+  "description": null,
+  "docstatus": 0,
+  "doctype": "Soil Type",
+  "modified": "2026-12-13 14:59:03.003928",
+  "name": "tdmjf2m0b3",
+  "organic_matter": 0.0,
+  "ph_max": 0.0,
+  "ph_min": 0.0,
+  "soil_type_name": "Regosol",
+  "suitable_crops": null,
+  "texture": "Sandy"
+ }
+]
