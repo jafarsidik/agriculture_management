@@ -355,6 +355,36 @@ def _bundle_master(farm_name, plots_payload):
         order_by="grade_name asc", ignore_permissions=True,
     )
     units = frappe.get_all("UOM", fields=["name"], order_by="name asc", ignore_permissions=True)
+    plan_items = frappe.db.sql(
+        """
+        SELECT ppi.name, pp.name AS production_plan, ppi.farm_plot, ppi.crop,
+               ppi.target_qty, ppi.unit, ppi.target_harvest_date
+        FROM `tabProduction Plan Item` ppi
+        INNER JOIN `tabProduction Plan` pp ON ppi.parent = pp.name
+        WHERE pp.farm = %(farm)s AND pp.docstatus < 2
+        ORDER BY pp.name, ppi.idx
+        """,
+        {"farm": farm_name},
+        as_dict=True,
+    )
+    harvest_schedules = frappe.get_all(
+        "Harvest Schedule",
+        filters={"farm": farm_name},
+        fields=["name", "farm_plot", "crop", "planned_date", "window_end",
+                "estimated_qty", "unit", "status"],
+        order_by="planned_date asc",
+        ignore_permissions=True,
+    )
+    post_harvest_batches = frappe.get_all(
+        "Post Harvest Batch",
+        filters={"farm": farm_name},
+        fields=["name", "trace_code", "harvest_record", "farm_plot", "crop",
+                "batch_date", "harvest_date", "quantity", "unit", "grade",
+                "storage_location", "status"],
+        order_by="batch_date desc, creation desc",
+        limit_page_length=50,
+        ignore_permissions=True,
+    )
 
     return {
         "farms": [{
@@ -401,6 +431,25 @@ def _bundle_master(farm_name, plots_payload):
              "status": cstr(r["status"]), "season": r["season"], "planting_record": r["planting_record"],
              "priority": cstr(r["priority"]), "notes": cstr(r["notes"]), "actual_date": cstr(r["actual_date"])}
             for r in plans
+        ],
+        "production_plan_items": [
+            {"id": r["name"], "production_plan": r["production_plan"], "farm_plot": r["farm_plot"],
+             "crop": cstr(r["crop"]), "target_qty": flt(r["target_qty"]), "unit": cstr(r["unit"]),
+             "target_harvest_date": cstr(r["target_harvest_date"])}
+            for r in plan_items
+        ],
+        "harvest_schedules": [
+            {"id": r["name"], "farm_plot": r["farm_plot"], "crop": cstr(r["crop"]),
+             "planned_date": cstr(r["planned_date"]), "window_end": cstr(r["window_end"]),
+             "estimated_qty": flt(r["estimated_qty"]), "unit": cstr(r["unit"]), "status": cstr(r["status"])}
+            for r in harvest_schedules
+        ],
+        "post_harvest_batches": [
+            {"id": r["name"], "trace_code": cstr(r["trace_code"]), "harvest_record": cstr(r["harvest_record"]),
+             "farm_plot": r["farm_plot"], "crop": cstr(r["crop"]), "batch_date": cstr(r["batch_date"]),
+             "harvest_date": cstr(r["harvest_date"]), "quantity": flt(r["quantity"]), "unit": cstr(r["unit"]),
+             "grade": cstr(r["grade"]), "storage_location": cstr(r["storage_location"]), "status": cstr(r["status"])}
+            for r in post_harvest_batches
         ],
     }
 
