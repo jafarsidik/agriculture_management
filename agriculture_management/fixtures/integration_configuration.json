@@ -1,0 +1,213 @@
+[
+ {
+  "approval_required": 0,
+  "auto_submit": 0,
+  "data_filter": null,
+  "direction": "Push",
+  "docstatus": 0,
+  "doctype": "Integration Configuration",
+  "enabled": 0,
+  "execution_mode": "Manual",
+  "field_mapping": [
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "supplier",
+    "target_field": "supplier",
+    "transformation_rule": "None"
+   },
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "order_date",
+    "target_field": "transaction_date",
+    "transformation_rule": "None"
+   },
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "expected_delivery",
+    "target_field": "schedule_date",
+    "transformation_rule": "None"
+   }
+  ],
+  "integration_name": "Farm Purchase Order -> ERPNext Purchase Order",
+  "integration_provider": "ERPNext",
+  "last_sync": null,
+  "modified": "2026-12-15 18:53:08.993206",
+  "name": "ICFG-0001",
+  "naming_series": "ICFG-.####",
+  "notes": "Contoh: buat Purchase Order ERPNext (Draft) dari Farm Purchase Order.",
+  "parameters": "{\"workflow\": \"purchase_order\"}",
+  "source_doctype": "Farm Purchase Order",
+  "status": "Active",
+  "target_api": null,
+  "target_doctype": "Purchase Order",
+  "trigger_event": "On Submit"
+ },
+ {
+  "approval_required": 0,
+  "auto_submit": 0,
+  "data_filter": null,
+  "direction": "Push",
+  "docstatus": 0,
+  "doctype": "Integration Configuration",
+  "enabled": 0,
+  "execution_mode": "Manual",
+  "field_mapping": [
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "customer",
+    "target_field": "customer",
+    "transformation_rule": "None"
+   },
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "order_date",
+    "target_field": "transaction_date",
+    "transformation_rule": "None"
+   },
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "delivery_date",
+    "target_field": "delivery_date",
+    "transformation_rule": "None"
+   }
+  ],
+  "integration_name": "Farm Sales Order -> ERPNext Sales Order",
+  "integration_provider": "ERPNext",
+  "last_sync": null,
+  "modified": "2026-12-15 18:54:35.099763",
+  "name": "ICFG-0002",
+  "naming_series": "ICFG-.####",
+  "notes": null,
+  "parameters": "{\"workflow\": \"sales_order\"}",
+  "source_doctype": "Farm Sales Order",
+  "status": "Active",
+  "target_api": null,
+  "target_doctype": "Sales Order",
+  "trigger_event": "On Submit"
+ },
+ {
+  "approval_required": 0,
+  "auto_submit": 0,
+  "data_filter": null,
+  "direction": "Push",
+  "docstatus": 0,
+  "doctype": "Integration Configuration",
+  "enabled": 0,
+  "execution_mode": "Manual",
+  "field_mapping": [
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "customer",
+    "target_field": "customer",
+    "transformation_rule": "None"
+   },
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "order_date",
+    "target_field": "posting_date",
+    "transformation_rule": "None"
+   }
+  ],
+  "integration_name": "Farm Sales Order -> ERPNext Sales Invoice",
+  "integration_provider": "ERPNext",
+  "last_sync": null,
+  "modified": "2026-12-15 18:54:35.143281",
+  "name": "ICFG-0003",
+  "naming_series": "ICFG-.####",
+  "notes": "Bila Sales Order sudah dibuat, invoice mengacu ke SO tersebut.",
+  "parameters": "{}",
+  "source_doctype": "Farm Sales Order",
+  "status": "Active",
+  "target_api": null,
+  "target_doctype": "Sales Invoice",
+  "trigger_event": "Manual"
+ },
+ {
+  "approval_required": 0,
+  "auto_submit": 0,
+  "data_filter": null,
+  "direction": "Push",
+  "docstatus": 0,
+  "doctype": "Integration Configuration",
+  "enabled": 0,
+  "execution_mode": "Manual",
+  "field_mapping": [
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "expense_date",
+    "target_field": "posting_date",
+    "transformation_rule": "None"
+   }
+  ],
+  "integration_name": "Farm Expense -> ERPNext Journal Entry",
+  "integration_provider": "ERPNext",
+  "last_sync": null,
+  "modified": "2026-12-15 18:54:35.146972",
+  "name": "ICFG-0004",
+  "naming_series": "ICFG-.####",
+  "notes": "Isi parameters expense_account & credit_account sebelum mengaktifkan.",
+  "parameters": "{\"expense_account\": \"\", \"credit_account\": \"\", \"cost_center\": \"\"}",
+  "source_doctype": "Farm Expense",
+  "status": "Active",
+  "target_api": null,
+  "target_doctype": "Journal Entry",
+  "trigger_event": "On Submit"
+ },
+ {
+  "approval_required": 0,
+  "auto_submit": 0,
+  "data_filter": null,
+  "direction": "Push",
+  "docstatus": 0,
+  "doctype": "Integration Configuration",
+  "enabled": 0,
+  "execution_mode": "Manual",
+  "field_mapping": [],
+  "integration_name": "Input Stock Record -> ERPNext Stock Entry",
+  "integration_provider": "ERPNext",
+  "last_sync": null,
+  "modified": "2026-12-15 18:54:35.152565",
+  "name": "ICFG-0005",
+  "naming_series": "ICFG-.####",
+  "notes": "Aktifkan hanya bila stok ERPNext menjadi sumber kebenaran (hindari dobel stok).",
+  "parameters": "{\"warehouse\": \"\"}",
+  "source_doctype": "Input Stock Record",
+  "status": "Active",
+  "target_api": null,
+  "target_doctype": "Stock Entry",
+  "trigger_event": "On Submit"
+ },
+ {
+  "approval_required": 0,
+  "auto_submit": 0,
+  "data_filter": null,
+  "direction": "Push",
+  "docstatus": 0,
+  "doctype": "Integration Configuration",
+  "enabled": 1,
+  "execution_mode": "Manual",
+  "field_mapping": [],
+  "integration_name": "Farm Equipment -> ERPNext Asset",
+  "integration_provider": "ERPNext",
+  "last_sync": null,
+  "modified": "2026-12-15 20:05:13.312308",
+  "name": "ICFG-0006",
+  "naming_series": "ICFG-.####",
+  "notes": "Isi parameters item_code (asset item) & location sebelum mengaktifkan.",
+  "parameters": "{\"item_code\": \"\", \"location\": \"\", \"asset_category\": \"\"}",
+  "source_doctype": "Farm Equipment",
+  "status": "Error",
+  "target_api": null,
+  "target_doctype": "Asset",
+  "trigger_event": "On Submit"
+ }
+]

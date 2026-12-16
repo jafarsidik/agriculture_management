@@ -301,8 +301,108 @@ def get_bundle(since=None):
         "validation_settings": _mobile.validation_settings(),
         "server_time": _mobile.now_iso(),
     }
+    bundle.update(_bundle_master(sk_name, plots_payload))
     bundle["bundle_version"] = _bundle_version(sk_name, plots, plants)
     return bundle
+
+
+def _bundle_master(farm_name, plots_payload):
+    """Master pencatatan untuk field officer, dibatasi ke kebun penugasan."""
+    farm = frappe.db.get_value(
+        "Farm", farm_name, ["name", "farm_name", "province", "location"], as_dict=True
+    ) or frappe._dict(name=farm_name)
+    seasons = frappe.get_all(
+        "Crop Season",
+        filters={"farm": farm_name},
+        fields=["name", "season_name", "season_code", "farm", "year", "season_type", "status"],
+        order_by="name asc",
+        ignore_permissions=True,
+    )
+    planting_records = frappe.get_all(
+        "Planting Record",
+        filters={"farm": farm_name},
+        fields=["name", "farm", "farm_plot", "crop", "season", "planting_date",
+                "expected_harvest", "status", "estimated_yield"],
+        order_by="planting_date desc",
+        ignore_permissions=True,
+    )
+    plans = frappe.get_all(
+        "Rencana Kegiatan",
+        filters={"farm": farm_name, "status": ["!=", "Dibatalkan"]},
+        fields=["name", "farm", "farm_plot", "activity_type", "planned_date", "status",
+                "season", "planting_record", "priority", "notes", "actual_date"],
+        order_by="planned_date asc",
+        ignore_permissions=True,
+    )
+    activity_types = frappe.get_all(
+        "Farm Activity Type",
+        fields=["name", "activity_name", "activity_category"],
+        order_by="activity_name asc", ignore_permissions=True,
+    )
+    inputs = frappe.get_all(
+        "Farm Input",
+        fields=["name", "input_name", "input_code", "input_type"],
+        order_by="input_name asc", ignore_permissions=True,
+    )
+    workers = frappe.get_all(
+        "Farm Worker",
+        fields=["name", "worker_name", "worker_code", "worker_type", "daily_wage_rate", "status"],
+        order_by="worker_name asc", ignore_permissions=True,
+    )
+    grades = frappe.get_all(
+        "Harvest Grade",
+        fields=["name", "grade_name", "grade_code"],
+        order_by="grade_name asc", ignore_permissions=True,
+    )
+    units = frappe.get_all("UOM", fields=["name"], order_by="name asc", ignore_permissions=True)
+
+    return {
+        "farms": [{
+            "id": farm_name,
+            "name": cstr(farm.get("farm_name")) or farm_name,
+            "province": cstr(farm.get("province")),
+            "location": cstr(farm.get("location")),
+            "plots": plots_payload,
+        }],
+        "seasons": [
+            {"id": r["name"], "name": cstr(r["season_name"]), "code": cstr(r["season_code"]),
+             "farm": r["farm"], "year": r["year"], "season_type": cstr(r["season_type"]),
+             "status": cstr(r["status"])}
+            for r in seasons
+        ],
+        "activity_types": [
+            {"id": r["name"], "name": cstr(r["activity_name"]), "category": cstr(r["activity_category"])}
+            for r in activity_types
+        ],
+        "inputs": [
+            {"id": r["name"], "name": cstr(r["input_name"]), "code": cstr(r["input_code"]), "type": cstr(r["input_type"])}
+            for r in inputs
+        ],
+        "planting_records": [
+            {"id": r["name"], "farm": r["farm"], "farm_plot": r["farm_plot"], "crop": r["crop"],
+             "season": r["season"], "planting_date": cstr(r["planting_date"]),
+             "expected_harvest": cstr(r["expected_harvest"]), "status": cstr(r["status"]),
+             "estimated_yield": flt(r["estimated_yield"])}
+            for r in planting_records
+        ],
+        "workers": [
+            {"id": r["name"], "name": cstr(r["worker_name"]), "code": cstr(r["worker_code"]),
+             "type": cstr(r["worker_type"]), "wage_rate": flt(r["daily_wage_rate"]), "status": cstr(r["status"])}
+            for r in workers
+        ],
+        "harvest_grades": [
+            {"id": r["name"], "name": cstr(r["grade_name"]), "code": cstr(r["grade_code"])}
+            for r in grades
+        ],
+        "units": [r["name"] for r in units],
+        "plans": [
+            {"id": r["name"], "farm": r["farm"], "farm_plot": r["farm_plot"],
+             "activity_type": r["activity_type"], "planned_date": cstr(r["planned_date"]),
+             "status": cstr(r["status"]), "season": r["season"], "planting_record": r["planting_record"],
+             "priority": cstr(r["priority"]), "notes": cstr(r["notes"]), "actual_date": cstr(r["actual_date"])}
+            for r in plans
+        ],
+    }
 
 
 def _bundle_boundary(value):
