@@ -209,6 +209,11 @@
     <p>Setiap record eksekusi menyimpan <b><code>assigned_officer</code></b> (Link User) — di mobile
       terisi otomatis dari user login, di Desk bisa diisi saat mendelegasikan. Untuk audit, ada juga
       <code>owner</code>/<code>modified_by</code> bawaan.</p>
+    <div class="docs-callout tip"><b>Tugas Saya &amp; Notifikasi</b>
+      Report <b>Tugas Saya</b> otomatis terfilter ke user login; tersedia juga <b>Tugas per Officer</b>
+      (semua officer, ada hitungan terlambat) dan <b>Input per Officer</b> (rekap input per doctype).
+      Saat tugas dibuat, assignee menerima <b>notifikasi lonceng</b> + assignment (ToDo); H-1 ada
+      pengingat email + notifikasi (scheduler <code>send_plan_reminders</code>).</div>
 
     <h3>Konsep Plant Geotag</h3>
     <p><b>Satu Plant Geotag = satu tanaman = satu record.</b> Isinya: kode (<code>PG-&lt;plot&gt;-xxxx</code>),
@@ -547,6 +552,9 @@
     <p><b>Surveyor</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b> (Surveyor Assignment), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
 
     <h2 id="mobile">12. Aplikasi Mobile</h2>
+    <div class="docs-callout warn"><b>Status</b> Pengembangan app mobile <b>dijeda</b>. Fokus saat ini:
+      <b>backend Agriculture</b>, <b>API</b> untuk dipakai klien, dan <b>dokumentasi</b>. Aplikasi mobile
+      dapat dibangun ulang kapan saja di atas API yang sama.</div>
     <p>Satu aplikasi Expo dipakai di HP masing-masing orang lapangan; beranda berbeda per peran.
       Mobile bekerja <b>offline-first</b>: data disimpan lokal, lalu dikirim lewat antrean <b>outbox</b>
       saat ada jaringan.</p>
@@ -736,6 +744,7 @@
       <li><code>field_api.api.gis.get_features</code>, <code>get_feature_detail</code>, <code>review_validation</code>, <code>get_devices</code></li>
       <li><code>field_api.api.share.get_public_view</code>, <code>get_public_features</code></li>
       <li><code>field_api.api.report.export_status</code>, <code>field_api.api.traceability.get_traceability</code></li>
+      <li><code>field_api.api.tasks.list_tasks</code> (tugas per user + rentang tanggal), <code>field_api.api.tasks.complete_task</code> (tandai tugas selesai)</li>
     </ul>
     <p>Nama lama yang setara: ganti prefiks <code>field_api.api.</code> menjadi <code>geotag_das.api.</code>.</p>
 

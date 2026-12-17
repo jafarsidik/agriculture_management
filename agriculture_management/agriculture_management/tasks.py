@@ -236,6 +236,23 @@ def send_plan_reminders():
             f"<td>{i.planned_date}</td><td>{i.priority}</td><td>{i.notes or ''}</td></tr>"
             for i in items
         )
+        # Notifikasi in-app (lonceng) untuk assignee.
+        if user:
+            for i in items:
+                try:
+                    frappe.get_doc(
+                        {
+                            "doctype": "Notification Log",
+                            "for_user": user,
+                            "type": "Alert",
+                            "document_type": "Rencana Kegiatan",
+                            "document_name": i.name,
+                            "subject": f"Rencana besok: {i.activity_type or ''} ({i.planned_date})",
+                            "email_content": f"Tugas besok: {i.activity_type or ''}.",
+                        }
+                    ).insert(ignore_permissions=True)
+                except Exception:
+                    frappe.log_error(frappe.get_traceback(), "notif plan H-1 gagal")
         frappe.sendmail(
             recipients=recipients,
             subject=f"[Agriculture] {len(items)} rencana kegiatan besok",
