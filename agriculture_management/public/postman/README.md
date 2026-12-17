@@ -15,23 +15,43 @@ Koleksi Postman untuk tim developer mobile/klien pihak ketiga. **Backend siap; m
 
 > Semua endpoint dipanggil sebagai `POST {base_url}/api/method/<dotted>`.
 
+## Bentuk path (penting)
+Gunakan **path modul lengkap** dengan nama app di depan:
+
+```
+{base_url}/api/method/agriculture_management.field_api.api.<module>.<function>
+```
+
+Contoh: `.../api/method/agriculture_management.field_api.api.mobile.login_device`
+
+> **Kenapa bukan `field_api.api.*`?** Di Frappe, segmen pertama pada `/api/method/...`
+> diperlakukan sebagai **nama app**. `field_api` adalah *module* di dalam app
+> `agriculture_management`, jadi `field_api.api.mobile.login_device` dianggap app
+> `field_api` dan gagal dengan error *“App field_api is not installed”*.
+>
+> Sebagai kenyamanan, app ini juga mendaftarkan **alias pendek** `field_api.api.*`
+> (mis. `field_api.api.mobile.login_device`) supaya client boleh memakai bentuk singkat.
+> Namun bentuk **path lengkap tetap yang direkomendasikan** dan dipakai di koleksi ini.
+
 ## Alur data lapangan (lengkap)
 | Alur | Endpoint | Doctype |
 |---|---|---|
-| Geotag tanaman | `field_api.api.mobile.sync_batch` (`doctype: Plant Geotag`) + `upload_photo` | `Plant Geotag` + `Foto Tanaman` |
-| Catat kegiatan | `sync_batch` (`Farm Activity`) + `upload_attachment` | `Farm Activity` + Worker/Input/Equipment |
-| Catat panen | `sync_batch` (`Harvest Record`) + `upload_attachment` | `Harvest Record` + `Harvest Line` |
-| Catat biaya | `sync_batch` (`Farm Expense`) + `upload_attachment` (field `receipt`) | `Farm Expense` |
-| Lapor hama/penyakit | `sync_batch` (`Pest and Disease Log`) + `upload_attachment` (field `foto`) | `Pest and Disease Log` |
+| Geotag tanaman | `...mobile.sync_batch` (`doctype: Plant Geotag`) + `...mobile.upload_photo` | `Plant Geotag` + `Foto Tanaman` |
+| Catat kegiatan | `...mobile.sync_batch` (`Farm Activity`) + `...mobile.upload_attachment` | `Farm Activity` + Worker/Input/Equipment |
+| Catat panen | `...mobile.sync_batch` (`Harvest Record`) + `...mobile.upload_attachment` | `Harvest Record` + `Harvest Line` |
+| Catat biaya | `...mobile.sync_batch` (`Farm Expense`) + `...mobile.upload_attachment` (field `receipt`) | `Farm Expense` |
+| Lapor hama/penyakit | `...mobile.sync_batch` (`Pest and Disease Log`) + `...mobile.upload_attachment` (field `foto`) | `Pest and Disease Log` |
+
+(`...` = `agriculture_management.field_api.api`)
 
 `sync_batch` idempoten per `client_uuid` (per doctype). Foto geotag memakai `upload_photo` (hash + child `Foto Tanaman`); lampiran lain memakai `upload_attachment`.
 
 ## Endpoint lain
-- **Bundle**: `mobile.get_bundle`
-- **Tugas**: `tasks.list_tasks`, `tasks.complete_task`, `tasks.field_officer_users`
-- **Traceability**: `traceability.get_traceability`, `traceability.get_label`
-- **WebGIS/Device**: `gis.get_features`, `gis.get_feature_detail`, `gis.review_validation`, `gis.get_devices`, `gis.get_field_officer_live`, `field_officer.decide_device`
-- **Cuaca/Diagnosa**: `weather.get_weather`, `diagnosis.diagnose`
+- **Bundle**: `...mobile.get_bundle`
+- **Tugas**: `...tasks.list_tasks`, `...tasks.complete_task`, `...tasks.field_officer_users`
+- **Traceability**: `...traceability.get_traceability`, `...traceability.get_label`
+- **WebGIS/Device**: `...gis.get_features`, `...gis.get_feature_detail`, `...gis.review_validation`, `...gis.get_devices`, `...gis.get_field_officer_live`, `...field_officer.decide_device`
+- **Cuaca/Diagnosa**: `...weather.get_weather`, `...diagnosis.diagnose`
 
 ## Catatan penamaan (baru)
 Istilah **`surveyor`** sudah diganti menjadi **`field_officer`** di field dan respons API.

@@ -23,14 +23,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.login_device",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.login_device",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.login_device"
+                "agriculture_management.field_api.api.mobile.login_device"
               ]
             },
             "body": {
@@ -64,14 +64,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.get_bundle",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.get_bundle",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.get_bundle"
+                "agriculture_management.field_api.api.mobile.get_bundle"
               ]
             },
             "body": {
@@ -105,14 +105,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.sync_batch",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.sync_batch"
+                "agriculture_management.field_api.api.mobile.sync_batch"
               ]
             },
             "body": {
@@ -137,14 +137,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.upload_photo",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.upload_photo",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.upload_photo"
+                "agriculture_management.field_api.api.mobile.upload_photo"
               ]
             },
             "body": {
@@ -189,14 +189,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.sync_batch",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.sync_batch"
+                "agriculture_management.field_api.api.mobile.sync_batch"
               ]
             },
             "body": {
@@ -225,14 +225,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.sync_batch",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.sync_batch"
+                "agriculture_management.field_api.api.mobile.sync_batch"
               ]
             },
             "body": {
@@ -261,14 +261,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.sync_batch",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.sync_batch"
+                "agriculture_management.field_api.api.mobile.sync_batch"
               ]
             },
             "body": {
@@ -293,14 +293,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.upload_attachment",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.upload_attachment",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.upload_attachment"
+                "agriculture_management.field_api.api.mobile.upload_attachment"
               ]
             },
             "body": {
@@ -350,14 +350,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.sync_batch",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.mobile.sync_batch"
+                "agriculture_management.field_api.api.mobile.sync_batch"
               ]
             },
             "body": {
@@ -391,14 +391,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.tasks.list_tasks",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.tasks.list_tasks",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.tasks.list_tasks"
+                "agriculture_management.field_api.api.tasks.list_tasks"
               ]
             },
             "body": {
@@ -427,14 +427,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.tasks.complete_task",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.tasks.complete_task",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.tasks.complete_task"
+                "agriculture_management.field_api.api.tasks.complete_task"
               ]
             },
             "body": {
@@ -463,14 +463,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.tasks.field_officer_users",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.tasks.field_officer_users",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.tasks.field_officer_users"
+                "agriculture_management.field_api.api.tasks.field_officer_users"
               ]
             },
             "body": {
@@ -504,14 +504,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.traceability.get_traceability",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.traceability.get_traceability",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.traceability.get_traceability"
+                "agriculture_management.field_api.api.traceability.get_traceability"
               ]
             },
             "body": {
@@ -540,14 +540,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.traceability.get_label",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.traceability.get_label",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.traceability.get_label"
+                "agriculture_management.field_api.api.traceability.get_label"
               ]
             },
             "body": {
@@ -581,14 +581,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.gis.get_features",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.gis.get_features",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.gis.get_features"
+                "agriculture_management.field_api.api.gis.get_features"
               ]
             },
             "body": {
@@ -617,14 +617,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.gis.get_feature_detail",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.gis.get_feature_detail",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.gis.get_feature_detail"
+                "agriculture_management.field_api.api.gis.get_feature_detail"
               ]
             },
             "body": {
@@ -653,14 +653,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.gis.review_validation",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.gis.review_validation",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.gis.review_validation"
+                "agriculture_management.field_api.api.gis.review_validation"
               ]
             },
             "body": {
@@ -689,14 +689,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.gis.get_devices",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.gis.get_devices",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.gis.get_devices"
+                "agriculture_management.field_api.api.gis.get_devices"
               ]
             },
             "body": {
@@ -725,14 +725,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.gis.get_field_officer_live",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.gis.get_field_officer_live",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.gis.get_field_officer_live"
+                "agriculture_management.field_api.api.gis.get_field_officer_live"
               ]
             },
             "body": {
@@ -761,14 +761,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.field_officer.decide_device",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.field_officer.decide_device",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.field_officer.decide_device"
+                "agriculture_management.field_api.api.field_officer.decide_device"
               ]
             },
             "body": {
@@ -802,14 +802,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.weather.get_weather",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.weather.get_weather",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.weather.get_weather"
+                "agriculture_management.field_api.api.weather.get_weather"
               ]
             },
             "body": {
@@ -838,14 +838,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/method/field_api.api.diagnosis.diagnose",
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.diagnosis.diagnose",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "method",
-                "field_api.api.diagnosis.diagnose"
+                "agriculture_management.field_api.api.diagnosis.diagnose"
               ]
             },
             "body": {

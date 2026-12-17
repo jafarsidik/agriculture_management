@@ -726,21 +726,30 @@
       <a href="/assets/agriculture_management/postman/agriculture.postman_environment.json" download="download">Environment</a> ·
       <a href="/assets/agriculture_management/postman/README.md" download="download">README</a></div>
     <p>Implementasi API lapangan berada di modul <code>agriculture_management.field_api.api.*</code>.
-      Nama publik yang disarankan untuk integrasi baru adalah <b><code>field_api.api.*</code></b>;
-      nama lama <b><code>geotag_das.api.*</code></b> tetap dialias agar klien yang sudah terpasang tidak putus.
       Semua method dipanggil sebagai <code>POST /api/method/&lt;nama&gt;</code>.</p>
+    <div class="docs-callout warn"><b>Bentuk path yang benar</b>
+      Gunakan <b>path modul lengkap dengan nama app di depan</b>:
+      <code>agriculture_management.field_api.api.&lt;modul&gt;.&lt;fungsi&gt;</code>.<br/>
+      Contoh login: <code>agriculture_management.field_api.api.mobile.login_device</code>.<br/>
+      Di Frappe, segmen pertama <code>/api/method/...</code> diperlakukan sebagai <b>nama app</b>. Karena
+      <code>field_api</code> adalah <i>module</i> (bukan app), memanggil <code>field_api.api.mobile.login_device</code>
+      akan gagal dengan <i>“App field_api is not installed”</i>.<br/>
+      Sebagai kenyamanan, app ini <b>juga mendaftarkan alias pendek</b> <code>field_api.api.*</code>
+      (mis. <code>field_api.api.mobile.login_device</code>), tetapi bentuk <b>path lengkap yang direkomendasikan</b>.
+      Nama lama <b><code>geotag_das.api.*</code></b> tetap dialias agar klien yang sudah terpasang tidak putus.</div>
 
     <h3>Autentikasi</h3>
     <ul>
-      <li><code>field_api.api.auth.login_device</code> — body <code>username</code>, <code>password</code>, <code>device_id</code>, <code>device_info</code>. Balasan: <code>token</code> (Bearer), <code>user</code>, <code>role</code> (<code>AG Field Officer</code>), <code>device</code>.</li>
+      <li><code>agriculture_management.field_api.api.mobile.login_device</code> — body <code>username</code>, <code>password</code>, <code>device_id</code>, <code>device_info</code>. Balasan: <code>token</code> (Bearer), <code>user</code>, <code>role</code> (<code>AG Field Officer</code>), <code>device</code>.</li>
       <li>Semua panggilan berikutnya: header <code>Authorization: Bearer &lt;token&gt;</code>.</li>
     </ul>
 
     <h3>Data &amp; sinkronisasi</h3>
     <ul>
-      <li><code>field_api.api.mobile.get_bundle</code> — bundel offline field officer: penugasan + plot + crop + master.</li>
-      <li><code>field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>. Doctype didukung: <code>Plant Geotag</code>, <code>Farm Activity</code>, <code>Harvest Record</code>. Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
-      <li><code>field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code> (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
+      <li><code>agriculture_management.field_api.api.mobile.get_bundle</code> — bundel offline field officer: penugasan + plot + crop + master.</li>
+      <li><code>agriculture_management.field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>. Doctype didukung: <code>Plant Geotag</code>, <code>Farm Activity</code>, <code>Harvest Record</code>. Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
+      <li><code>agriculture_management.field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code> (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
+      <li><code>agriculture_management.field_api.api.mobile.upload_attachment</code> — lampiran kegiatan/panen/biaya/hama, <code>multipart/form-data</code> (<code>doctype</code>, <code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
       <li><b>Hasil satu capture</b> = satu dokumen <b><code>Plant Geotag</code></b> (<code>status_validasi</code> awal <code>Perlu Review</code>) dengan satu baris child <b><code>Foto Tanaman</code></b>. <code>upload_photo</code> merakit potongan lalu menyimpannya sebagai <b><code>File</code></b> privat (<code>attached_to_doctype = Plant Geotag</code>); URL-nya mengisi <code>Foto Tanaman.foto</code>. Capture tanpa foto dapat ditolak (<code>photo_missing</code>).</li>
     </ul>
 
@@ -765,12 +774,14 @@
 
     <h3>API WebGIS, share &amp; laporan (Desk)</h3>
     <ul>
-      <li><code>field_api.api.gis.get_features</code>, <code>get_feature_detail</code>, <code>review_validation</code>, <code>get_devices</code></li>
-      <li><code>field_api.api.share.get_public_view</code>, <code>get_public_features</code></li>
-      <li><code>field_api.api.report.export_status</code>, <code>field_api.api.traceability.get_traceability</code></li>
-      <li><code>field_api.api.tasks.list_tasks</code> (tugas per user + rentang tanggal), <code>field_api.api.tasks.complete_task</code> (tandai tugas selesai)</li>
+      <li><code>agriculture_management.field_api.api.gis.get_features</code>, <code>get_feature_detail</code>, <code>review_validation</code>, <code>get_devices</code>, <code>get_field_officer_live</code></li>
+      <li><code>agriculture_management.field_api.api.share.get_public_view</code>, <code>get_public_features</code></li>
+      <li><code>agriculture_management.field_api.api.report.export_status</code>, <code>agriculture_management.field_api.api.traceability.get_traceability</code>, <code>get_label</code></li>
+      <li><code>agriculture_management.field_api.api.tasks.list_tasks</code> (tugas per user + rentang tanggal), <code>agriculture_management.field_api.api.tasks.complete_task</code> (tandai tugas selesai), <code>agriculture_management.field_api.api.tasks.field_officer_users</code></li>
+      <li><code>agriculture_management.field_api.api.field_officer.decide_device</code> (setujui/tolak/blokir perangkat), <code>agriculture_management.field_api.api.weather.get_weather</code>, <code>agriculture_management.field_api.api.diagnosis.diagnose</code></li>
     </ul>
-    <p>Nama lama yang setara: ganti prefiks <code>field_api.api.</code> menjadi <code>geotag_das.api.</code>.</p>
+    <p>Nama lama yang setara: ganti prefiks <code>agriculture_management.field_api.api.</code> (atau alias
+      <code>field_api.api.</code>) menjadi <code>geotag_das.api.</code>.</p>
 
     <h2 id="admin">15. Administrasi &amp; Pengaturan</h2>
     <h3>Agriculture Settings</h3>

@@ -357,3 +357,12 @@ override_whitelisted_methods.update(
 		if key.startswith("geotag_das.api.")
 	}
 )
+
+# Alias pendek `field_api.api.*` mengikuti path modul sebenarnya (termasuk `mobile.login_device`).
+override_whitelisted_methods.update(
+	{
+		value.replace("agriculture_management.", ""): value
+		for value in list(override_whitelisted_methods.values())
+		if isinstance(value, str) and value.startswith("agriculture_management.field_api.api.")
+	}
+)
