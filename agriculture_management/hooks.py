@@ -165,6 +165,11 @@ scheduler_events = {
 	"hourly": [
 		"agriculture_management.agriculture_integration.engine.process_due_queue",
 	],
+	"cron": {
+		"0 7 * * *": [
+			"agriculture_management.tasks.notify_overdue_tasks",
+		],
+	},
 # 	"weekly": [
 # 		"agriculture_management.tasks.weekly"
 # 	],

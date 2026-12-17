@@ -267,3 +267,64 @@ def send_plan_reminders():
         )
         sent += 1
     frappe.logger().info(f"[send_plan_reminders] {sent} reminder email(s) sent.")
+
+
+# ── 5. Overdue Task Notifier (07:00) ─────────────────────────
+def notify_overdue_tasks():
+    """Runs at 07:00. Notifies each field officer about tasks past their planned date."""
+    overdue = frappe.get_all(
+        "Rencana Kegiatan",
+        filters={
+            "status": "Rencana",
+            "planned_date": ["<", today()],
+            "assigned_to": ["is", "set"],
+        },
+        fields=["name", "assigned_to", "activity_type", "farm_plot", "planned_date"],
+        order_by="assigned_to asc, planned_date asc",
+    )
+    if not overdue:
+        return
+
+    settings = frappe.get_single("Agriculture Settings")
+    by_user = {}
+    for row in overdue:
+        by_user.setdefault(row.assigned_to, []).append(row)
+
+    for user, items in by_user.items():
+        for row in items:
+            try:
+                frappe.get_doc(
+                    {
+                        "doctype": "Notification Log",
+                        "for_user": user,
+                        "type": "Alert",
+                        "document_type": "Rencana Kegiatan",
+                        "document_name": row.name,
+                        "subject": f"Tugas terlambat: {row.activity_type or ''} ({row.planned_date})",
+                        "email_content": f"Tugas {row.name} sudah melewati tanggal rencana.",
+                    }
+                ).insert(ignore_permissions=True)
+            except Exception:
+                frappe.log_error(frappe.get_traceback(), "notif overdue gagal")
+
+        rows = "".join(
+            f"<tr><td>{i.activity_type}</td><td>{i.farm_plot}</td>"
+            f"<td>{i.planned_date}</td><td>{i.name}</td></tr>"
+            for i in items
+        )
+        try:
+            frappe.sendmail(
+                recipients=[user] + ([settings.notif_email] if settings.notif_email else []),
+                subject=f"[Agriculture] {len(items)} tugas terlambat",
+                message=(
+                    "<p>Tugas berikut sudah melewati tanggal rencana:</p>"
+                    "<table border='1' cellpadding='5' style='border-collapse:collapse'>"
+                    "<tr><th>Aktivitas</th><th>Plot</th><th>Rencana</th><th>Tugas</th></tr>"
+                    f"{rows}</table>"
+                ),
+                now=True,
+            )
+        except Exception:
+            frappe.log_error(frappe.get_traceback(), "email overdue gagal")
+
+    frappe.logger().info(f"[notify_overdue_tasks] {len(overdue)} overdue task(s) notified.")
