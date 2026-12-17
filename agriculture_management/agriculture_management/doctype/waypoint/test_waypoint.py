@@ -7,7 +7,7 @@ from frappe.tests import UnitTestCase
 KEPT_DOCTYPES = [
 	"Waypoint",
 	"Device",
-	"Surveyor",
+	"AG Field Officer",
 	"Penugasan",
 	"Titik Track",
 	"Share WebGIS",

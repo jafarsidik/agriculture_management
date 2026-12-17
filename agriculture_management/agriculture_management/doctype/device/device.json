@@ -7,7 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "device_id",
-  "surveyor",
+  "field_officer",
   "column_break_device",
   "status",
   "section_break_device",
@@ -36,11 +36,11 @@
    "search_index": 1
   },
   {
-   "fieldname": "surveyor",
+   "fieldname": "field_officer",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Surveyor",
-   "options": "Surveyor",
+   "label": "AG Field Officer",
+   "options": "AG Field Officer",
    "search_index": 1
   },
   {

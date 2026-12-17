@@ -22,7 +22,7 @@ target field: `Crop Observation.photo`, `Plant Health Assessment.photo`, `Soil T
 
 ## Catatan
 - Idempoten per `client_uuid`.
-- Validasi sync: record harus milik farm surveyor; `planting_record` wajib untuk Crop Observation & Plant Health.
+- Validasi sync: record harus milik farm field_officer; `planting_record` wajib untuk Crop Observation & Plant Health.
 - Menu: grup **Agronomi** di sidebar + kartu Workspace Agriculture Management.
 - `Soil Nutrient Analysis` direpresentasikan sebagai field nutrisi pada **Soil Test** (hindari duplikasi doctype).
 - Penghubung masa depan: WebGIS (titik observasi), GreenCore (environmental observation), dan laporan agronomi.

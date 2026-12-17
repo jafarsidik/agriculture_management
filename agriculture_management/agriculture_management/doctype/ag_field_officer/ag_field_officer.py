@@ -5,5 +5,5 @@
 from frappe.model.document import Document
 
 
-class Surveyor(Document):
+class AGFieldOfficer(Document):
 	pass

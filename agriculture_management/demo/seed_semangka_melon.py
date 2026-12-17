@@ -700,13 +700,13 @@ def run():
 				"catatan": "Patok batas kebun",
 			}
 		)
-		surveyor, field_user = demo_field_officer(region, idx)
+		field_officer, field_user = demo_field_officer(region, idx)
 		ins(
 			{
 				"doctype": "Device",
 				"device_id": f"DEV-{region.upper()}",
 				"user": field_user.name,
-				"surveyor": surveyor.name,
+				"field_officer": field_officer.name,
 				"is_primary": 1,
 				"status": "approved",
 			}
@@ -714,7 +714,7 @@ def run():
 		ins(
 			{
 				"doctype": "Penugasan",
-				"surveyor": surveyor.name,
+				"field_officer": field_officer.name,
 				"farm": farm.name,
 				"wilayah": region,
 				"periode": "2026",
@@ -725,7 +725,7 @@ def run():
 			ins(
 				{
 					"doctype": "Titik Track",
-					"surveyor": surveyor.name,
+					"field_officer": field_officer.name,
 					"waktu": f"2026-02-01 08:{10 + i * 10}:00",
 					"longitude": lon + i * 0.003,
 					"latitude": lat + i * 0.002,
@@ -761,8 +761,8 @@ def run():
 def run_extras():
 	"""Lengkapi situs yang SUDAH ter-seed: akun field officer + pasca-panen.
 
-	Idempoten. Tidak membuat Employee di sini (agar hook tidak membuat Surveyor
-	kedua); cukup mengikat User ke Surveyor lama milik region, lalu menautkan device.
+	Idempoten. Tidak membuat Employee di sini (agar hook tidak membuat AG Field Officer
+	kedua); cukup mengikat User ke AG Field Officer lama milik region, lalu menautkan device.
 	"""
 	grades = {}
 	for row in frappe.get_all("Harvest Grade", fields=["name", "grade_code"]):
@@ -772,21 +772,21 @@ def run_extras():
 		full_name = f"Field Officer {region}"
 		user = demo_user(f"ag.field{idx + 1}@demo.local", full_name)
 
-		target = frappe.db.get_value("Surveyor", {"nama": ["like", f"%{region}%"]}, "name")
+		target = frappe.db.get_value("AG Field Officer", {"nama": ["like", f"%{region}%"]}, "name")
 		if not target:
-			target = frappe.db.get_value("Surveyor", {"user": user.name}, "name")
+			target = frappe.db.get_value("AG Field Officer", {"user": user.name}, "name")
 		if not target:
 			target = demo_field_officer(region, idx)[0].name
 
-		# Bebaskan kunci unik `user` dari Surveyor lain (mis. sisa percobaan gagal).
-		for other in frappe.get_all("Surveyor", filters={"user": user.name}, pluck="name"):
+		# Bebaskan kunci unik `user` dari AG Field Officer lain (mis. sisa percobaan gagal).
+		for other in frappe.get_all("AG Field Officer", filters={"user": user.name}, pluck="name"):
 			if other != target:
-				frappe.db.set_value("Surveyor", other, {"user": None})
+				frappe.db.set_value("AG Field Officer", other, {"user": None})
 
-		frappe.db.set_value("Surveyor", target, {"user": user.name, "status": "Aktif"})
+		frappe.db.set_value("AG Field Officer", target, {"user": user.name, "status": "Aktif"})
 
 		for device in frappe.get_all(
-			"Device", filters={"surveyor": target}, fields=["name", "user"]
+			"Device", filters={"field_officer": target}, fields=["name", "user"]
 		):
 			if not device.user:
 				frappe.db.set_value(

@@ -70,14 +70,14 @@ def to_frappe_datetime(value):
     return parsed.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def resolve_surveyor(user=None):
+def resolve_field_officer(user=None):
     user = user or frappe.session.user
     row = frappe.db.get_value(
-        "Surveyor", {"user": user}, ["name", "nama", "user"], as_dict=True
+        "AG Field Officer", {"user": user}, ["name", "nama", "user"], as_dict=True
     )
     if not row:
         frappe.throw(
-            "Akun ini belum terhubung ke Surveyor.", frappe.PermissionError
+            "Akun ini belum terhubung ke AG Field Officer.", frappe.PermissionError
         )
     return row
 
@@ -89,7 +89,7 @@ def resolve_device_for_user(user):
     primary = frappe.db.get_value(
         "Device",
         {"user": user, "status": "approved", "is_primary": 1},
-        ["name", "device_id", "status", "user", "surveyor"],
+        ["name", "device_id", "status", "user", "field_officer"],
         as_dict=True,
     )
     if primary:
@@ -97,19 +97,19 @@ def resolve_device_for_user(user):
     return frappe.db.get_value(
         "Device",
         {"user": user, "status": "approved"},
-        ["name", "device_id", "status", "user", "surveyor"],
+        ["name", "device_id", "status", "user", "field_officer"],
         as_dict=True,
     )
 
 
-def device_reasons(surveyor, payload_device_id=None):
-    user = surveyor.get("user") if isinstance(surveyor, dict) else cstr(surveyor)
+def device_reasons(field_officer, payload_device_id=None):
+    user = field_officer.get("user") if isinstance(field_officer, dict) else cstr(field_officer)
     device = None
     if payload_device_id:
         device = frappe.db.get_value(
             "Device",
             {"device_id": payload_device_id},
-            ["name", "device_id", "status", "user", "surveyor"],
+            ["name", "device_id", "status", "user", "field_officer"],
             as_dict=True,
         )
     if not device or device.get("user") != user or device["status"] != "approved":
@@ -164,18 +164,18 @@ def issue_bearer_token(user):
     return token
 
 
-def active_farm_names(surveyor):
+def active_farm_names(field_officer):
     return frappe.get_all(
         "Penugasan",
-        filters={"surveyor": surveyor, "status": "Berjalan"},
+        filters={"field_officer": field_officer, "status": "Berjalan"},
         pluck="farm",
     )
 
 
-def current_assignment(surveyor):
+def current_assignment(field_officer):
     rows = frappe.get_all(
         "Penugasan",
-        filters={"surveyor": surveyor, "status": "Berjalan"},
+        filters={"field_officer": field_officer, "status": "Berjalan"},
         fields=["farm", "wilayah", "periode", "creation"],
         order_by="creation desc",
         limit_page_length=1,
@@ -184,7 +184,7 @@ def current_assignment(surveyor):
         return rows[0]
     rows = frappe.get_all(
         "Penugasan",
-        filters={"surveyor": surveyor},
+        filters={"field_officer": field_officer},
         fields=["farm", "wilayah", "periode", "creation"],
         order_by="creation desc",
         limit_page_length=1,
@@ -237,19 +237,19 @@ def remove_chunk_dir(client_uuid):
 
 
 def resolve_field_user(user=None):
-    """User lapangan: Surveyor (field officer) yang terhubung ke User."""
+    """User lapangan: AG Field Officer (field officer) yang terhubung ke User."""
     user = user or frappe.session.user
-    surveyor = frappe.db.get_value(
-        "Surveyor", {"user": user}, ["name", "nama", "user"], as_dict=True
+    field_officer = frappe.db.get_value(
+        "AG Field Officer", {"user": user}, ["name", "nama", "user"], as_dict=True
     )
-    if surveyor:
-        surveyor["kind"] = "surveyor"
-        return surveyor
+    if field_officer:
+        field_officer["kind"] = "field_officer"
+        return field_officer
     frappe.throw(
-        "Akun ini belum terhubung ke Surveyor (field officer).", frappe.PermissionError
+        "Akun ini belum terhubung ke AG Field Officer (field officer).", frappe.PermissionError
     )
 
 
 def field_farm_names(field_user):
-    """Farm yang berhak diakses user lapangan (dari penugasan surveyor)."""
+    """Farm yang berhak diakses user lapangan (dari penugasan field_officer)."""
     return active_farm_names(field_user["name"])

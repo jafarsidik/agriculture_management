@@ -185,7 +185,7 @@
     <h3>Menyiapkan akun Field Officer</h3>
     <ol class="docs-steps">
       <li>Buat <b>Employee</b> (HR) untuk staf lapangan; isi <b>User ID</b> (email) dan centang <b>AG Field Officer</b>.</li>
-      <li>Sistem otomatis membuat profil <code>Surveyor</code> dan memberi Role <code>AG Field Officer</code> ke user tersebut (hook <code>employee_hooks.sync_field_officer</code>).</li>
+      <li>Sistem otomatis membuat profil <code>AG Field Officer</code> dan memberi Role <code>AG Field Officer</code> ke user tersebut (hook <code>employee_hooks.sync_field_officer</code>).</li>
       <li>Login di app: isi URL server lalu email + password.</li>
       <li>Perangkat baru terdaftar <b>Pending</b>; setujui lewat menu <b>Device</b> (atau <code>decide_device</code>). Satu user boleh banyak perangkat; tandai salah satu sebagai <b>utama</b>.</li>
     </ol>
@@ -198,7 +198,7 @@
     <table>
       <thead><tr><th>Tahap</th><th>DocType</th><th>Siapa</th></tr></thead>
       <tbody>
-        <tr><td>Tetapkan area kerja</td><td><code>Penugasan</code> (surveyor, farm, periode)</td><td>AG Officer / Manager</td></tr>
+        <tr><td>Tetapkan area kerja</td><td><code>Penugasan</code> (field_officer, farm, periode)</td><td>AG Officer / Manager</td></tr>
         <tr><td>Buat tugas per petak</td><td><code>Rencana Kegiatan</code> (assigned_to, farm_plot, activity_type, planned_date)</td><td>AG Officer</td></tr>
         <tr><td>Lihat &amp; kerjakan</td><td>Report <b>AG Field Officer Tasks</b> (Desk) · <code>tasks.list_tasks</code> (API)</td><td>AG Field Officer</td></tr>
         <tr><td>Eksekusi</td><td><code>Farm Activity</code> · <code>Plant Geotag</code> · agronomi (observasi/uji tanah/kesehatan)</td><td>AG Field Officer</td></tr>
@@ -272,7 +272,7 @@
         <tr><td><b>Season &amp; Planting</b></td><td>Planting Record · Activity Plan · Weather &amp; Advisory</td></tr>
         <tr><td><b>Production Planning</b></td><td>Production Plan · Yield Forecast · Harvest Schedule · Production Variance</td></tr>
         <tr><td><b>Agronomy</b></td><td>Crop Observation · Soil Test · Plant Health Assessment · Crop Nutrient Plan · Crop Treatment Plan</td></tr>
-        <tr><td><b>Field Team</b></td><td>Surveyor · Surveyor Assignment · Device</td></tr>
+        <tr><td><b>Field Team</b></td><td>AG Field Officer · AG Field Officer Assignment · Device</td></tr>
         <tr><td><b>Field Activities &amp; Labor</b></td><td>Farm Activity · Labor Attendance</td></tr>
         <tr><td><b>Inputs &amp; Procurement</b></td><td>Farm Purchase Order · Input Stock Record · Input Stock Balance</td></tr>
         <tr><td><b>Equipment, Irrigation &amp; Pest</b></td><td>Equipment Maintenance · Irrigation Log · Pest and Disease Log</td></tr>
@@ -357,11 +357,11 @@
 
     <h2 id="lapangan">7. Pelaksanaan Lapangan</h2>
 
-    <h4>Field Team — Surveyor, Surveyor Assignment, Device</h4>
+    <h4>Field Team — AG Field Officer, AG Field Officer Assignment, Device</h4>
     <p class="docs-meta">Do · Admin</p>
     <ul>
-      <li><b>Surveyor</b>: profil field officer, otomatis dari <b>Employee</b> (nama, user, status). Tidak diisi manual.</li>
-      <li><b>Surveyor Assignment</b> (DocType <code>Penugasan</code>): penugasan surveyor ke farm/wilayah/periode; dipakai mobile untuk tahu kebun aktif.</li>
+      <li><b>AG Field Officer</b>: profil field officer, otomatis dari <b>Employee</b> (nama, user, status). Tidak diisi manual.</li>
+      <li><b>AG Field Officer Assignment</b> (DocType <code>Penugasan</code>): penugasan field_officer ke farm/wilayah/periode; dipakai mobile untuk tahu kebun aktif.</li>
       <li><b>Device</b>: perangkat per <b>user</b> (1 user boleh banyak); status approved/pending/blocked, <b>Perangkat Utama</b>, dan <b>Terakhir Online</b>.</li>
     </ul>
 
@@ -538,18 +538,18 @@
     <h2 id="webgis">11. WebGIS &amp; Peta Publik</h2>
     <h4>Layer</h4>
     <ul>
-      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Titik Tanam (Plant Geotag)</b>, <b>Aktivitas Lapangan</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>, <b>Waypoint</b>, <b>Perangkat</b>, <b>Posisi Surveyor (live)</b>.</li>
+      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Titik Tanam (Plant Geotag)</b>, <b>Aktivitas Lapangan</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>, <b>Waypoint</b>, <b>Perangkat</b>, <b>Posisi AG Field Officer (live)</b>.</li>
       <li>Aktivitas &amp; panen tampil di koordinat aslinya bila ada, atau di pusat plot.</li>
       <li>Kontrol: visibilitas, opasitas, legenda (juga mengambang di kanan peta), Zoom ke layer; basemap OSM/Satelit/Kosong; ukur jarak/luas; kursor koordinat; lokasi saya; layar penuh; reset.</li>
     </ul>
     <h4>Filter &amp; waktu</h4>
     <p>Cari Farm, pilih Farm, Status farm, Kondisi, Validasi, Crop, Provinsi, Lokasi, serta <b>rentang tanggal</b> (aktivitas/panen/tanam). Scope Farm/Provinsi/Lokasi berlaku ke semua layer ber-farm.</p>
     <h4>Penugasan dari peta</h4>
-    <p>Pilih <b>Farm</b> → <b>Buat Penugasan</b>: pilih surveyor, wilayah, periode; tersimpan sebagai dokumen <code>Penugasan</code>.</p>
+    <p>Pilih <b>Farm</b> → <b>Buat Penugasan</b>: pilih field_officer, wilayah, periode; tersimpan sebagai dokumen <code>Penugasan</code>.</p>
     <h4>Analitik (choropleth)</h4>
     <p>Pilih metrik <b>hasil panen</b>, <b>biaya per ha</b>, atau <b>progres tanaman</b> → batas plot diwarnai gradasi beserta legenda.</p>
-    <h4>Geofence surveyor</h4>
-    <p>Tombol <b>Geofence</b> memeriksa posisi terakhir surveyor aktif terhadap batas kebun penugasannya; peringatan muncul bila berada di luar area.</p>
+    <h4>Geofence field_officer</h4>
+    <p>Tombol <b>Geofence</b> memeriksa posisi terakhir field_officer aktif terhadap batas kebun penugasannya; peringatan muncul bila berada di luar area.</p>
     <h4>Bagikan tampilan</h4>
     <p><b>Salin tautan</b> menyimpan filter, rentang tanggal, dan layer aktif ke URL — bisa dikirim ke rekan.</p>
     <h4>Ekspor &amp; cetak</h4>
@@ -565,7 +565,7 @@
     <h4>Export Job</h4>
     <p>Ekspor geospasial (Shapefile/File GDB/GeoPDF) per kebun + periode; status &amp; unduhan.</p>
     <h4>Lapangan</h4>
-    <p><b>Surveyor</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b> (Surveyor Assignment), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
+    <p><b>AG Field Officer</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b> (AG Field Officer Assignment), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
 
     <h2 id="mobile">12. Aplikasi Mobile</h2>
     <div class="docs-callout warn"><b>Status</b> Pengembangan app mobile <b>dijeda</b>. Fokus saat ini:
@@ -713,7 +713,9 @@
       <li><b>ERPNext</b>: Settings mode Local → Test ERPNext → isi company/warehouse, akun Journal Entry, <code>erpnext_item</code>, lalu aktifkan rule.</li>
       <li><b>Uji 1 dokumen</b> tiap rule, cek Integration Dashboard sebelum mengaktifkan Automatic.</li>
     </ol>
-    <p>Panduan lengkap + template kolom CSV: <code>agriculture_management/docs/golive/README.md</code>.</p>
+    <p>Panduan lengkap + template kolom CSV: <code>agriculture_management/docs/golive/README.md</code>.
+      <br/><b>Postman API</b> (untuk tim developer mobile/klien): <code>agriculture_management/docs/postman/</code>
+      — collection, environment, dan README.</p>
 
 
     <h2 id="api">14. API untuk Pihak Ketiga</h2>
@@ -811,7 +813,7 @@
     <h3>FAQ singkat</h3>
     <ul>
       <li><b>Kenapa laporan kosong?</b> Cek filter dan <b>Include Draft</b> (aktif default).</li>
-      <li><b>Kenapa perangkat surveyor belum bisa login?</b> Device masih <b>Pending</b>; setujui lewat <b>Device</b>.</li>
+      <li><b>Kenapa perangkat field_officer belum bisa login?</b> Device masih <b>Pending</b>; setujui lewat <b>Device</b>.</li>
       <li><b>Kenapa integrasi tidak jalan?</b> Pastikan <code>enable_integrations</code> menyala, koneksi lolos <b>Test</b>, dan rule aktif.</li>
       <li><b>Kenapa Submit Farm Activity gagal?</b> Stok input kurang; sistem menyebut nama item &amp; jumlah.</li>
     </ul>

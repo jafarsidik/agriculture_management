@@ -7,7 +7,7 @@ Jalankan:
     bench --site dev16.local execute agriculture_management.demo.seed_demo.run
 
 Idempoten: berhenti bila Farm demo sudah ada. Membuat Perizinan, Farm + Farm Plot
-(berpolygon), Crop, Plant Geotag (dengan foto placeholder), Waypoint, Surveyor,
+(berpolygon), Crop, Plant Geotag (dengan foto placeholder), Waypoint, AG Field Officer,
 Device (+ Titik Track agar muncul di layer Device), Penugasan, dan Share WebGIS.
 """
 
@@ -167,13 +167,13 @@ def run():
 			}
 		)
 
-	surveyor, demo_user = demo_field_officer("Demo", 0)
+	field_officer, demo_user = demo_field_officer("Demo", 0)
 	device = _insert(
 		{
 			"doctype": "Device",
 			"device_id": "DEV-DEMO",
 			"user": demo_user.name,
-			"surveyor": surveyor.name,
+			"field_officer": field_officer.name,
 			"is_primary": 1,
 			"status": "approved",
 		}
@@ -181,7 +181,7 @@ def run():
 	_insert(
 		{
 			"doctype": "Penugasan",
-			"surveyor": surveyor.name,
+			"field_officer": field_officer.name,
 			"farm": farm.name,
 			"wilayah": "Barito Kuala",
 			"periode": "2026",
@@ -192,7 +192,7 @@ def run():
 		_insert(
 			{
 				"doctype": "Titik Track",
-				"surveyor": surveyor.name,
+				"field_officer": field_officer.name,
 				"waktu": f"2026-11-20 08:{10 + i}:00",
 				"longitude": lon,
 				"latitude": lat,

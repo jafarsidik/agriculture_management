@@ -361,12 +361,12 @@
    "indent": 1,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "Surveyor",
+   "label": "AG Field Officer",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link",
-   "link_to": "Surveyor"
+   "link_to": "AG Field Officer"
   },
   {
    "added": 0,
@@ -376,7 +376,7 @@
    "indent": 1,
    "is_default_module": 0,
    "keep_closed": 0,
-   "label": "Surveyor Assignment",
+   "label": "AG Field Officer Assignment",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,

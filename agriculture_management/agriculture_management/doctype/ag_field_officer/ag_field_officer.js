@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Jafar Sidik and contributors
 // For license information, please see license.txt
 
-frappe.listview_settings["Surveyor"] = {
+frappe.listview_settings["AG Field Officer"] = {
 	onload(listview) {
 		listview.page.add_inner_button(__("Sinkron dari Employee"), () => {
 			frappe.call({

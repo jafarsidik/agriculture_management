@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # For license information, please see license.txt
 
-"""Backfill: buat profil Surveyor untuk Employee yang sudah ditandai AG Field Officer."""
+"""Backfill: buat profil AG Field Officer untuk Employee yang sudah ditandai AG Field Officer."""
 
 import frappe
 

@@ -251,9 +251,9 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Surveyor",
+   "label": "AG Field Officer",
    "link_count": 0,
-   "link_to": "Surveyor",
+   "link_to": "AG Field Officer",
    "link_type": "DocType",
    "onboard": 0,
    "type": "Link"
@@ -261,7 +261,7 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Surveyor Assignment",
+   "label": "AG Field Officer Assignment",
    "link_count": 0,
    "link_to": "Penugasan",
    "link_type": "DocType",

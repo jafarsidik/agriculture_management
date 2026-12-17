@@ -1,11 +1,11 @@
-"""Aksi surveyor/device dari halaman web (tanpa membuat auth baru)."""
+"""Aksi Field Officer/device dari halaman web (tanpa membuat auth baru)."""
 
 import frappe
 
 
 @frappe.whitelist()
 def decide_device(device_id, aksi, alasan=None):
-    """Setujui/tolak/blokir device surveyor. `device_id` boleh name atau device_id."""
+    """Setujui/tolak/blokir device Field Officer. `device_id` boleh name atau device_id."""
     if not frappe.has_permission("Device", "write"):
         frappe.throw("Tidak punya akses mengubah device.", frappe.PermissionError)
     if aksi not in ("setujui", "blokir", "tolak"):

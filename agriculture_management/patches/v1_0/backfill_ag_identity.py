@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # For license information, please see license.txt
 
-"""Backfill Device.user dari Surveyor.user dan tandai perangkat utama."""
+"""Backfill Device.user dari AG Field Officer.user dan tandai perangkat utama."""
 
 import frappe
 
@@ -10,10 +10,10 @@ def execute():
     rows = frappe.get_all(
         "Device",
         filters={"user": ["in", ["", None]]},
-        fields=["name", "surveyor"],
+        fields=["name", "field_officer"],
     )
     for row in rows:
-        user = frappe.db.get_value("Surveyor", row.surveyor, "user") if row.surveyor else None
+        user = frappe.db.get_value("AG Field Officer", row.field_officer, "user") if row.field_officer else None
         if user:
             frappe.db.set_value("Device", row.name, "user", user)
 

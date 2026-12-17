@@ -10,7 +10,7 @@ master orang (field officer/manager).
    `Farm Activity Type`, `Farm Input Category`, `Harvest Grade`, `Equipment Category`.
    Tempel lewat `bench --site <site> migrate` (fixtures) atau `import-fixtures`.
 2. **Karyawan & role**: buat `Employee` (isi `User ID`), centang **AG Field Officer**
-   untuk staf lapangan → profil `Surveyor` + Role `AG Field Officer` otomatis.
+   untuk staf lapangan → profil `AG Field Officer` + Role `AG Field Officer` otomatis.
    Manager/owner diberi Role `AG Manager`.
 3. **Master inti**: `Farm`, `Farm Plot`, `Crop`, `Crop Season`, `Farm Input`,
    `Farm Equipment`, `Farm Worker` (lihat template import di bawah).

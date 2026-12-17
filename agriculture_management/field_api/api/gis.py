@@ -20,7 +20,7 @@ from ._utils import (
     valid_bbox,
 )
 
-# Role yang boleh memutuskan validasi geotag. Surveyor boleh menulis data
+# Role yang boleh memutuskan validasi geotag. AG Field Officer boleh menulis data
 # tanaman, tetapi tidak boleh menyetujui/menolak hasil kerjanya sendiri.
 REVIEW_ROLES = frozenset({"Administrator", "System Manager", "AG Manager"})
 BOUNDARY_WRITE_ROLES = frozenset({"Administrator", "System Manager", "AG Manager", "AG Officer"})
@@ -604,7 +604,7 @@ def _boundary_overlap_warnings(name, box):
 def review_validation(doctype, name, keputusan, catatan=""):
     """Setujui/tolak validasi geotag Tanaman (review ulang diperbolehkan).
 
-    Otorisasi diperiksa di server: pemilik role tulis (mis. Surveyor) tidak
+    Otorisasi diperiksa di server: pemilik role tulis (mis. AG Field Officer) tidak
     otomatis boleh menyetujui hasil kerjanya sendiri. Setiap keputusan dicatat
     sebagai komentar agar jejak audit terbaca di timeline dokumen.
     """
@@ -786,23 +786,23 @@ def get_plot_metrics(farm=None):
 
 @frappe.whitelist()
 def get_geofence_alerts():
-    """Peringatan bila posisi terakhir surveyor aktif di luar kebun penugasannya."""
+    """Peringatan bila posisi terakhir field_officer aktif di luar kebun penugasannya."""
     alerts = []
-    for surveyor in rows("Surveyor", ["name", "nama", "status"], order_by="name asc"):
-        if surveyor.get("status") != "Aktif":
+    for field_officer in rows("AG Field Officer", ["name", "nama", "status"], order_by="name asc"):
+        if field_officer.get("status") != "Aktif":
             continue
         farm_names = [
             item.get("farm")
             for item in rows(
                 "Penugasan",
                 ["farm"],
-                filters={"surveyor": surveyor.get("name"), "status": "Berjalan"},
+                filters={"field_officer": field_officer.get("name"), "status": "Berjalan"},
             )
             if item.get("farm")
         ]
         if not farm_names:
             continue
-        track = _last_track(surveyor.get("name"))
+        track = _last_track(field_officer.get("name"))
         if not track:
             continue
         lng, lat = flt(track.get("longitude")), flt(track.get("latitude"))
@@ -826,23 +826,23 @@ def get_geofence_alerts():
 
         alerts.append(
             {
-                "surveyor": surveyor.get("name"),
-                "nama": cstr(surveyor.get("nama")),
+                "field_officer": field_officer.get("name"),
+                "nama": cstr(field_officer.get("nama")),
                 "waktu": cstr(track.get("waktu")),
                 "longitude": lng,
                 "latitude": lat,
                 "farms": farm_names,
-                "message": "Posisi surveyor di luar area penugasan.",
+                "message": "Posisi field_officer di luar area penugasan.",
             }
         )
     return {"alerts": alerts}
 
 
-def _last_track(surveyor):
+def _last_track(field_officer):
     tracks = rows(
         "Titik Track",
         ["name", "waktu", "longitude", "latitude", "kecepatan"],
-        filters={"surveyor": surveyor},
+        filters={"field_officer": field_officer},
         order_by="waktu desc",
         limit=1,
     )
@@ -850,18 +850,18 @@ def _last_track(surveyor):
 
 
 @frappe.whitelist()
-def get_surveyor_live():
-    """Posisi terakhir setiap surveyor dari Titik Track."""
+def get_field_officer_live():
+    """Posisi terakhir setiap field_officer dari Titik Track."""
     result = []
-    for surveyor in rows("Surveyor", ["name", "nama", "status"], order_by="name asc"):
-        track = _last_track(surveyor.name)
+    for field_officer in rows("AG Field Officer", ["name", "nama", "status"], order_by="name asc"):
+        track = _last_track(field_officer.name)
         result.append(
             {
-                "surveyor": surveyor.name,
-                "nama": surveyor.nama or surveyor.name,
+                "field_officer": field_officer.name,
+                "nama": field_officer.nama or field_officer.name,
                 "posisi": [flt(track.longitude), flt(track.latitude)] if track else None,
                 "kecepatan": flt(track.kecepatan) if track else 0,
-                "status_online": surveyor.status == "Aktif",
+                "status_online": field_officer.status == "Aktif",
                 "waktu": cstr(track.waktu) if track else "",
             }
         )
@@ -870,18 +870,18 @@ def get_surveyor_live():
 
 @frappe.whitelist()
 def get_devices():
-    """Posisi terakhir tiap Device dari Titik Track surveyor-nya.
+    """Posisi terakhir tiap Device dari Titik Track field_officer-nya.
 
-    Device tanpa surveyor atau tanpa track mengembalikan posisi None (bukan
+    Device tanpa field_officer atau tanpa track mengembalikan posisi None (bukan
     error) supaya layer peta tetap dapat dirender.
     """
     result = []
-    for device in rows("Device", ["name", "surveyor", "status"], order_by="name asc"):
-        track = _last_track(device.surveyor) if device.surveyor else None
+    for device in rows("Device", ["name", "field_officer", "status"], order_by="name asc"):
+        track = _last_track(device.field_officer) if device.field_officer else None
         result.append(
             {
                 "device_id": device.name,
-                "surveyor": device.surveyor,
+                "field_officer": device.field_officer,
                 "status": device.status,
                 "latitude": flt(track.latitude) if track else None,
                 "longitude": flt(track.longitude) if track else None,

@@ -78,11 +78,11 @@ class TestGisLayers(IntegrationTestCase):
 				"status_validasi": "Perlu Review",
 			}
 		).insert(ignore_mandatory=True, ignore_links=True)
-		cls.surveyor = frappe.get_doc(
+		cls.field_officer = frappe.get_doc(
 			{
-				"doctype": "Surveyor",
+				"doctype": "AG Field Officer",
 				"naming_series": "SRV-.####",
-				"nama": "Surveyor Uji",
+				"nama": "AG Field Officer Uji",
 				"status": "Aktif",
 				"device_id": "DEV-UJI",
 			}
@@ -91,7 +91,7 @@ class TestGisLayers(IntegrationTestCase):
 			{
 				"doctype": "Device",
 				"device_id": "DEV-UJI",
-				"surveyor": cls.surveyor.name,
+				"field_officer": cls.field_officer.name,
 				"status": "approved",
 			}
 		).insert(ignore_mandatory=True, ignore_links=True)
@@ -105,7 +105,7 @@ class TestGisLayers(IntegrationTestCase):
 		frappe.get_doc(
 			{
 				"doctype": "Titik Track",
-				"surveyor": cls.surveyor.name,
+				"field_officer": cls.field_officer.name,
 				"waktu": "2026-12-01 10:00:00",
 				"longitude": 114.05,
 				"latitude": -2.95,
@@ -362,7 +362,7 @@ class TestGisLayers(IntegrationTestCase):
 		penugasan = frappe.get_doc(
 			{
 				"doctype": "Penugasan",
-				"surveyor": self.surveyor.name,
+				"field_officer": self.field_officer.name,
 				"farm": self.farm.name,
 				"status": "Berjalan",
 			}
@@ -370,14 +370,14 @@ class TestGisLayers(IntegrationTestCase):
 		inside = [
 			alert
 			for alert in self.gis.get_geofence_alerts()["alerts"]
-			if alert["surveyor"] == self.surveyor.name
+			if alert["field_officer"] == self.field_officer.name
 		]
 		assert inside == []
 
 		outside = frappe.get_doc(
 			{
 				"doctype": "Titik Track",
-				"surveyor": self.surveyor.name,
+				"field_officer": self.field_officer.name,
 				"waktu": "2026-12-03 10:00:00",
 				"longitude": 114.5,
 				"latitude": -2.5,
@@ -388,7 +388,7 @@ class TestGisLayers(IntegrationTestCase):
 		alerts = [
 			alert
 			for alert in self.gis.get_geofence_alerts()["alerts"]
-			if alert["surveyor"] == self.surveyor.name
+			if alert["field_officer"] == self.field_officer.name
 		]
 		assert alerts
 		assert alerts[0]["farms"] == [self.farm.name]

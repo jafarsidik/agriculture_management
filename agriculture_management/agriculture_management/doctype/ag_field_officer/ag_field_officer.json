@@ -10,17 +10,17 @@
   "employee",
   "nama",
   "user",
-  "column_break_surveyor",
+  "column_break_field_officer",
   "status"
  ],
  "fields": [
   {
-   "default": "SRV-.####",
+   "default": "AFO-.####",
    "fieldname": "naming_series",
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Series",
-   "options": "SRV-.####"
+   "options": "AFO-.####"
   },
   {
    "fieldname": "employee",
@@ -48,7 +48,7 @@
    "read_only": 1
   },
   {
-   "fieldname": "column_break_surveyor",
+   "fieldname": "column_break_field_officer",
    "fieldtype": "Column Break"
   },
   {
@@ -68,7 +68,7 @@
  "modified": "2026-12-13 14:20:28.498659",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
- "name": "Surveyor",
+ "name": "AG Field Officer",
  "owner": "Administrator",
  "permissions": [
   {

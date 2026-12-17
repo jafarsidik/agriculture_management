@@ -5,5 +5,5 @@
 from frappe.tests.utils import FrappeTestCase
 
 
-class TestSurveyor(FrappeTestCase):
+class TestAGFieldOfficer(FrappeTestCase):
 	pass

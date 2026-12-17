@@ -6,7 +6,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "surveyor",
+  "field_officer",
   "column_break_track",
   "waktu",
   "kecepatan",
@@ -18,11 +18,11 @@
  ],
  "fields": [
   {
-   "fieldname": "surveyor",
+   "fieldname": "field_officer",
    "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "Surveyor",
-   "options": "Surveyor",
+   "label": "AG Field Officer",
+   "options": "AG Field Officer",
    "search_index": 1
   },
   {

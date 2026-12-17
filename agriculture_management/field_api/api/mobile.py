@@ -21,7 +21,7 @@ from ._utils import haversine_m, parse_json, point_in_polygon
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def login_device(username, password, device_id, device_info=None):
-    """Autentikasi surveyor + perangkat; terbitkan Bearer hanya bila device disetujui."""
+    """Autentikasi Field Officer + perangkat; terbitkan Bearer hanya bila device disetujui."""
     username = cstr(username).strip()
     device_id = cstr(device_id).strip()
     if not username or not password or not device_id:
@@ -58,7 +58,7 @@ def login_device(username, password, device_id, device_info=None):
     if not user or not user.enabled:
         frappe.throw("Akun tidak aktif.", frappe.PermissionError)
 
-    surveyor = _mobile.resolve_field_user(user.name)
+    field_officer = _mobile.resolve_field_user(user.name)
 
     info = ""
     if isinstance(device_info, dict):
@@ -70,7 +70,7 @@ def login_device(username, password, device_id, device_info=None):
     device = frappe.db.get_value(
         "Device",
         {"device_id": device_id},
-        ["name", "device_id", "status", "user", "surveyor"],
+        ["name", "device_id", "status", "user", "field_officer"],
         as_dict=True,
     )
     if device and device.get("user") and device["user"] != user.name:
@@ -81,7 +81,7 @@ def login_device(username, password, device_id, device_info=None):
                 "doctype": "Device",
                 "device_id": device_id,
                 "user": user.name,
-                "surveyor": surveyor["name"],
+                "field_officer": field_officer["name"],
                 "status": "pending",
                 "info": info[:140],
             }
@@ -91,14 +91,14 @@ def login_device(username, password, device_id, device_info=None):
             "device_id": device_id,
             "status": "pending",
             "user": user.name,
-            "surveyor": surveyor["name"],
+            "field_officer": field_officer["name"],
         }
     elif not device.get("user"):
         frappe.db.set_value("Device", device["name"], "user", user.name)
         device["user"] = user.name
 
     company = province = kabupaten = ""
-    assignment = _mobile.current_assignment(surveyor["name"])
+    assignment = _mobile.current_assignment(field_officer["name"])
     if assignment:
         farm = frappe.db.get_value(
             "Farm",
@@ -129,8 +129,8 @@ def login_device(username, password, device_id, device_info=None):
         "token": token,
         "user": {
             "id": user.name,
-            "name": surveyor["nama"],
-            "full_name": user.full_name or surveyor["nama"],
+            "name": field_officer["nama"],
+            "full_name": user.full_name or field_officer["nama"],
             "role": role,
             "company": company,
             "province": province,
@@ -150,14 +150,14 @@ def login_device(username, password, device_id, device_info=None):
 @frappe.whitelist()
 def get_bundle(since=None):
     """Kirim penugasan aktif + geometri + master ke perangkat (bundle penuh)."""
-    surveyor = _mobile.resolve_field_user()
-    device = _mobile.resolve_device_for_user(surveyor["user"])
+    field_officer = _mobile.resolve_field_user()
+    device = _mobile.resolve_device_for_user(field_officer["user"])
     if not device or device["status"] != "approved":
-        frappe.throw("Device surveyor belum disetujui.", frappe.PermissionError)
+        frappe.throw("Device Field Officer belum disetujui.", frappe.PermissionError)
 
-    assignment = _mobile.current_assignment(surveyor["name"])
+    assignment = _mobile.current_assignment(field_officer["name"])
     if not assignment:
-        frappe.throw("Surveyor belum punya penugasan.", frappe.ValidationError)
+        frappe.throw("AG Field Officer belum punya penugasan.", frappe.ValidationError)
 
     sk_name = assignment["farm"]
     sk = None
@@ -259,7 +259,7 @@ def get_bundle(since=None):
     planted_total = sum(planted_by_plot.get(plot["name"], 0) for plot in plots)
 
     bundle = {
-        "role": "surveyor",
+        "role": "field_officer",
         "assignment": {
             "farm": sk_name,
             "company": company,
@@ -614,7 +614,7 @@ def _sync_one(item, ctx):
     return {"client_uuid": client_uuid, "server_name": name, "status": "accepted", "reasons": []}
 
 
-def _validate_payload(payload, surveyor, farm_names, settings, device):
+def _validate_payload(payload, field_officer, farm_names, settings, device):
     reasons = []
 
     lat, lon = payload.get("lat"), payload.get("lon")
@@ -708,7 +708,7 @@ def _known_coordinate(longitude, latitude):
     return not (abs(lon) < 1e-9 and abs(lat) < 1e-9)
 
 
-def _create_plant(payload, surveyor, client_uuid):
+def _create_plant(payload, field_officer, client_uuid):
     plot = frappe.db.get_value("Farm Plot", payload["farm_plot_id"], ["name"], as_dict=True)
     doc = frappe.get_doc(
         {
@@ -1377,8 +1377,8 @@ MAX_PHOTO_CHUNKS = 2000
 @frappe.whitelist()
 def upload_photo():
     """Terima satu chunk foto multipart; rakit & lampirkan saat semua chunk tiba."""
-    surveyor = _mobile.resolve_surveyor()
-    device = _mobile.resolve_device_for_user(surveyor["user"])
+    field_officer = _mobile.resolve_field_officer()
+    device = _mobile.resolve_device_for_user(field_officer["user"])
     if not device or device["status"] != "approved":
         return {
             "received_chunks": 0,
@@ -1544,6 +1544,7 @@ ATTACHMENT_FIELDS = {
     "Post Harvest Batch": "attachment",
     "Harvest Quality Inspection": "attachment",
     "Packaging Record": "attachment",
+    "Farm Expense": "receipt",
 }
 
 

@@ -77,9 +77,9 @@ class MobileTestBase(IntegrationTestCase):
 				"new_password": PASSWORD,
 			}
 		).insert(ignore_permissions=True)
-		cls.surveyor = frappe.get_doc(
+		cls.field_officer = frappe.get_doc(
 			{
-				"doctype": "Surveyor",
+				"doctype": "AG Field Officer",
 				"nama": "Sari Uji",
 				"user": cls.user.name,
 				"status": "Aktif",
@@ -175,14 +175,14 @@ class MobileTestBase(IntegrationTestCase):
 			{
 				"doctype": "Device",
 				"device_id": DEVICE_ID,
-				"surveyor": cls.surveyor.name,
+				"field_officer": cls.field_officer.name,
 				"status": "approved",
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True)
 		cls.penugasan = frappe.get_doc(
 			{
 				"doctype": "Penugasan",
-				"surveyor": cls.surveyor.name,
+				"field_officer": cls.field_officer.name,
 				"farm": cls.farm.name,
 				"wilayah": "Barito Kuala",
 				"periode": "2026",
@@ -288,8 +288,8 @@ class TestGetBundle(MobileTestBase):
 		self._plant("PG-BDL-5", self.plot.name)
 		self.assertNotEqual(first, mobile.get_bundle()["bundle_version"])
 
-	def test_surveyor_without_assignment_is_rejected(self):
-		frappe.db.delete("Penugasan", {"surveyor": self.surveyor.name})
+	def test_field_officer_without_assignment_is_rejected(self):
+		frappe.db.delete("Penugasan", {"field_officer": self.field_officer.name})
 		with self.assertRaises(frappe.ValidationError):
 			mobile.get_bundle()
 
@@ -499,6 +499,6 @@ class TestFarmActivitySync(MobileTestBase):
 		self.assertFalse(frappe.db.exists("Farm Activity", {"client_uuid": "fa-2"}))
 
 
-class TestSurveyorBundle(MobileTestBase):
-	def test_surveyor_bundle_has_role(self):
-		self.assertEqual(mobile.get_bundle()["role"], "surveyor")
+class TestFieldOfficerBundle(MobileTestBase):
+	def test_field_officer_bundle_has_role(self):
+		self.assertEqual(mobile.get_bundle()["role"], "field_officer")

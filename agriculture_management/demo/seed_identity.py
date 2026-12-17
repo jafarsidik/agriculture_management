@@ -3,7 +3,7 @@
 
 """Helper identitas untuk seeder demo (Employee-centric).
 
-Membuat **User + Employee (AG Field Officer)** sehingga profil `Surveyor`
+Membuat **User + Employee (AG Field Officer)** sehingga profil `AG Field Officer`
 terbentuk dengan `user` terisi — supaya login aplikasi mobile bisa dipakai saat
 demo. Idempoten (aman dijalankan berulang).
 
@@ -77,9 +77,9 @@ def demo_employee(user, full_name):
 
 
 def demo_field_officer(region, idx):
-    """Create a demo field officer (User + Employee) and its Surveyor profile.
+    """Create a demo field officer (User + Employee) and its AG Field Officer profile.
 
-    Returns (surveyor_doc, user_doc). Falls back to a bare Surveyor when the site
+    Returns (field_officer_doc, user_doc). Falls back to a bare AG Field Officer when the site
     has no Company (so Employee cannot be created).
     """
     full_name = f"Field Officer {region}"
@@ -88,13 +88,13 @@ def demo_field_officer(region, idx):
 
     name = None
     if employee:
-        name = frappe.db.get_value("Surveyor", {"employee": employee}, "name")
+        name = frappe.db.get_value("AG Field Officer", {"employee": employee}, "name")
     if not name:
-        name = frappe.db.get_value("Surveyor", {"user": user.name}, "name")
+        name = frappe.db.get_value("AG Field Officer", {"user": user.name}, "name")
     if not name:
         name = _insert(
             {
-                "doctype": "Surveyor",
+                "doctype": "AG Field Officer",
                 "naming_series": "SRV-.####",
                 "nama": full_name,
                 "user": user.name,
@@ -102,4 +102,4 @@ def demo_field_officer(region, idx):
                 "status": "Aktif",
             }
         ).name
-    return frappe.get_doc("Surveyor", name), user
+    return frappe.get_doc("AG Field Officer", name), user

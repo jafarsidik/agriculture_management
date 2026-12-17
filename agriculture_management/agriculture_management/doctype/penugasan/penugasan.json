@@ -7,7 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
-  "surveyor",
+  "field_officer",
   "farm",
   "column_break_penugasan",
   "wilayah",
@@ -24,11 +24,11 @@
    "options": "TGS-.####"
   },
   {
-   "fieldname": "surveyor",
+   "fieldname": "field_officer",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Surveyor",
-   "options": "Surveyor",
+   "label": "AG Field Officer",
+   "options": "AG Field Officer",
    "reqd": 1,
    "search_index": 1
   },
@@ -128,5 +128,5 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "surveyor"
+ "title_field": "field_officer"
 }
