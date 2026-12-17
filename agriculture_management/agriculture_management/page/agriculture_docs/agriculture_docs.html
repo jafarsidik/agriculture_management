@@ -168,7 +168,7 @@
       <tbody>
         <tr><td><b>AG Manager</b> (owner/atasan)</td><td>Memantau biaya/hasil, <b>validasi/approve</b>, memberi instruksi, mengatur integrasi &amp; pengguna</td><td>Workspace, Cost &amp; KPI, Reporting, WebGIS, Integration Dashboard</td></tr>
         <tr><td><b>AG Officer</b> (operator data)</td><td>Input &amp; kelola <b>seluruh data pertanian</b> (master, musim, aktivitas, agronomi, panen, pasca-panen) dan <b>membuat tugas</b> untuk field officer</td><td>Semua modul pertanian (kecuali Settings/Integrasi)</td></tr>
-        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) via mobile</td><td>Mobile (Geotag/Catat), My Task AG Field Officer, WebGIS</td></tr>
+        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) via mobile</td><td>Mobile (Geotag/Catat), AG Field Officer Tasks, WebGIS</td></tr>
         <tr><td><b>System Manager</b></td><td>Administrator teknis Frappe (setup, role, integrasi)</td><td>Semua + Pengaturan</td></tr>
       </tbody>
     </table>
@@ -200,7 +200,7 @@
       <tbody>
         <tr><td>Tetapkan area kerja</td><td><code>Penugasan</code> (surveyor, farm, periode)</td><td>AG Officer / Manager</td></tr>
         <tr><td>Buat tugas per petak</td><td><code>Rencana Kegiatan</code> (assigned_to, farm_plot, activity_type, planned_date)</td><td>AG Officer</td></tr>
-        <tr><td>Lihat &amp; kerjakan</td><td>Report <b>My Task AG Field Officer</b> (Desk) · <code>tasks.list_tasks</code> (API)</td><td>AG Field Officer</td></tr>
+        <tr><td>Lihat &amp; kerjakan</td><td>Report <b>AG Field Officer Tasks</b> (Desk) · <code>tasks.list_tasks</code> (API)</td><td>AG Field Officer</td></tr>
         <tr><td>Eksekusi</td><td><code>Farm Activity</code> · <code>Plant Geotag</code> · agronomi (observasi/uji tanah/kesehatan)</td><td>AG Field Officer</td></tr>
         <tr><td>Validasi</td><td><code>Plant Geotag.status_validasi</code>, <code>Harvest Quality Inspection.result</code></td><td>AG Manager</td></tr>
         <tr><td>Progres &amp; rekap</td><td>Planting Record (target vs tertanam) · report <b>Input by Officer</b></td><td>otomatis</td></tr>
@@ -209,8 +209,8 @@
     <p>Setiap record eksekusi menyimpan <b><code>assigned_officer</code></b> (Link User) — di mobile
       terisi otomatis dari user login, di Desk bisa diisi saat mendelegasikan. Untuk audit, ada juga
       <code>owner</code>/<code>modified_by</code> bawaan.</p>
-    <div class="docs-callout tip"><b>My Task AG Field Officer &amp; Notifikasi</b>
-      Report <b>My Task AG Field Officer</b> menampilkan tugas per <b>AG Field Officer</b> (pilih officer, atau semua); tersedia juga <b>Tasks by Officer</b>
+    <div class="docs-callout tip"><b>AG Field Officer Tasks &amp; Notifikasi</b>
+      Report <b>AG Field Officer Tasks</b> menampilkan tugas per <b>AG Field Officer</b> (pilih officer, atau semua); tersedia juga <b>Tasks by Officer</b>
       (semua officer, ada hitungan terlambat) dan <b>Input by Officer</b> (rekap input per doctype).
       Saat tugas dibuat, assignee menerima <b>notifikasi lonceng</b> + assignment (ToDo); H-1 ada
       pengingat email + notifikasi (scheduler <code>send_plan_reminders</code>).</div>

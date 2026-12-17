@@ -59,3 +59,13 @@ def complete_task(name, actual_date=None):
         task.actual_date = actual_date
     task.save(ignore_permissions=True)
     return {"name": task.name, "status": task.status}
+
+
+@frappe.whitelist()
+def field_officer_users():
+	"""Daftar user dengan Role AG Field Officer (untuk filter report/desk)."""
+	return frappe.get_all(
+		"Has Role",
+		filters={"role": "AG Field Officer", "parenttype": "User"},
+		pluck="parent",
+	)

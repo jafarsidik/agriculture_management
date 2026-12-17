@@ -13,11 +13,11 @@
  "modified": "2026-12-17 10:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
- "name": "My Task AG Field Officer",
+ "name": "AG Field Officer Tasks",
  "owner": "Administrator",
  "prepared_report": 0,
  "ref_doctype": "Rencana Kegiatan",
- "report_name": "My Task AG Field Officer",
+ "report_name": "AG Field Officer Tasks",
  "report_type": "Script Report",
  "roles": [
   {
