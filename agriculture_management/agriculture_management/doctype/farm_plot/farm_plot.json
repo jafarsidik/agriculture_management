@@ -178,5 +178,6 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "title_field": "plot_name"
+ "title_field": "plot_name",
+ "search_fields": "plot_name,plot_code"
 }

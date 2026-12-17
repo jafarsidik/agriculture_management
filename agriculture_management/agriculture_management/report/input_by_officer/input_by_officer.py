@@ -5,33 +5,22 @@ import frappe
 from frappe import _
 
 DOCTYPES = [
-	"Plant Geotag",
-	"Farm Activity",
-	"Harvest Record",
-	"Crop Observation",
-	"Soil Test",
-	"Plant Health Assessment",
-	"Irrigation Log",
-	"Pest and Disease Log",
-	"Farm Expense",
-	"Post Harvest Batch",
-	"Harvest Quality Inspection",
-	"Packaging Record",
-	"Storage Movement",
-	"Planting Record",
+	"Plant Geotag", "Farm Activity", "Harvest Record", "Crop Observation", "Soil Test",
+	"Plant Health Assessment", "Irrigation Log", "Pest and Disease Log", "Farm Expense",
+	"Post Harvest Batch", "Harvest Quality Inspection", "Packaging Record",
+	"Storage Movement", "Planting Record",
 ]
 
 
 def execute(filters=None):
-	filters = filters or {}
-	return get_columns(), get_data(filters), None, None
+	return get_columns(), get_data(filters or {}), None, None
 
 
 def get_columns():
 	return [
 		{"label": _("Officer"), "fieldname": "officer", "fieldtype": "Link", "options": "User", "width": 220},
 		{"label": _("Doctype"), "fieldname": "doctype", "fieldtype": "Data", "width": 210},
-		{"label": _("Jumlah"), "fieldname": "total", "fieldtype": "Int", "width": 90},
+		{"label": _("Count"), "fieldname": "total", "fieldtype": "Int", "width": 90},
 	]
 
 
@@ -56,5 +45,4 @@ def get_data(filters):
 			f"'{doctype}' AS doctype, COUNT(*) AS total "
 			f"FROM `tab{doctype}` WHERE 1=1 {cond} GROUP BY officer"
 		)
-
 	return frappe.db.sql(" UNION ALL ".join(parts) + " ORDER BY officer, doctype", params, as_dict=True)

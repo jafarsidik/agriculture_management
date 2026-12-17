@@ -12,15 +12,15 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Tugas"), "fieldname": "name", "fieldtype": "Link", "options": "Rencana Kegiatan", "width": 140},
-		{"label": _("Aktivitas"), "fieldname": "activity_type", "fieldtype": "Link", "options": "Farm Activity Type", "width": 150},
+		{"label": _("Task"), "fieldname": "name", "fieldtype": "Link", "options": "Rencana Kegiatan", "width": 140},
+		{"label": _("Activity"), "fieldname": "activity_type", "fieldtype": "Link", "options": "Farm Activity Type", "width": 150},
 		{"label": _("Farm"), "fieldname": "farm", "fieldtype": "Link", "options": "Farm", "width": 150},
 		{"label": _("Plot"), "fieldname": "farm_plot", "fieldtype": "Link", "options": "Farm Plot", "width": 140},
-		{"label": _("Tanggal Rencana"), "fieldname": "planned_date", "fieldtype": "Date", "width": 130},
-		{"label": _("Prioritas"), "fieldname": "priority", "fieldtype": "Data", "width": 90},
+		{"label": _("Planned Date"), "fieldname": "planned_date", "fieldtype": "Date", "width": 120},
+		{"label": _("Priority"), "fieldname": "priority", "fieldtype": "Data", "width": 90},
 		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 110},
-		{"label": _("Terlambat"), "fieldname": "overdue", "fieldtype": "Check", "width": 80},
-		{"label": _("Catatan"), "fieldname": "notes", "fieldtype": "Data", "width": 220},
+		{"label": _("Overdue"), "fieldname": "overdue", "fieldtype": "Check", "width": 80},
+		{"label": _("Notes"), "fieldname": "notes", "fieldtype": "Data", "width": 220},
 	]
 
 

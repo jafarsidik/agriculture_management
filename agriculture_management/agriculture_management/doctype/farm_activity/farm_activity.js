@@ -105,3 +105,19 @@ function _calc_duration(frm) {
     if (minutes > 0) frm.set_value("duration_hours", (minutes / 60).toFixed(2));		
 }		
 
+
+
+// Link filters: farm -> plot -> planting_record
+frappe.ui.form.on("Farm Activity", {
+	setup(frm) {
+		frm.set_query("farm_plot", () => ({ filters: { farm: frm.doc.farm } }));
+		frm.set_query("planting_record", () => ({ filters: { farm_plot: frm.doc.farm_plot } }));
+	},
+	farm(frm) {
+		frm.set_value("farm_plot", null);
+		frm.set_value("planting_record", null);
+	},
+	farm_plot(frm) {
+		frm.set_value("planting_record", null);
+	},
+});

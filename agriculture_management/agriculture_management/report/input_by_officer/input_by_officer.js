@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Jafar Sidik and contributors
 // For license information, please see license.txt
 
-frappe.query_reports["Input per Officer"] = {
+frappe.query_reports["Input by Officer"] = {
 	filters: [
 		{ fieldname: "officer", label: __("Officer"), fieldtype: "Link", options: "User" },
 		{
@@ -13,7 +13,7 @@ frappe.query_reports["Input per Officer"] = {
 				"Plant Health Assessment\nIrrigation Log\nPest and Disease Log\nFarm Expense\n" +
 				"Post Harvest Batch\nHarvest Quality Inspection\nPackaging Record\nStorage Movement\nPlanting Record",
 		},
-		{ fieldname: "from_date", label: __("Dari Tanggal"), fieldtype: "Date" },
-		{ fieldname: "to_date", label: __("Sampai Tanggal"), fieldtype: "Date" },
+		{ fieldname: "from_date", label: __("From Date"), fieldtype: "Date" },
+		{ fieldname: "to_date", label: __("To Date"), fieldtype: "Date" },
 	],
 };

@@ -108,5 +108,6 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "title_field": "grade_name"
+ "title_field": "grade_name",
+ "search_fields": "grade_name,grade_code"
 }

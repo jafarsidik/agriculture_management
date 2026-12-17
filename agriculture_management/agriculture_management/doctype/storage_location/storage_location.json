@@ -166,5 +166,6 @@
  "states": [],
  "istable": 0,
  "autoname": "naming_series:",
- "title_field": "location_name"
+ "title_field": "location_name",
+ "search_fields": "location_name,location_code"
 }

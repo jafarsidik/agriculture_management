@@ -57,3 +57,19 @@ function open_trace_label(d) {
 	win.document.close();
 	win.focus();
 }
+
+
+// Link filters: farm -> plot -> harvest_record
+frappe.ui.form.on("Post Harvest Batch", {
+	setup(frm) {
+		frm.set_query("farm_plot", () => ({ filters: { farm: frm.doc.farm } }));
+		frm.set_query("harvest_record", () => ({ filters: { farm_plot: frm.doc.farm_plot } }));
+	},
+	farm(frm) {
+		frm.set_value("farm_plot", null);
+		frm.set_value("harvest_record", null);
+	},
+	farm_plot(frm) {
+		frm.set_value("harvest_record", null);
+	},
+});

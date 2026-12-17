@@ -73,3 +73,18 @@ frappe.ui.form.on("Planting Record", {
     }		
 
 });
+
+
+// Link filters: plot available of the chosen farm; season of the farm
+frappe.ui.form.on("Planting Record", {
+	setup(frm) {
+		frm.set_query("farm_plot", () => ({
+			filters: { farm: frm.doc.farm, plot_status: "Available" },
+		}));
+		frm.set_query("season", () => ({ filters: { farm: frm.doc.farm } }));
+	},
+	farm(frm) {
+		frm.set_value("farm_plot", null);
+		frm.set_value("season", null);
+	},
+});

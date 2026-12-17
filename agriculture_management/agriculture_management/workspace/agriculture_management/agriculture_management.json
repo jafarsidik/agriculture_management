@@ -241,9 +241,9 @@
   {
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Tugas Saya",
+   "label": "My Task AG Field Officer",
    "link_count": 0,
-   "link_to": "Tugas Saya",
+   "link_to": "My Task AG Field Officer",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -281,9 +281,9 @@
   {
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Tugas per Officer",
+   "label": "Tasks by Officer",
    "link_count": 0,
-   "link_to": "Tugas per Officer",
+   "link_to": "Tasks by Officer",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -291,9 +291,9 @@
   {
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Input per Officer",
+   "label": "Input by Officer",
    "link_count": 0,
-   "link_to": "Input per Officer",
+   "link_to": "Input by Officer",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -731,7 +731,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-17 09:05:00",
+ "modified": "2026-12-17 10:10:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",

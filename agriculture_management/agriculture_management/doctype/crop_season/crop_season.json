@@ -177,5 +177,6 @@
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "title_field": "season_name"
+ "title_field": "season_name",
+ "search_fields": "season_name,season_code"
 }
