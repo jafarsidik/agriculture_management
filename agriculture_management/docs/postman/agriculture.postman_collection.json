@@ -1,0 +1,879 @@
+{
+  "info": {
+    "name": "Agriculture Management API",
+    "description": "API lapangan Agriculture Management. Semua request POST /api/method/<dotted>; header Authorization: Bearer {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login Device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.login_device",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.login_device"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ag.field1@demo.local\",\n  \"password\": \"Demo@12345\",\n  \"device_id\": \"DEV-DEMO\",\n  \"device_info\": {\n    \"platform\": \"android\",\n    \"app_version\": \"1.0.0\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bundle",
+      "item": [
+        {
+          "name": "Get Bundle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.get_bundle",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.get_bundle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catat (sync_batch)",
+      "item": [
+        {
+          "name": "Geotag Tanaman (Plant Geotag)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.sync_batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"client_uuid\": \"geo-001\",\n      \"doctype\": \"Plant Geotag\",\n      \"payload\": {\n        \"farm_plot_id\": \"PLOT-1\",\n        \"crop_id\": \"CROP-1\",\n        \"lat\": -6.2,\n        \"lon\": 106.8,\n        \"accuracy_m\": 5,\n        \"photo_sha256\": \"<sha256>\",\n        \"device_id\": \"DEV-DEMO\",\n        \"captured_wall_time\": \"2026-12-17T08:00:00Z\",\n        \"distance_confirmed_m\": 1\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload Photo (geotag)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.upload_photo",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.upload_photo"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "client_uuid",
+                  "value": "geo-001",
+                  "type": "text"
+                },
+                {
+                  "key": "chunk_index",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "total_chunks",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "data",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Catat Kegiatan (Farm Activity)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.sync_batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"client_uuid\": \"act-001\",\n      \"doctype\": \"Farm Activity\",\n      \"payload\": {\n        \"farm\": \"FARM-1\",\n        \"farm_plot\": \"PLOT-1\",\n        \"activity_type\": \"AT-1\",\n        \"activity_date\": \"2026-12-17\",\n        \"status\": \"Completed\",\n        \"season\": \"SEASON-1\",\n        \"planting_record\": \"PR-1\",\n        \"rencana_kegiatan\": \"RKN-0001\",\n        \"notes\": \"Pemupukan\",\n        \"worker\": [\n          {\n            \"worker\": \"WK-1\",\n            \"role\": \"General\",\n            \"hours_worked\": 4,\n            \"wage_rate\": 25000\n          }\n        ],\n        \"inputs_used\": [\n          {\n            \"input_item\": \"IN-NPK\",\n            \"quantity\": 2,\n            \"unit\": \"Kg\",\n            \"rate\": 12000\n          }\n        ],\n        \"equipment_used\": [\n          {\n            \"equipment\": \"EQ-1\",\n            \"usage_hours\": 2,\n            \"fuel_used\": 1\n          }\n        ]\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catat Panen (Harvest Record)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.sync_batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"client_uuid\": \"hrv-001\",\n      \"doctype\": \"Harvest Record\",\n      \"payload\": {\n        \"farm\": \"FARM-1\",\n        \"farm_plot\": \"PLOT-1\",\n        \"crop\": \"CROP-1\",\n        \"season\": \"SEASON-1\",\n        \"planting_record\": \"PR-1\",\n        \"harvest_date\": \"2026-12-17\",\n        \"yield_unit\": \"Kg\",\n        \"net_weight\": 400,\n        \"status\": \"Draft\",\n        \"harvest_lines\": [\n          {\n            \"grade\": \"HG-A\",\n            \"gross_weight\": 300,\n            \"tare_weight\": 10,\n            \"unit\": \"Kg\",\n            \"market_price\": 8000,\n            \"destination\": \"Market\"\n          },\n          {\n            \"grade\": \"HG-B\",\n            \"gross_weight\": 120,\n            \"tare_weight\": 10,\n            \"unit\": \"Kg\",\n            \"market_price\": 6000,\n            \"destination\": \"Market\"\n          }\n        ]\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catat Biaya (Farm Expense)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.sync_batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"client_uuid\": \"exp-001\",\n      \"doctype\": \"Farm Expense\",\n      \"payload\": {\n        \"farm\": \"FARM-1\",\n        \"season\": \"SEASON-1\",\n        \"expense_date\": \"2026-12-17\",\n        \"expense_category\": \"Transport\",\n        \"description\": \"Ongkos angkut\",\n        \"amount\": 150000,\n        \"status\": \"Draft\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload Attachment (biaya/kegiatan/panen/hama)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.upload_attachment",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.upload_attachment"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "doctype",
+                  "value": "Farm Expense",
+                  "type": "text"
+                },
+                {
+                  "key": "client_uuid",
+                  "value": "exp-001",
+                  "type": "text"
+                },
+                {
+                  "key": "chunk_index",
+                  "value": "0",
+                  "type": "text"
+                },
+                {
+                  "key": "total_chunks",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "data",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Lapor Hama/Penyakit (Pest and Disease Log)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.mobile.sync_batch",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.mobile.sync_batch"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"client_uuid\": \"pest-001\",\n      \"doctype\": \"Pest and Disease Log\",\n      \"payload\": {\n        \"farm\": \"FARM-1\",\n        \"farm_plot\": \"PLOT-1\",\n        \"planting_record\": \"PR-1\",\n        \"tanggal\": \"2026-12-17\",\n        \"jenis\": \"Hama\",\n        \"nama\": \"Kutu\",\n        \"tingkat_serangan\": \"Sedang\",\n        \"bagian_terserang\": \"Daun\",\n        \"catatan\": \"Bercak kuning\",\n        \"lat\": -6.2,\n        \"lon\": 106.8,\n        \"ai_label\": \"Leaf Rust\",\n        \"ai_confidence\": 0.82,\n        \"ai_recommendation\": \"Semprot fungisida\",\n        \"ai_provider\": \"Custom\",\n        \"status\": \"Perlu Review\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List Tasks",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.tasks.list_tasks",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.tasks.list_tasks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Rencana\",\n  \"from_date\": \"2026-12-01\",\n  \"to_date\": \"2026-12-31\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Complete Task",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.tasks.complete_task",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.tasks.complete_task"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"RKN-0001\",\n  \"actual_date\": \"2026-12-17\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Field Officer Users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.tasks.field_officer_users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.tasks.field_officer_users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Traceability",
+      "item": [
+        {
+          "name": "Get Traceability (by trace code)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.traceability.get_traceability",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.traceability.get_traceability"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trace_code\": \"TRC-20261217-PHB-0001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Label (QR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.traceability.get_label",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.traceability.get_label"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trace_code\": \"TRC-20261217-PHB-0001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "WebGIS & Device",
+      "item": [
+        {
+          "name": "Get Features",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.gis.get_features",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.gis.get_features"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"layer\": \"plant_geotag\",\n  \"zoom\": 12,\n  \"limit\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Feature Detail",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.gis.get_feature_detail",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.gis.get_feature_detail"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctype\": \"Plant Geotag\",\n  \"name\": \"PG-PLOT-1-ABCDEF\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Review Validation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.gis.review_validation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.gis.review_validation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctype\": \"Plant Geotag\",\n  \"name\": \"PG-PLOT-1-ABCDEF\",\n  \"keputusan\": \"setujui\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Devices",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.gis.get_devices",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.gis.get_devices"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get Field Officer Live",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.gis.get_field_officer_live",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.gis.get_field_officer_live"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Decide Device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.field_officer.decide_device",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.field_officer.decide_device"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"device_id\": \"DEV-DEMO\",\n  \"aksi\": \"setujui\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Weather & Diagnosis",
+      "item": [
+        {
+          "name": "Get Weather",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.weather.get_weather",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.weather.get_weather"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": -6.2,\n  \"lon\": 106.8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Diagnose (AI)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/field_api.api.diagnosis.diagnose",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "field_api.api.diagnosis.diagnose"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image_base64\": \"<base64>\",\n  \"crop\": \"CROP-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://staging.example.com"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "device_id",
+      "value": "DEV-DEMO"
+    }
+  ]
+}
