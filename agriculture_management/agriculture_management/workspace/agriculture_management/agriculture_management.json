@@ -233,7 +233,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Field Team",
-   "link_count": 3,
+   "link_count": 5,
    "link_type": "DocType",
    "onboard": 0,
    "type": "Card Break"
@@ -265,6 +265,26 @@
    "link_count": 0,
    "link_to": "Device",
    "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Tugas per Officer",
+   "link_count": 0,
+   "link_to": "Tugas per Officer",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Input per Officer",
+   "link_count": 0,
+   "link_to": "Input per Officer",
+   "link_type": "Report",
    "onboard": 0,
    "type": "Link"
   },
@@ -701,7 +721,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-16 10:00:00",
+ "modified": "2026-12-17 08:10:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",

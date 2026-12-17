@@ -191,7 +191,7 @@ doc_events = {
 # --------
 # Diekspor dengan `bench --site <site> export-fixtures` (role + master referensi).
 fixtures = [
-	{"dt": "Role", "filters": [["name", "in", ["AG Manager", "AG Field Officer"]]]},
+	{"dt": "Role", "filters": [["name", "in", ["AG Manager", "AG Officer", "AG Field Officer"]]]},
 	{
 		"dt": "Integration Configuration",
 		"filters": [

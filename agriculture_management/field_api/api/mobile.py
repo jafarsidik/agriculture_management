@@ -606,6 +606,10 @@ def _sync_one(item, ctx):
         _mobile.mark_rejected(client_uuid, reasons)
         return {"client_uuid": client_uuid, "status": "rejected", "reasons": reasons}
 
+    if name and frappe.db.has_column(doctype, "assigned_officer"):
+        # Catat petugas yang menginput (user login perangkat).
+        frappe.db.set_value(doctype, name, "assigned_officer", frappe.session.user)
+
     _mobile.clear_rejected(client_uuid)
     return {"client_uuid": client_uuid, "server_name": name, "status": "accepted", "reasons": []}
 

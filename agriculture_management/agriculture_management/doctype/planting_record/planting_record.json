@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "section_break_cvb6",
+  "assigned_officer",
   "amended_from",
   "status",
   "farm",
@@ -33,6 +34,14 @@
   {
    "fieldname": "section_break_cvb6",
    "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "assigned_officer",
+   "fieldtype": "Link",
+   "label": "Petugas (Officer)",
+   "options": "User",
+   "in_standard_filter": 1,
+   "search_index": 1
   },
   {
    "fieldname": "amended_from",
@@ -208,6 +217,17 @@
    "share": 1,
    "submit": 1,
    "write": 1
+  },
+  {
+   "role": "AG Officer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
   }
  ],
  "row_format": "Dynamic",

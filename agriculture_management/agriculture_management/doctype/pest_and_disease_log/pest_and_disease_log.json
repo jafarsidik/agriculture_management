@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "assigned_officer",
   "farm",
   "farm_plot",
   "planting_record",
@@ -37,6 +38,14 @@
    "hidden": 1,
    "label": "Series",
    "options": "PDL-.####"
+  },
+  {
+   "fieldname": "assigned_officer",
+   "fieldtype": "Link",
+   "label": "Petugas (Officer)",
+   "options": "User",
+   "in_standard_filter": 1,
+   "search_index": 1
   },
   {
    "fieldname": "farm",
@@ -209,6 +218,17 @@
    "read": 1,
    "report": 1,
    "role": "AG Field Officer"
+  },
+  {
+   "role": "AG Officer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
   }
  ],
  "row_format": "Dynamic",

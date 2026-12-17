@@ -23,7 +23,7 @@ from ._utils import (
 # Role yang boleh memutuskan validasi geotag. Surveyor boleh menulis data
 # tanaman, tetapi tidak boleh menyetujui/menolak hasil kerjanya sendiri.
 REVIEW_ROLES = frozenset({"Administrator", "System Manager", "AG Manager"})
-BOUNDARY_WRITE_ROLES = frozenset({"Administrator", "System Manager", "AG Manager"})
+BOUNDARY_WRITE_ROLES = frozenset({"Administrator", "System Manager", "AG Manager", "AG Officer"})
 
 LAYER_FIELDS = {
     "farm": (
@@ -520,7 +520,7 @@ def save_boundary(doctype, name, boundary):
         frappe.throw("Tidak punya akses mengubah batas ini.", frappe.PermissionError)
     if not set(frappe.get_roles()).intersection(BOUNDARY_WRITE_ROLES):
         frappe.throw(
-            "Hanya AG Manager yang boleh mengubah batas.", frappe.PermissionError
+            "Hanya AG Manager/AG Officer yang boleh mengubah batas.", frappe.PermissionError
         )
 
     polygon = _normalise_polygon(boundary)

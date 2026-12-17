@@ -5,7 +5,7 @@
 
 import frappe
 
-ROLES = ["AG Manager", "AG Field Officer"]
+ROLES = ["AG Manager", "AG Officer", "AG Field Officer"]
 
 
 def execute():

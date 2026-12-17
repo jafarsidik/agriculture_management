@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "assigned_officer",
   "trace_code",
   "harvest_record",
   "farm",
@@ -33,6 +34,14 @@
    "options": "PHB-.####",
    "hidden": 1,
    "default": "PHB-.####"
+  },
+  {
+   "fieldname": "assigned_officer",
+   "fieldtype": "Link",
+   "label": "Petugas (Officer)",
+   "options": "User",
+   "in_standard_filter": 1,
+   "search_index": 1
   },
   {
    "fieldname": "trace_code",
@@ -197,6 +206,17 @@
   },
   {
    "role": "AG Field Officer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "AG Officer",
    "read": 1,
    "write": 1,
    "create": 1,

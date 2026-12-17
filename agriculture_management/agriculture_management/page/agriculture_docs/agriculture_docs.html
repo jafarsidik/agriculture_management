@@ -161,21 +161,23 @@
     </ol>
 
     <h2 id="pengguna">3. Siapa yang Menggunakan</h2>
-    <p>Setiap orang punya beranda dan tugas berbeda. Tabel berikut memetakan peran ke pekerjaan
-      harian dan menu yang paling sering dipakai.</p>
+    <p>Setiap orang punya beranda dan tugas berbeda. <b>Hierarki: AG Manager → AG Officer →
+      AG Field Officer.</b></p>
     <table>
       <thead><tr><th>Peran</th><th>Pekerjaan harian</th><th>Menu / halaman utama</th></tr></thead>
       <tbody>
-        <tr><td><b>AG Manager</b> (owner/manajer)</td><td>Menyiapkan master &amp; musim, memantau biaya/hasil, validasi, mengatur integrasi, memberi instruksi</td><td>Workspace, Master Data, Cost &amp; KPI, Reporting, Integration Dashboard</td></tr>
-        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama)</td><td>Mobile (Geotag/Catat), Field Team, Agronomi, WebGIS</td></tr>
+        <tr><td><b>AG Manager</b> (owner/atasan)</td><td>Memantau biaya/hasil, <b>validasi/approve</b>, memberi instruksi, mengatur integrasi &amp; pengguna</td><td>Workspace, Cost &amp; KPI, Reporting, WebGIS, Integration Dashboard</td></tr>
+        <tr><td><b>AG Officer</b> (operator data)</td><td>Input &amp; kelola <b>seluruh data pertanian</b> (master, musim, aktivitas, agronomi, panen, pasca-panen) dan <b>membuat tugas</b> untuk field officer</td><td>Semua modul pertanian (kecuali Settings/Integrasi)</td></tr>
+        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) via mobile</td><td>Mobile (Geotag/Catat), Tugas Saya, WebGIS</td></tr>
         <tr><td><b>System Manager</b></td><td>Administrator teknis Frappe (setup, role, integrasi)</td><td>Semua + Pengaturan</td></tr>
       </tbody>
     </table>
 
     <h3>Izin (ringkas)</h3>
     <ul>
-      <li><b>AG Manager</b>: menulis, memvalidasi, mengatur master &amp; integrasi.</li>
-      <li><b>AG Field Officer</b>: menulis data lapangan (Plant Geotag, aktivitas, agronomi).</li>
+      <li><b>AG Manager</b>: menulis, <b>memvalidasi</b>, mengatur master &amp; integrasi.</li>
+      <li><b>AG Officer</b>: menulis &amp; mengelola data pertanian; <b>tidak</b> untuk Settings/Integrasi/Role.</li>
+      <li><b>AG Field Officer</b>: menulis data lapangan dari mobile (Plant Geotag, aktivitas, agronomi).</li>
       <li><b>System Manager</b>: administrator teknis.</li>
       <li>Izin detail per doctype diatur lewat <b>Role Permission Manager</b>.</li>
     </ul>
@@ -188,6 +190,45 @@
       <li>Perangkat baru terdaftar <b>Pending</b>; setujui lewat menu <b>Device</b> (atau <code>decide_device</code>). Satu user boleh banyak perangkat; tandai salah satu sebagai <b>utama</b>.</li>
     </ol>
     <p><b>Employee adalah master orang</b> — user mengisi Employee sekali. Field officer = Employee dengan <code>ag_field_officer</code> dicentang.</p>
+
+
+    <h3>Delegasi &amp; Tugas</h3>
+    <p><b>AG Officer membuat tugas → tiap AG Field Officer punya daftar tugasnya → dikerjakan di
+      lapangan → AG Manager validasi.</b></p>
+    <table>
+      <thead><tr><th>Tahap</th><th>DocType</th><th>Siapa</th></tr></thead>
+      <tbody>
+        <tr><td>Tetapkan area kerja</td><td><code>Penugasan</code> (surveyor, farm, periode)</td><td>AG Officer / Manager</td></tr>
+        <tr><td>Buat tugas per petak</td><td><code>Rencana Kegiatan</code> (assigned_to, farm_plot, activity_type, planned_date)</td><td>AG Officer</td></tr>
+        <tr><td>Lihat &amp; kerjakan</td><td>“Tugas Saya” (Desk: report <b>Tugas per Officer</b>; mobile: Plans)</td><td>AG Field Officer</td></tr>
+        <tr><td>Eksekusi</td><td><code>Farm Activity</code> · <code>Plant Geotag</code> · agronomi (observasi/uji tanah/kesehatan)</td><td>AG Field Officer</td></tr>
+        <tr><td>Validasi</td><td><code>Plant Geotag.status_validasi</code>, <code>Harvest Quality Inspection.result</code></td><td>AG Manager</td></tr>
+        <tr><td>Progres &amp; rekap</td><td>Planting Record (target vs tertanam) · report <b>Input per Officer</b></td><td>otomatis</td></tr>
+      </tbody>
+    </table>
+    <p>Setiap record eksekusi menyimpan <b><code>assigned_officer</code></b> (Link User) — di mobile
+      terisi otomatis dari user login, di Desk bisa diisi saat mendelegasikan. Untuk audit, ada juga
+      <code>owner</code>/<code>modified_by</code> bawaan.</p>
+
+    <h3>Konsep Plant Geotag</h3>
+    <p><b>Satu Plant Geotag = satu tanaman = satu record.</b> Isinya: kode (<code>PG-&lt;plot&gt;-xxxx</code>),
+      <code>farm_plot</code>, <code>crop</code>, <b>titik koordinat</b>, <b>foto</b> (child
+      <code>Foto Tanaman</code> + hash), <code>kondisi</code> (Baik/Tumbuh/Sedang/Mati), dan
+      <code>status_validasi</code> (Perlu Review/Disetujui/Ditolak).</p>
+    <ul>
+      <li><b>Bukti tanam</b> — foto ber-geotag + hash sebagai evidence.</li>
+      <li><b>Jumlah &amp; sebaran</b> — berapa tanaman dan di mana (layer WebGIS <b>Titik Tanam</b>).</li>
+      <li><b>Survival/mortalitas</b> — <code>kondisi</code> menunjukkan hidup/mati.</li>
+      <li><b>Audit</b> — tiap titik punya device, waktu, koordinat.</li>
+    </ul>
+    <p>Siklus: field officer berdiri dekat tanaman → capture (foto + GPS, offline) → sync → status
+      <b>Perlu Review</b> → <b>AG Manager</b> approve/reject di WebGIS. Kaitannya dengan tugas:
+      mis. tugas “Tanam Petak A1, target 100” → field officer capture <b>100 Plant Geotag</b> →
+      ringkasan target 100 / tertanam 100 → Manager validasi.</p>
+    <div class="docs-callout note"><b>Granularitas</b> Plant Geotag bisa disesuaikan:
+      <b>per tanaman</b> (tanaman tahunan bernilai tinggi), <b>per titik/sampel</b>, atau
+      <b>per petak/aktivitas</b> (satu foto ber-geotag per petak). Untuk komoditas musiman dengan
+      populasi besar, titik/sampel atau per-petak lebih ringkas.</div>
 
     <h2 id="mulai">4. Memulai: Akses &amp; Navigasi</h2>
     <p><b>Dock</b> aplikasi berisi 3 pintu masuk:</p>

@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "assigned_officer",
   "farm",
   "farm_plot",
   "planting_record",
@@ -35,6 +36,14 @@
    "options": "SOIL-.####",
    "hidden": 1,
    "default": "SOIL-.####"
+  },
+  {
+   "fieldname": "assigned_officer",
+   "fieldtype": "Link",
+   "label": "Petugas (Officer)",
+   "options": "User",
+   "in_standard_filter": 1,
+   "search_index": 1
   },
   {
    "fieldname": "farm",
@@ -181,6 +190,17 @@
   },
   {
    "role": "AG Field Officer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "AG Officer",
    "read": 1,
    "write": 1,
    "create": 1,

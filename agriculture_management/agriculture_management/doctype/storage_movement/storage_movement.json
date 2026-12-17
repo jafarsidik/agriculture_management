@@ -6,6 +6,7 @@
  "engine": "InnoDB",
  "field_order": [
   "naming_series",
+  "assigned_officer",
   "movement_date",
   "direction",
   "post_harvest_batch",
@@ -26,6 +27,14 @@
    "options": "SM-.####",
    "hidden": 1,
    "default": "SM-.####"
+  },
+  {
+   "fieldname": "assigned_officer",
+   "fieldtype": "Link",
+   "label": "Petugas (Officer)",
+   "options": "User",
+   "in_standard_filter": 1,
+   "search_index": 1
   },
   {
    "fieldname": "movement_date",
@@ -139,6 +148,17 @@
   },
   {
    "role": "AG Field Officer",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "AG Officer",
    "read": 1,
    "write": 1,
    "create": 1,
