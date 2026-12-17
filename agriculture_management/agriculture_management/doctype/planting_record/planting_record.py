@@ -11,6 +11,7 @@ from frappe.model.document import Document
 class PlantingRecord(Document):
 	# ── Validate ─────────────────────────────────────────────		
     def validate(self):		
+        self._set_judul()
         self._set_expected_harvest()		
         self._validate_plot_availability()		
         self._validate_area()		
@@ -73,3 +74,14 @@ class PlantingRecord(Document):
     def on_cancel(self):		
         self._update_farm_plot("Available")		
 
+
+    def _set_judul(self):
+        """Label manusiawi untuk Link: <plot> · <crop> · <tanggal>."""
+        plot = (
+            frappe.db.get_value("Farm Plot", self.farm_plot, ["plot_name", "plot_code"], as_dict=True)
+            if self.farm_plot else None
+        )
+        crop = frappe.db.get_value("Crop", self.crop, "crop_name") if self.crop else ""
+        plot_label = (plot.plot_name or plot.plot_code) if plot else ""
+        parts = [plot_label, crop, str(self.planting_date or "")]
+        self.judul = " · ".join(p for p in parts if p)

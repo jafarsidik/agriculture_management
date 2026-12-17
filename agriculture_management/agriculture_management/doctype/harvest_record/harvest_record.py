@@ -9,6 +9,7 @@ from frappe.model.document import Document
 class HarvestRecord(Document):
 	
 	def validate(self):		
+		self._set_judul()
 		self._auto_fill_from_planting()		
 		self._calc_harvest_totals()		
 		self._calc_yield_variance()		
@@ -101,3 +102,14 @@ class HarvestRecord(Document):
 			})		
 		
 
+
+	def _set_judul(self):
+		"""Label manusiawi untuk Link: <plot> · <crop> · <tanggal panen>."""
+		plot = (
+			frappe.db.get_value("Farm Plot", self.farm_plot, ["plot_name", "plot_code"], as_dict=True)
+			if self.farm_plot else None
+		)
+		crop = frappe.db.get_value("Crop", self.crop, "crop_name") if self.crop else ""
+		plot_label = (plot.plot_name or plot.plot_code) if plot else ""
+		parts = [plot_label, crop, str(self.harvest_date or "")]
+		self.judul = " · ".join(p for p in parts if p)

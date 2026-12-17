@@ -16,3 +16,4 @@ agriculture_management.patches.v1_0.ensure_ag_roles
 agriculture_management.patches.v1_0.ensure_ag_employee_fields
 agriculture_management.patches.v1_0.backfill_ag_identity
 agriculture_management.patches.v1_0.sync_ag_field_officers
+agriculture_management.patches.v1_0.backfill_judul
