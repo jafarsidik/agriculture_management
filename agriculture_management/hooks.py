@@ -15,7 +15,7 @@ add_to_apps_screen = [
 	{
 		"name": "agriculture_management",
 		"logo": "/assets/agriculture_management/LogoAgricultureFix.png",
-		"title": "Agriculture Management",
+		"title": "Agriculture",
 		"route": "/desk/agriculture-management",
 		#"has_permission": "agriculture_management.api.permission.has_app_permission"
 	}
