@@ -6,6 +6,15 @@ from frappe import _
 from frappe.utils import getdate
 
 
+def field_officer_users():
+	"""User yang punya Role AG Field Officer."""
+	return frappe.get_all(
+		"Has Role",
+		filters={"role": "AG Field Officer", "parenttype": "User"},
+		pluck="parent",
+	)
+
+
 def execute(filters=None):
 	return get_columns(), get_data(filters or {}), None, None
 
@@ -13,6 +22,7 @@ def execute(filters=None):
 def get_columns():
 	return [
 		{"label": _("Task"), "fieldname": "name", "fieldtype": "Link", "options": "Rencana Kegiatan", "width": 140},
+		{"label": _("Officer"), "fieldname": "assigned_to", "fieldtype": "Link", "options": "User", "width": 180},
 		{"label": _("Activity"), "fieldname": "activity_type", "fieldtype": "Link", "options": "Farm Activity Type", "width": 150},
 		{"label": _("Farm"), "fieldname": "farm", "fieldtype": "Link", "options": "Farm", "width": 150},
 		{"label": _("Plot"), "fieldname": "farm_plot", "fieldtype": "Link", "options": "Farm Plot", "width": 140},
@@ -25,7 +35,14 @@ def get_columns():
 
 
 def get_data(filters):
-	cond = [["assigned_to", "=", frappe.session.user]]
+	cond = []
+	if filters.get("officer"):
+		cond.append(["assigned_to", "=", filters["officer"]])
+	else:
+		officers = field_officer_users()
+		if not officers:
+			return []
+		cond.append(["assigned_to", "in", officers])
 	if filters.get("status"):
 		cond.append(["status", "=", filters["status"]])
 	if filters.get("from_date"):
@@ -36,8 +53,10 @@ def get_data(filters):
 	rows = frappe.get_all(
 		"Rencana Kegiatan",
 		filters=cond,
-		fields=["name", "activity_type", "farm", "farm_plot", "planned_date",
-		        "priority", "status", "notes", "actual_date"],
+		fields=[
+			"name", "assigned_to", "activity_type", "farm", "farm_plot",
+			"planned_date", "priority", "status", "notes", "actual_date",
+		],
 		order_by="planned_date asc",
 		ignore_permissions=True,
 	)
