@@ -794,18 +794,7 @@ def run():
 			}
 		)
 
-		# Waypoint + survei + device.
-		ins(
-			{
-				"doctype": "Waypoint",
-				"kode": f"WP-{region.upper()}-1",
-				"nama": f"Patok {region}",
-				"tipe": "Patok",
-				"longitude": lon,
-				"latitude": lat,
-				"catatan": "Patok batas kebun",
-			}
-		)
+		# Survei + device.
 		field_officer, field_user = demo_field_officer(region, idx)
 		ins(
 			{

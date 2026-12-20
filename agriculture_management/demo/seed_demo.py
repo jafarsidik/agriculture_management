@@ -7,7 +7,7 @@ Jalankan:
     bench --site dev16.local execute agriculture_management.demo.seed_demo.run
 
 Idempoten: berhenti bila Farm demo sudah ada. Membuat Perizinan, Farm + Farm Plot
-(berpolygon), Crop, Plant Geotag (dengan foto placeholder), Waypoint, AG Field Officer,
+(berpolygon), Crop, Plant Geotag (dengan foto placeholder), AG Field Officer,
 Device (+ Titik Track agar muncul di layer Device), Penugasan (child AG Field Officer), dan Share WebGIS.
 """
 
@@ -152,20 +152,6 @@ def run():
 						],
 					}
 				)
-
-	# Waypoint referensi (patok).
-	for i, (lon, lat) in enumerate([(114.005, -2.995), (114.065, -2.995), (114.095, -2.915)]):
-		_insert(
-			{
-				"doctype": "Waypoint",
-				"kode": f"WP-DEMO-{i + 1}",
-				"nama": f"Patok {i + 1}",
-				"tipe": "Patok",
-				"longitude": lon,
-				"latitude": lat,
-				"catatan": "Waypoint demo",
-			}
-		)
 
 	field_officer, demo_user = demo_field_officer("Demo", 0)
 	device = _insert(

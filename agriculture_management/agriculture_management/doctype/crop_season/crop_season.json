@@ -11,9 +11,10 @@
   "season_code",
   "farm",
   "season_type",
+  "column_break_yvwj",
+  "year",
   "start_date",
   "end_date",
-  "year",
   "status",
   "section_break_target",
   "budget",
@@ -81,8 +82,8 @@
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Year",
-   "reqd": 1,
-   "read_only": 1
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "default": "Planned",
@@ -113,12 +114,17 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "column_break_yvwj",
+   "fieldtype": "Column Break"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-20 13:00:00",
+ "modified": "2026-12-20 21:49:52.325445",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Crop Season",
@@ -138,23 +144,23 @@
    "write": 1
   },
   {
-   "role": "AG Officer",
-   "read": 1,
-   "write": 1,
    "create": 1,
-   "report": 1,
+   "email": 1,
    "export": 1,
    "print": 1,
-   "email": 1,
-   "share": 1
+   "read": 1,
+   "report": 1,
+   "role": "AG Officer",
+   "share": 1,
+   "write": 1
   }
  ],
  "row_format": "Dynamic",
  "rows_threshold_for_grid_search": 20,
+ "search_fields": "season_name,season_code",
  "show_title_field_in_link": 1,
  "sort_field": "creation",
  "sort_order": "DESC",
  "states": [],
- "title_field": "season_name",
- "search_fields": "season_name,season_code"
+ "title_field": "season_name"
 }

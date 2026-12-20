@@ -22,7 +22,9 @@
   "bbox",
   "target_plants",
   "last_harvest_date",
-  "notes"
+  "notes",
+  "section_break_map",
+  "map_picker_html"
  ],
  "fields": [
   {
@@ -137,12 +139,22 @@
    "in_list_view": 1,
    "label": "Area (Ha)",
    "reqd": 1
+  },
+  {
+   "fieldname": "section_break_map",
+   "fieldtype": "Section Break",
+   "label": "Peta Lokasi & Batas"
+  },
+  {
+   "fieldname": "map_picker_html",
+   "fieldtype": "HTML",
+   "label": "Peta Lokasi & Batas"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-28 21:03:40.836379",
+ "modified": "2026-12-20 20:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Farm Plot",

@@ -96,23 +96,6 @@
   },
   {
    "added": 0,
-   "child": 1,
-   "collapsible": 1,
-   "hidden": 0,
-   "indent": 1,
-   "is_default_module": 0,
-   "item_type": "DocType",
-   "keep_closed": 0,
-   "label": "Waypoint",
-   "link_doctype": "DocType",
-   "link_to": "Waypoint",
-   "link_type": "DocType",
-   "open_in_new_tab": 0,
-   "show_arrow": 0,
-   "type": "Link"
-  },
-  {
-   "added": 0,
    "child": 0,
    "collapsible": 1,
    "hidden": 0,
@@ -1081,7 +1064,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-20 20:16:51.690010",
+ "modified": "2026-12-20 21:36:23.935932",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",

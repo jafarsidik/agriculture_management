@@ -157,7 +157,7 @@ class TestGisLayers(IntegrationTestCase):
 
 	def test_review_validation_rejects_other_doctype(self):
 		with self.assertRaises(frappe.ValidationError):
-			self.gis.review_validation("Waypoint", "anything", "setujui")
+			self.gis.review_validation("Farm", "anything", "setujui")
 
 	def test_get_devices_returns_last_track_position(self):
 		devices = {d["device_id"]: d for d in self.gis.get_devices()}
@@ -273,7 +273,7 @@ class TestGisLayers(IntegrationTestCase):
 	def test_save_boundary_rejects_unknown_doctype(self):
 		with self.assertRaises(frappe.ValidationError):
 			self.gis.save_boundary(
-				"Waypoint",
+				"Farm Worker",
 				"anything",
 				{"type": "Polygon", "coordinates": [[[114.0, -3.0], [114.1, -3.0], [114.1, -2.9]]]},
 			)

@@ -13,7 +13,7 @@ from frappe.utils import cstr, getdate, today
 from . import gis
 from ._utils import valid_bbox
 
-VALID_LAYERS = ("farm", "farm_plot", "plant_geotag", "waypoint")
+VALID_LAYERS = ("farm", "farm_plot", "plant_geotag")
 PUBLIC_FIELDS = {
 	"farm": ["name", "farm_name", "farm_code", "total_area", "status", "boundary", "bbox"],
 	"farm_plot": ["name", "plot_name", "plot_code", "farm", "area", "boundary", "bbox"],
@@ -27,7 +27,6 @@ PUBLIC_FIELDS = {
 		"longitude",
 		"latitude",
 	],
-	"waypoint": ["name", "kode", "nama", "tipe", "longitude", "latitude"],
 }
 PUBLIC_MAX_FEATURES = 5000
 

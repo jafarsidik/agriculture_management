@@ -271,7 +271,7 @@
     <table>
       <thead><tr><th>Section</th><th>Link</th></tr></thead>
       <tbody>
-        <tr><td><b>Mapping &amp; Area</b></td><td>Farm · Farm Plot · Plant Geotag · Waypoint</td></tr>
+        <tr><td><b>Mapping &amp; Area</b></td><td>Farm · Farm Plot · Plant Geotag</td></tr>
         <tr><td><b>Season &amp; Planting</b></td><td>Planting Record (termasuk Activity Plan) · Weather &amp; Advisory</td></tr>
         <tr><td><b>Production Planning</b></td><td>Production Plan · Yield Forecast · Harvest Schedule · Production Variance</td></tr>
         <tr><td><b>Agronomy</b></td><td>Crop Observation · Soil Test · Plant Health Assessment · Crop Nutrient Plan · Crop Treatment Plan</td></tr>
@@ -305,8 +305,8 @@
     <table>
       <thead><tr><th>Doctype</th><th>Fungsi</th><th>Field penting</th></tr></thead>
       <tbody>
-        <tr><td><b>Farm</b></td><td>Kebun/estate (unit utama)</td><td>farm_name, farm_code, owner, total_area, farm_type, status, province/location, boundary/bbox, perizinan</td></tr>
-        <tr><td><b>Farm Plot</b></td><td>Plot/lahan di dalam kebun</td><td>plot_name, farm, area, plot_status, irrigation_type, target_plants, boundary/bbox</td></tr>
+        <tr><td><b>Farm</b></td><td>Kebun/estate (unit utama)</td><td>farm_name, farm_code, owner, total_area, farm_type, status, province/location, latitude/longitude, boundary/bbox, perizinan</td></tr>
+        <tr><td><b>Farm Plot</b></td><td>Plot/lahan di dalam kebun</td><td>plot_name, farm, area, plot_status, irrigation_type, target_plants, latitude/longitude, boundary/bbox</td></tr>
         <tr><td><b>Crop</b></td><td>Komoditas (mis. Semangka, Melon)</td><td>crop_name, crop_category, growth_duration, expected_yield, yield_unit, growth stage (+ jenis kegiatan), rekomendasi pupuk</td></tr>
         <tr><td><b>Crop Category</b></td><td>Kategori komoditas</td><td>category_name</td></tr>
         <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>season_name, season_code, farm, season_type, start/end, status, budget, target_plants; tahun otomatis, progres dihitung di laporan</td></tr>
@@ -322,6 +322,8 @@
         <tr><td><b>Agriculture Settings</b></td><td>Pengaturan default</td><td>default_farm, default_yield_unit, low_stock_pct, enable_weather/soil_test, integrasi</td></tr>
       </tbody>
     </table>
+    <div class="docs-callout tip"><b>Peta di form Farm &amp; Farm Plot</b> — klik peta untuk menaruh <b>marker</b> (latitude/longitude),
+      lalu gambar <b>polygon</b> untuk batas. Farm Plot menampilkan batas Farm sebagai referensi putus-putus.</div>
     <div class="docs-callout note"><b>Catatan</b> Farm &amp; Farm Plot muncul di section <b>Mapping &amp; Area</b>;
       sisanya di section <b>Master Data</b>. <code>Farm Input.erpnext_item</code> dan
       <code>Crop.erpnext_item</code> hanya perlu diisi bila Anda memakai integrasi ERPNext. Orang/staf berasal dari <b>Employee</b> (HR), bukan doctype di sini.</div>
@@ -564,7 +566,7 @@
     <h2 id="webgis">11. WebGIS &amp; Peta Publik</h2>
     <h4>Layer</h4>
     <ul>
-      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Titik Tanam (Plant Geotag)</b>, <b>Aktivitas Lapangan</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>, <b>Waypoint</b>, <b>Perangkat</b>, <b>Posisi AG Field Officer (live)</b>.</li>
+      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Titik Tanam (Plant Geotag)</b>, <b>Aktivitas Lapangan</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>, <b>Perangkat</b>, <b>Posisi AG Field Officer (live)</b>.</li>
       <li>Aktivitas &amp; panen tampil di koordinat aslinya bila ada, atau di pusat plot.</li>
       <li>Kontrol: visibilitas, opasitas, legenda (juga mengambang di kanan peta), Zoom ke layer; basemap OSM/Satelit/Kosong; ukur jarak/luas; kursor koordinat; lokasi saya; layar penuh; reset.</li>
     </ul>

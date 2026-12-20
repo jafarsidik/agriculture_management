@@ -1,8 +1,16 @@
 // Copyright (c) 2026, Jafar Sidik and contributors
 // For license information, please see license.txt
 
-// frappe.ui.form.on("Farm", {
-// 	refresh(frm) {
-
-// 	},
-// });
+frappe.ui.form.on("Farm", {
+	refresh(frm) {
+		if (frappe.agriculture && frappe.agriculture.render_map_picker) {
+			frappe.agriculture.render_map_picker(frm, {
+				map_field: "map_picker_html",
+				lat_field: "latitude",
+				lon_field: "longitude",
+				boundary_field: "boundary",
+				bbox_field: "bbox",
+			});
+		}
+	},
+});

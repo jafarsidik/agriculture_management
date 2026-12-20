@@ -23,3 +23,4 @@ agriculture_management.patches.v1_0.sync_agriculture_sidebar
 agriculture_management.patches.v1_0.migrate_labor_attendance_daily
 agriculture_management.patches.v1_0.migrate_penugasan_to_child
 agriculture_management.patches.v1_0.setup_integration_mappings_v3
+agriculture_management.patches.v1_0.remove_waypoint

@@ -54,16 +54,6 @@
   {
    "hidden": 0,
    "is_query_report": 0,
-   "label": "Waypoint",
-   "link_count": 0,
-   "link_to": "Waypoint",
-   "link_type": "DocType",
-   "onboard": 0,
-   "type": "Link"
-  },
-  {
-   "hidden": 0,
-   "is_query_report": 0,
    "label": "Season & Planting",
    "link_count": 3,
    "link_type": "DocType",

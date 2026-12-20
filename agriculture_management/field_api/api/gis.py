@@ -50,11 +50,6 @@ LAYER_FIELDS = {
         ],
         "point",
     ),
-    "waypoint": (
-        "Waypoint",
-        ["name", "kode", "nama", "tipe", "longitude", "latitude", "catatan"],
-        "point",
-    ),
     "harvest_record": (
         "Harvest Record",
         [
@@ -148,8 +143,6 @@ def _display_name(doctype, row):
         return cstr(g("plot_name") or g("plot_code") or g("name") or "")
     if doctype == "Plant Geotag":
         return cstr(g("kode") or g("name") or "")
-    if doctype == "Waypoint":
-        return cstr(g("nama") or g("kode") or g("name") or "")
     if doctype == "Harvest Record":
         return cstr(g("crop") or g("name") or "")
     if doctype == "Irrigation Log":
@@ -483,8 +476,6 @@ def get_feature_detail(doctype, name):
         return data
 
     data = doc.as_dict()
-    if doctype == "Waypoint":
-        data["posisi"] = [flt(doc.longitude), flt(doc.latitude)]
     data["label"] = _display_name(doctype, doc)
     data.setdefault("foto", [])
     return data
