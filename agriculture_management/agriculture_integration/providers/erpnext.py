@@ -13,7 +13,7 @@ from ..mapping import apply_field_mapping, parse_json, safe_get, safe_password
 
 def _company(settings=None):
     return (
-        frappe.defaults.get_default("company")
+        frappe.db.get_default("company")
         or frappe.db.get_single_value("Global Defaults", "default_company")
     )
 
