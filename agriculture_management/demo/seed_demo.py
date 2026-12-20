@@ -8,7 +8,7 @@ Jalankan:
 
 Idempoten: berhenti bila Farm demo sudah ada. Membuat Perizinan, Farm + Farm Plot
 (berpolygon), Crop, Plant Geotag (dengan foto placeholder), Waypoint, AG Field Officer,
-Device (+ Titik Track agar muncul di layer Device), Penugasan, dan Share WebGIS.
+Device (+ Titik Track agar muncul di layer Device), Penugasan (child AG Field Officer), dan Share WebGIS.
 """
 
 import json
@@ -178,16 +178,11 @@ def run():
 			"status": "approved",
 		}
 	)
-	_insert(
-		{
-			"doctype": "Penugasan",
-			"field_officer": field_officer.name,
-			"farm": farm.name,
-			"wilayah": "Barito Kuala",
-			"periode": "2026",
-			"status": "Berjalan",
-		}
+	field_officer.append(
+		"assignments",
+		{"farm": farm.name, "wilayah": "Barito Kuala", "status": "Aktif"},
 	)
+	field_officer.save(ignore_permissions=True)
 	for i, (lon, lat) in enumerate([(114.01, -2.98), (114.05, -2.96), (114.09, -2.93)]):
 		_insert(
 			{

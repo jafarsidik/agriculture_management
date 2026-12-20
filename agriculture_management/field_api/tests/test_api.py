@@ -339,14 +339,9 @@ class TestGisLayers(IntegrationTestCase):
 		assert by_id[self.plot.name]["planted"] >= 1
 
 	def test_geofence_alerts_when_outside_assignment(self):
-		penugasan = frappe.get_doc(
-			{
-				"doctype": "Penugasan",
-				"field_officer": self.field_officer.name,
-				"farm": self.farm.name,
-				"status": "Berjalan",
-			}
-		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
+		field_officer = frappe.get_doc("AG Field Officer", self.field_officer.name)
+		field_officer.append("assignments", {"farm": self.farm.name, "status": "Aktif"})
+		field_officer.save(ignore_permissions=True)
 		inside = [
 			alert
 			for alert in self.gis.get_geofence_alerts()["alerts"]
@@ -374,4 +369,4 @@ class TestGisLayers(IntegrationTestCase):
 		assert alerts[0]["farms"] == [self.farm.name]
 
 		frappe.delete_doc("Titik Track", outside.name, force=True)
-		frappe.delete_doc("Penugasan", penugasan.name, force=True)
+		frappe.db.delete("AG Field Officer Assignment", {"parent": field_officer.name, "farm": self.farm.name})

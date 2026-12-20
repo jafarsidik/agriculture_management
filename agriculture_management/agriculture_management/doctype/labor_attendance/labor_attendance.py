@@ -10,8 +10,34 @@ from frappe.utils import flt
 class LaborAttendance(Document):
     def validate(self):
         self._auto_fill_daily_rate()
+        self._validate_planting_record()
         self._calc_total_wage()
         self._validate_no_duplicate()
+
+    def _validate_planting_record(self):
+        """Absensi hanya boleh untuk Planting Record aktif."""
+        if not self.planting_record:
+            frappe.throw(
+                _("Pilih Planting Record dulu. Absensi tidak bisa dibuat tanpa Planting Record aktif."),
+                frappe.ValidationError,
+            )
+        planting = frappe.db.get_value(
+            "Planting Record",
+            self.planting_record,
+            ["farm", "docstatus"],
+            as_dict=True,
+        )
+        if not planting or planting.docstatus == 2:
+            frappe.throw(_("Planting Record tidak valid/dibatalkan."), frappe.ValidationError)
+        if not self.farm and planting.farm:
+            self.farm = planting.farm
+        if self.farm and planting.farm and self.farm != planting.farm:
+            frappe.throw(
+                _("Planting Record {0} bukan milik Farm {1}.").format(
+                    self.planting_record, self.farm
+                ),
+                frappe.ValidationError,
+            )
 
     def _auto_fill_daily_rate(self):
         """Ambil upah harian dari Farm Worker bila belum diisi."""

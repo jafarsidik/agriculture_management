@@ -7,11 +7,11 @@
   "docstatus": 0,
   "doctype": "Integration Configuration",
   "enabled": 0,
-  "execution_mode": "Manual",
+  "execution_mode": "Automatic",
   "field_mapping": [
    {
     "default_value": null,
-    "mandatory": 0,
+    "mandatory": 1,
     "source_field": "supplier",
     "target_field": "supplier",
     "transformation_rule": "None"
@@ -37,8 +37,8 @@
   "modified": "2026-12-15 18:53:08.993206",
   "name": "ICFG-0001",
   "naming_series": "ICFG-.####",
-  "notes": "Contoh: buat Purchase Order ERPNext (Draft) dari Farm Purchase Order.",
-  "parameters": "{\"workflow\": \"purchase_order\"}",
+  "notes": "Buying. Baris: po_lines.input_item -> items.item_code (Farm Input.erpnext_item), quantity -> qty, unit -> uom, unit_price -> rate, warehouse dari parameter.",
+  "parameters": "{\"company\": \"\", \"warehouse\": \"\", \"workflow\": \"purchase_order\"}",
   "source_doctype": "Farm Purchase Order",
   "status": "Active",
   "target_api": null,
@@ -53,11 +53,11 @@
   "docstatus": 0,
   "doctype": "Integration Configuration",
   "enabled": 0,
-  "execution_mode": "Manual",
+  "execution_mode": "Automatic",
   "field_mapping": [
    {
     "default_value": null,
-    "mandatory": 0,
+    "mandatory": 1,
     "source_field": "customer",
     "target_field": "customer",
     "transformation_rule": "None"
@@ -83,8 +83,8 @@
   "modified": "2026-12-15 18:54:35.099763",
   "name": "ICFG-0002",
   "naming_series": "ICFG-.####",
-  "notes": null,
-  "parameters": "{\"workflow\": \"sales_order\"}",
+  "notes": "Selling. Baris: sales_lines.crop -> items.item_code (Crop.erpnext_item), quantity -> qty, unit -> uom, unit_price -> rate, warehouse dari parameter.",
+  "parameters": "{\"company\": \"\", \"warehouse\": \"\", \"workflow\": \"sales_order\"}",
   "source_doctype": "Farm Sales Order",
   "status": "Active",
   "target_api": null,
@@ -103,7 +103,7 @@
   "field_mapping": [
    {
     "default_value": null,
-    "mandatory": 0,
+    "mandatory": 1,
     "source_field": "customer",
     "target_field": "customer",
     "transformation_rule": "None"
@@ -122,8 +122,8 @@
   "modified": "2026-12-15 18:54:35.143281",
   "name": "ICFG-0003",
   "naming_series": "ICFG-.####",
-  "notes": "Bila Sales Order sudah dibuat, invoice mengacu ke SO tersebut.",
-  "parameters": "{}",
+  "notes": "Accounting/AR. Bila Sales Order sudah dibuat, invoice mengambil item dari SO terkait (External Reference Mapping) dan menautkan balik ke Farm Sales Order.sales_invoice.",
+  "parameters": "{\"company\": \"\"}",
   "source_doctype": "Farm Sales Order",
   "status": "Active",
   "target_api": null,
@@ -138,7 +138,7 @@
   "docstatus": 0,
   "doctype": "Integration Configuration",
   "enabled": 0,
-  "execution_mode": "Manual",
+  "execution_mode": "Automatic",
   "field_mapping": [
    {
     "default_value": null,
@@ -154,8 +154,8 @@
   "modified": "2026-12-15 18:54:35.146972",
   "name": "ICFG-0004",
   "naming_series": "ICFG-.####",
-  "notes": "Isi parameters expense_account & credit_account sebelum mengaktifkan.",
-  "parameters": "{\"expense_account\": \"\", \"credit_account\": \"\", \"cost_center\": \"\"}",
+  "notes": "Accounting. Debit ke expense_account sebesar grand_total/amount, credit ke credit_account. Isi parameter akun sebelum mengaktifkan.",
+  "parameters": "{\"company\": \"\", \"expense_account\": \"\", \"credit_account\": \"\", \"cost_center\": \"\", \"voucher_type\": \"Journal Entry\"}",
   "source_doctype": "Farm Expense",
   "status": "Active",
   "target_api": null,
@@ -170,16 +170,24 @@
   "docstatus": 0,
   "doctype": "Integration Configuration",
   "enabled": 0,
-  "execution_mode": "Manual",
-  "field_mapping": [],
+  "execution_mode": "Automatic",
+  "field_mapping": [
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "transaction_date",
+    "target_field": "posting_date",
+    "transformation_rule": "None"
+   }
+  ],
   "integration_name": "Input Stock Record -> ERPNext Stock Entry",
   "integration_provider": "ERPNext",
   "last_sync": null,
   "modified": "2026-12-15 18:54:35.152565",
   "name": "ICFG-0005",
   "naming_series": "ICFG-.####",
-  "notes": "Aktifkan hanya bila stok ERPNext menjadi sumber kebenaran (hindari dobel stok).",
-  "parameters": "{\"warehouse\": \"\"}",
+  "notes": "Stock. In (Purchase/Transfer) -> Material Receipt, Out (Activity/Disposal) -> Material Issue. Baris: input_item -> item_code (Farm Input.erpnext_item), quantity -> qty, unit -> uom, warehouse parameter.",
+  "parameters": "{\"company\": \"\", \"warehouse\": \"\", \"stock_entry_type\": \"\"}",
   "source_doctype": "Input Stock Record",
   "status": "Active",
   "target_api": null,
@@ -195,19 +203,41 @@
   "doctype": "Integration Configuration",
   "enabled": 1,
   "execution_mode": "Manual",
-  "field_mapping": [],
+  "field_mapping": [
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "equipment_name",
+    "target_field": "asset_name",
+    "transformation_rule": "None"
+   },
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "purchase_date",
+    "target_field": "purchase_date",
+    "transformation_rule": "None"
+   },
+   {
+    "default_value": null,
+    "mandatory": 0,
+    "source_field": "purchase_value",
+    "target_field": "gross_purchase_amount",
+    "transformation_rule": "None"
+   }
+  ],
   "integration_name": "Farm Equipment -> ERPNext Asset",
   "integration_provider": "ERPNext",
   "last_sync": null,
   "modified": "2026-12-15 20:05:13.312308",
   "name": "ICFG-0006",
   "naming_series": "ICFG-.####",
-  "notes": "Isi parameters item_code (asset item) & location sebelum mengaktifkan.",
-  "parameters": "{\"item_code\": \"\", \"location\": \"\", \"asset_category\": \"\"}",
+  "notes": "Asset. item_code adalah Item bertipe fixed asset, location adalah Location ERPNext, asset_category opsional. Isi parameter sebelum mengaktifkan.",
+  "parameters": "{\"company\": \"\", \"item_code\": \"\", \"location\": \"\", \"asset_category\": \"\", \"available_for_use_date\": \"\"}",
   "source_doctype": "Farm Equipment",
   "status": "Error",
   "target_api": null,
   "target_doctype": "Asset",
-  "trigger_event": "On Submit"
+  "trigger_event": "Manual"
  }
 ]

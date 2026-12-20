@@ -298,8 +298,20 @@ frappe.ui.form.on("Activity Input", {
 });
 
 frappe.ui.form.on("Activity Equipment", {
-	usage_hours(frm) {
-		_pr_recalc_budget(frm);
+	equipment(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.equipment) return;
+		frappe.db.get_value("Farm Equipment", row.equipment, "usage_rate", (r) => {
+			if (!r) return;
+			frappe.model.set_value(cdt, cdn, "usage_rate", r.usage_rate || 0);
+			_pr_recalc_equipment_row(frm, cdt, cdn);
+		});
+	},
+	usage_hours(frm, cdt, cdn) {
+		_pr_recalc_equipment_row(frm, cdt, cdn);
+	},
+	usage_rate(frm, cdt, cdn) {
+		_pr_recalc_equipment_row(frm, cdt, cdn);
 	},
 	usage_cost(frm) {
 		_pr_recalc_budget(frm);
@@ -311,6 +323,13 @@ frappe.ui.form.on("Activity Equipment", {
 		_pr_recalc_budget(frm);
 	},
 });
+
+function _pr_recalc_equipment_row(frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
+	const usage_cost = (row.usage_hours || 0) * (row.usage_rate || 0);
+	frappe.model.set_value(cdt, cdn, "usage_cost", usage_cost);
+	_pr_recalc_budget(frm);
+}
 
 frappe.ui.form.on("Planting Record", {
 	setup(frm) {

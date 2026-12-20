@@ -153,6 +153,8 @@ class PlantingRecord(Document):
 
         equipment_cost = 0
         for row in self.get("equipment") or []:
+            if flt(row.usage_rate):
+                row.usage_cost = flt(row.usage_hours) * flt(row.usage_rate)
             equipment_cost += flt(row.usage_cost) + flt(row.fuel_cost)
 
         self.estimated_labor_cost = labor

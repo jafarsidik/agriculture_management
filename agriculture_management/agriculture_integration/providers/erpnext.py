@@ -11,18 +11,14 @@ from frappe.utils import flt, nowdate
 from ..mapping import apply_field_mapping, parse_json, safe_get, safe_password
 
 
-def _company(settings):
+def _company(settings=None):
     return (
-        safe_get(settings, "erpnext_default_company")
-        or frappe.defaults.get_default("company")
+        frappe.defaults.get_default("company")
         or frappe.db.get_single_value("Global Defaults", "default_company")
     )
 
 
 def _warehouse(settings, company):
-    configured = safe_get(settings, "erpnext_default_warehouse")
-    if configured:
-        return configured
     if company:
         return frappe.db.get_value("Warehouse", {"company": company, "is_group": 0}, "name")
     return None
@@ -72,10 +68,10 @@ def _maybe_submit(config, doc):
 
 def _create_purchase_order(config, doc, settings):
     params = parse_json(config.get("parameters"))
-    company = _company(settings)
+    company = params.get("company") or _company(settings)
     if not company:
         frappe.throw("ERPNext Default Company belum diatur (Agriculture Settings / Global Defaults).")
-    warehouse = _warehouse(settings, company)
+    warehouse = params.get("warehouse") or _warehouse(settings, company)
 
     po = frappe.new_doc("Purchase Order")
     po.company = company
@@ -106,10 +102,10 @@ def _create_purchase_order(config, doc, settings):
 
 def _create_material_request(config, doc, settings):
     params = parse_json(config.get("parameters"))
-    company = _company(settings)
+    company = params.get("company") or _company(settings)
     if not company:
         frappe.throw("ERPNext Default Company belum diatur (Agriculture Settings / Global Defaults).")
-    warehouse = _warehouse(settings, company)
+    warehouse = params.get("warehouse") or _warehouse(settings, company)
 
     mr = frappe.new_doc("Material Request")
     mr.company = company
@@ -140,10 +136,10 @@ def _create_material_request(config, doc, settings):
 
 def _create_sales_order(config, doc, settings):
     params = parse_json(config.get("parameters"))
-    company = _company(settings)
+    company = params.get("company") or _company(settings)
     if not company:
         frappe.throw("ERPNext Default Company belum diatur.")
-    warehouse = _warehouse(settings, company)
+    warehouse = params.get("warehouse") or _warehouse(settings, company)
 
     so = frappe.new_doc("Sales Order")
     so.company = company
@@ -187,7 +183,7 @@ def _linked_target(doc, target_doctype):
 
 def _create_sales_invoice(config, doc, settings):
     params = parse_json(config.get("parameters"))
-    company = _company(settings)
+    company = params.get("company") or _company(settings)
     if not company:
         frappe.throw("ERPNext Default Company belum diatur.")
 
@@ -237,7 +233,7 @@ def _create_sales_invoice(config, doc, settings):
 
 def _create_journal_entry(config, doc, settings):
     params = parse_json(config.get("parameters"))
-    company = _company(settings)
+    company = params.get("company") or _company(settings)
     expense_account = params.get("expense_account")
     credit_account = params.get("credit_account")
     if not company or not expense_account or not credit_account:
@@ -266,7 +262,7 @@ def _create_journal_entry(config, doc, settings):
 
 def _create_stock_entry(config, doc, settings):
     params = parse_json(config.get("parameters"))
-    company = _company(settings)
+    company = params.get("company") or _company(settings)
     warehouse = params.get("warehouse") or _warehouse(settings, company)
     if not company:
         frappe.throw("ERPNext Default Company belum diatur.")
@@ -299,7 +295,7 @@ def _create_stock_entry(config, doc, settings):
 
 def _create_asset(config, doc, settings):
     params = parse_json(config.get("parameters"))
-    company = _company(settings)
+    company = params.get("company") or _company(settings)
     item_code = params.get("item_code")
     location = params.get("location")
     if not company or not item_code or not location:
@@ -353,24 +349,7 @@ def execute(config, source_doc, settings):
 
 
 def test_connection(settings):
-    """Return (ok, message). Local = same-site ERPNext; else token REST ping."""
-    if (safe_get(settings, "erpnext_auth_method") or "Local") == "Local" or not safe_get(settings, "erpnext_site_url"):
-        if frappe.db.exists("DocType", "Purchase Order"):
-            return True, "Connected (Local)"
-        return False, "ERPNext tidak terpasang di site ini."
-    try:
-        import requests
-
-        url = safe_get(settings, "erpnext_site_url").rstrip("/") + "/api/method/frappe.auth.get_logged_user"
-        key = safe_password(settings, "erpnext_api_key")
-        secret = safe_password(settings, "erpnext_api_secret")
-        response = requests.get(
-            url,
-            headers={"Authorization": f"token {key}:{secret}"},
-            timeout=safe_get(settings, "integration_timeout") or 30,
-        )
-        if response.status_code == 200:
-            return True, "Connected"
-        return False, f"Failed: HTTP {response.status_code}"
-    except Exception as error:  # noqa: BLE001
-        return False, f"Failed: {error}"
+    """Integrasi ERPNext lokal (satu site). Tidak ada koneksi remote lagi."""
+    if frappe.db.exists("DocType", "Purchase Order"):
+        return True, "Connected (Local)"
+    return False, "ERPNext tidak terpasang di site ini."

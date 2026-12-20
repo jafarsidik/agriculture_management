@@ -6,7 +6,7 @@ import shutil
 from datetime import datetime, timezone
 
 import frappe
-from frappe.utils import add_days, cstr, now_datetime
+from frappe.utils import add_days, cstr, getdate, now_datetime
 
 OAUTH_CLIENT_APP = "Geotag DAS Mobile"
 TOKEN_TTL_DAYS = 30
@@ -164,32 +164,44 @@ def issue_bearer_token(user):
     return token
 
 
+def _assignment_rows(field_officer, active_only=True):
+    """Baris penugasan pada AG Field Officer (child table)."""
+    if not field_officer:
+        return []
+    doc = frappe.get_doc("AG Field Officer", field_officer)
+    today = getdate()
+    rows = []
+    for row in doc.get("assignments") or []:
+        if not row.farm:
+            continue
+        if active_only:
+            if (row.status or "Aktif") != "Aktif":
+                continue
+            if row.start_date and getdate(row.start_date) > today:
+                continue
+            if row.end_date and getdate(row.end_date) < today:
+                continue
+        rows.append(row)
+    return rows
+
+
 def active_farm_names(field_officer):
-    return frappe.get_all(
-        "Penugasan",
-        filters={"field_officer": field_officer, "status": "Berjalan"},
-        pluck="farm",
-    )
+    return list({row.farm for row in _assignment_rows(field_officer, active_only=True)})
 
 
 def current_assignment(field_officer):
-    rows = frappe.get_all(
-        "Penugasan",
-        filters={"field_officer": field_officer, "status": "Berjalan"},
-        fields=["farm", "wilayah", "periode", "creation"],
-        order_by="creation desc",
-        limit_page_length=1,
-    )
-    if rows:
-        return rows[0]
-    rows = frappe.get_all(
-        "Penugasan",
-        filters={"field_officer": field_officer},
-        fields=["farm", "wilayah", "periode", "creation"],
-        order_by="creation desc",
-        limit_page_length=1,
-    )
-    return rows[0] if rows else None
+    rows = _assignment_rows(field_officer, active_only=True)
+    if not rows:
+        return None
+    rows = sorted(rows, key=lambda row: (row.start_date or "", row.idx or 0), reverse=True)
+    row = rows[0]
+    return {
+        "farm": row.farm,
+        "wilayah": row.wilayah,
+        "start_date": row.start_date,
+        "end_date": row.end_date,
+        "status": row.status,
+    }
 
 
 def next_plant_kode(farm_plot):

@@ -168,7 +168,6 @@ class MobileTestBase(IntegrationTestCase):
 				"planting_method": "Transplanting",
 				"status": "Active",
 				"expected_harvest": "2026-06-01",
-				"seed_qty": 100,
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True, ignore_links=True)
 		cls.device = frappe.get_doc(
@@ -179,16 +178,11 @@ class MobileTestBase(IntegrationTestCase):
 				"status": "approved",
 			}
 		).insert(ignore_permissions=True, ignore_mandatory=True)
-		cls.penugasan = frappe.get_doc(
-			{
-				"doctype": "Penugasan",
-				"field_officer": cls.field_officer.name,
-				"farm": cls.farm.name,
-				"wilayah": "Barito Kuala",
-				"periode": "2026",
-				"status": "Berjalan",
-			}
-		).insert(ignore_permissions=True, ignore_mandatory=True)
+		cls.field_officer.append(
+			"assignments",
+			{"farm": cls.farm.name, "wilayah": "Barito Kuala", "status": "Aktif"},
+		)
+		cls.field_officer.save(ignore_permissions=True)
 
 
 	def setUp(self):
@@ -289,7 +283,7 @@ class TestGetBundle(MobileTestBase):
 		self.assertNotEqual(first, mobile.get_bundle()["bundle_version"])
 
 	def test_field_officer_without_assignment_is_rejected(self):
-		frappe.db.delete("Penugasan", {"field_officer": self.field_officer.name})
+		frappe.db.delete("AG Field Officer Assignment", {"parent": self.field_officer.name})
 		with self.assertRaises(frappe.ValidationError):
 			mobile.get_bundle()
 

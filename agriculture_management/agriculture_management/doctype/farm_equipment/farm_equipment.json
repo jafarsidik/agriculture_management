@@ -20,6 +20,7 @@
   "purchase_value",
   "current_value",
   "depreciation_yearly",
+  "usage_rate",
   "column_break_pnil",
   "fuel_type",
   "engine_cc",
@@ -159,6 +160,12 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "usage_rate",
+   "fieldtype": "Currency",
+   "label": "Biaya Pakai / Jam",
+   "description": "Dipakai untuk menghitung Usage Cost di Planting Record."
   }
  ],
  "grid_page_length": 50,

@@ -202,7 +202,7 @@
     <table>
       <thead><tr><th>Tahap</th><th>Di mana</th><th>Siapa</th></tr></thead>
       <tbody>
-        <tr><td>Tetapkan area kerja</td><td><code>Penugasan</code> (field_officer, farm, periode)</td><td>AG Officer / Manager</td></tr>
+        <tr><td>Tetapkan area kerja</td><td><code>AG Field Officer → Penugasan</code> (farm, wilayah, mulai/selesai, status)</td><td>AG Officer / Manager</td></tr>
         <tr><td>Rencanakan aktivitas</td><td><code>Planting Record</code> → tab <b>Aktivitas</b> (activity_type, worker, planned_date)</td><td>AG Officer / Manager</td></tr>
         <tr><td>Eksekusi / update</td><td><code>Planting Record</code> → status, tanggal realisasi, worker, catatan, lampiran</td><td>AG Field Officer</td></tr>
         <tr><td>Pemakaian aktual</td><td><code>Planting Record</code> → tabel Worker / Input / Equipment</td><td>AG Field Officer</td></tr>
@@ -265,8 +265,8 @@
       </tbody>
     </table>
     <p><b>WebGIS</b> dibuka dari item sidebar <b>WebGIS</b> (di grup <i>WebGIS &amp; Legal</i>, membuka tab
-      baru <code>/agriculture-management/webgis</code>). Sidebar Home berisi 14 section dua level;
-      label link berbahasa Inggris, nama DocType tetap (mis. <code>Penugasan</code>).</p>
+      baru <code>/agriculture-management/webgis</code>). Sidebar Home berisi 13 section dua level;
+      label link berbahasa Inggris, nama DocType tetap (mis. <code>Planting Record</code>).</p>
 
     <table>
       <thead><tr><th>Section</th><th>Link</th></tr></thead>
@@ -275,7 +275,7 @@
         <tr><td><b>Season &amp; Planting</b></td><td>Planting Record (termasuk Activity Plan) · Weather &amp; Advisory</td></tr>
         <tr><td><b>Production Planning</b></td><td>Production Plan · Yield Forecast · Harvest Schedule · Production Variance</td></tr>
         <tr><td><b>Agronomy</b></td><td>Crop Observation · Soil Test · Plant Health Assessment · Crop Nutrient Plan · Crop Treatment Plan</td></tr>
-        <tr><td><b>Field Team</b></td><td>AG Field Officer · AG Field Officer Assignment · Device</td></tr>
+        <tr><td><b>Field Team</b></td><td>AG Field Officer (termasuk tabel Penugasan) · Device</td></tr>
         <tr><td><b>Field Activities &amp; Labor</b></td><td>Planting Record (Aktivitas) · Labor Attendance</td></tr>
         <tr><td><b>Inputs &amp; Procurement</b></td><td>Farm Purchase Order · Input Stock Record · Input Stock Balance</td></tr>
         <tr><td><b>Equipment, Irrigation &amp; Pest</b></td><td>Equipment Maintenance · Irrigation Log · Pest and Disease Log</td></tr>
@@ -312,7 +312,7 @@
         <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>season_name, season_code, farm, season_type, start/end, status, budget, target_plants; tahun otomatis, progres dihitung di laporan</td></tr>
         <tr><td><b>Soil Type</b></td><td>Jenis tanah</td><td>soil_type_name, texture, pH, organic matter</td></tr>
         <tr><td><b>Farm Worker</b></td><td>Tenaga kerja</td><td>worker_name/code, employee (opsional untuk HRMS), worker_type, daily_wage_rate, assigned_farm, skill, status</td></tr>
-        <tr><td><b>Farm Equipment</b></td><td>Alat berat/mesin</td><td>equipment_name/code, category, purchase_value, status, fuel_type, total_usage_hours, maintenance_interval</td></tr>
+        <tr><td><b>Farm Equipment</b></td><td>Alat berat/mesin</td><td>equipment_name/code, category, purchase_value, usage_rate (biaya/jam), status, fuel_type, total_usage_hours, maintenance_interval</td></tr>
         <tr><td><b>Equipment Category</b></td><td>Kategori alat</td><td>equipment_category</td></tr>
         <tr><td><b>Farm Input</b></td><td>Bahan input (benih/pupuk/pestisida)</td><td>input_name/code, input_category, input_type, unit_price, default_uom, min_stock, erpnext_item</td></tr>
         <tr><td><b>Farm Input Category</b></td><td>Kategori input</td><td>category_name, input_type</td></tr>
@@ -340,7 +340,7 @@
     <p class="docs-meta">Plan · AG Officer / AG Manager</p>
     <ul>
       <li><b>Tab Tanam</b>: farm, plot (hanya yang <i>Available</i>), crop, season, tanggal tanam, luas, metode, kepadatan, status, estimasi &amp; aktual panen, catatan.</li>
-      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, estimasi hasil, <b>budget</b> (plafon), tabel <b>Worker</b> (jam &amp; upah), <b>Input</b> (bibit/pupuk/pestisida), dan <b>Equipment</b> (alat). Satuan, harga, dan jenis input terisi otomatis; total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
+      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, estimasi hasil, <b>budget</b> (plafon), tabel <b>Worker</b> (jam &amp; upah), <b>Input</b> (bibit/pupuk/pestisida), dan <b>Equipment</b> (alat). Satuan, harga, dan jenis input terisi otomatis; <b>Usage Cost = usage hours × biaya/jam</b> (bisa dikoreksi), total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
       <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase (Jenis Kegiatan, <b>Worker</b>, Tanggal Rencana, Status, Tanggal Realisasi, Catatan). Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. AG Field Officer memperbarui status/tanggal di sini — tidak ada DocType aktivitas terpisah.</li>
       <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari tabel <b>Input</b>, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO dan Farm Expense dibanding budget, serta ringkasan <b>hasil panen</b>.</li>
       <li>Saat submit: plot menjadi <b>Planted</b> dan status Planting Record <b>Active</b>; pembatalan mengembalikan plot ke <b>Available</b>.</li>
@@ -375,11 +375,11 @@
 
     <h2 id="lapangan">7. Pelaksanaan Lapangan</h2>
 
-    <h4>Field Team — AG Field Officer, AG Field Officer Assignment, Device</h4>
+    <h4>Field Team — AG Field Officer (dengan Penugasan) &amp; Device</h4>
     <p class="docs-meta">Do · Admin</p>
     <ul>
       <li><b>AG Field Officer</b>: profil field officer, otomatis dari <b>Employee</b> (nama, user, status). Tidak diisi manual.</li>
-      <li><b>AG Field Officer Assignment</b> (DocType <code>Penugasan</code>): penugasan field_officer ke farm/wilayah/periode; dipakai mobile untuk tahu kebun aktif.</li>
+      <li><b>Penugasan</b> sekarang berupa <b>child table di AG Field Officer</b>: farm, wilayah, tanggal mulai/selesai, status <b>Aktif/Nonaktif</b>. Mobile memakai baris berstatus Aktif untuk tahu kebun yang boleh diakses.</li>
       <li><b>Device</b>: perangkat per <b>user</b> (1 user boleh banyak); status approved/pending/blocked, <b>Perangkat Utama</b>, dan <b>Terakhir Online</b>.</li>
     </ul>
 
@@ -570,8 +570,8 @@
     </ul>
     <h4>Filter &amp; waktu</h4>
     <p>Cari Farm, pilih Farm, Status farm, Kondisi, Validasi, Crop, Provinsi, Lokasi, serta <b>rentang tanggal</b> (aktivitas/panen/tanam). Scope Farm/Provinsi/Lokasi berlaku ke semua layer ber-farm.</p>
-    <h4>Penugasan dari peta</h4>
-    <p>Pilih <b>Farm</b> → <b>Buat Penugasan</b>: pilih field_officer, wilayah, periode; tersimpan sebagai dokumen <code>Penugasan</code>.</p>
+    <h4>Penugasan</h4>
+    <p>Buka <b>AG Field Officer</b> → tabel <b>Penugasan</b>: tambahkan farm, wilayah, tanggal mulai/selesai, dan status. Tidak ada menu terpisah; cukup satu form.</p>
     <h4>Analitik (choropleth)</h4>
     <p>Pilih metrik <b>hasil panen</b>, <b>biaya per ha</b>, atau <b>progres tanaman</b> → batas plot diwarnai gradasi beserta legenda.</p>
     <h4>Geofence field_officer</h4>
@@ -591,7 +591,7 @@
     <h4>Export Job</h4>
     <p>Ekspor geospasial (Shapefile/File GDB/GeoPDF) per kebun + periode; status &amp; unduhan.</p>
     <h4>Lapangan</h4>
-    <p><b>AG Field Officer</b>, <b>Device</b> (approval perangkat), <b>Penugasan</b> (AG Field Officer Assignment), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
+    <p><b>AG Field Officer</b> (termasuk tabel Penugasan), <b>Device</b> (approval perangkat), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
 
     <h2 id="mobile">12. Aplikasi Mobile</h2>
     <div class="docs-callout warn"><b>Status</b> Pengembangan app mobile <b>dijeda</b>. Fokus saat ini:
@@ -692,31 +692,54 @@
       </tbody>
     </table>
     <p>Execution mode per rule: <b>Manual</b> (tombol), <b>Automatic</b> (on submit), <b>Approval Required</b>,
-      atau <b>Scheduled</b>. Koneksi ERPNext: <b>Local</b> (satu site) atau <b>API Key</b>; GreenCore:
-      Local / API Key / Token. Target dibuat <b>Draft</b> kecuali rule <code>auto_submit</code> tanpa approval.</p>
+      atau <b>Scheduled</b>. <b>ERPNext lokal (satu site)</b> — tidak ada section koneksi ERPNext di
+      Agriculture Settings; semua parameter ada di rule. Target dibuat <b>Draft</b> kecuali rule
+      <code>auto_submit</code> tanpa approval.</p>
 
-    <h3>Handler ERPNext yang didukung</h3>
+    <h3>Mapping ERPNext lengkap</h3>
     <table>
-      <thead><tr><th>Source</th><th>Target</th><th>Parameters</th></tr></thead>
+      <thead><tr><th>Alur</th><th>Source → Target</th><th>Field header</th><th>Item / baris</th><th>Parameters</th></tr></thead>
       <tbody>
-        <tr><td>Farm Purchase Order</td><td>Purchase Order / Material Request</td><td><code>workflow</code>, <code>create_po_too</code></td></tr>
-        <tr><td>Farm Sales Order</td><td>Sales Order</td><td>—</td></tr>
-        <tr><td>Farm Sales Order</td><td>Sales Invoice</td><td>— (mengacu ke Sales Order bila ada)</td></tr>
-        <tr><td>Farm Expense</td><td>Journal Entry</td><td><code>expense_account</code>, <code>credit_account</code>, <code>cost_center?</code></td></tr>
-        <tr><td>Input Stock Record</td><td>Stock Entry</td><td><code>warehouse</code>, <code>stock_entry_type?</code></td></tr>
-        <tr><td>Farm Equipment</td><td>Asset</td><td><code>item_code</code>, <code>location</code>, <code>asset_category?</code></td></tr>
+        <tr><td><b>Buying</b></td><td><code>Farm Purchase Order</code> → <code>Purchase Order</code></td>
+          <td>supplier, order_date→transaction_date, expected_delivery→schedule_date</td>
+          <td>po_lines.input_item→items.item_code (<code>Farm Input.erpnext_item</code>), quantity→qty, unit→uom, unit_price→rate</td>
+          <td>company, warehouse, workflow</td></tr>
+        <tr><td><b>Selling</b></td><td><code>Farm Sales Order</code> → <code>Sales Order</code></td>
+          <td>customer, order_date→transaction_date, delivery_date→delivery_date</td>
+          <td>sales_lines.crop→items.item_code (<code>Crop.erpnext_item</code>), quantity→qty, unit→uom, unit_price→rate</td>
+          <td>company, warehouse, workflow</td></tr>
+        <tr><td><b>Selling / AR</b></td><td><code>Farm Sales Order</code> → <code>Sales Invoice</code></td>
+          <td>customer, order_date→posting_date</td>
+          <td>item dari Sales Order terkait, atau sales_lines</td>
+          <td>company</td></tr>
+        <tr><td><b>Accounting</b></td><td><code>Farm Expense</code> → <code>Journal Entry</code></td>
+          <td>expense_date→posting_date</td>
+          <td>grand_total/amount → debit</td>
+          <td>company, expense_account, credit_account, cost_center, voucher_type</td></tr>
+        <tr><td><b>Stock</b></td><td><code>Input Stock Record</code> → <code>Stock Entry</code></td>
+          <td>transaction_date→posting_date</td>
+          <td>input_item→item_code (<code>Farm Input.erpnext_item</code>), quantity→qty, unit→uom</td>
+          <td>company, warehouse, stock_entry_type</td></tr>
+        <tr><td><b>Asset</b></td><td><code>Farm Equipment</code> → <code>Asset</code></td>
+          <td>equipment_name→asset_name, purchase_date→purchase_date, purchase_value→gross_purchase_amount</td>
+          <td>—</td>
+          <td>company, item_code (fixed asset), location, asset_category, available_for_use_date</td></tr>
       </tbody>
     </table>
-    <p>Mapping baris: <b>PO → <code>Farm Input.erpnext_item</code></b>, <b>Sales → <code>Crop.erpnext_item</code></b>.
+    <p><b>Master data mapping:</b> <code>Farm Input.erpnext_item → Item</code>,
+      <code>Crop.erpnext_item → Item</code>, Supplier/Customer langsung ke master ERPNext.
       UOM otomatis fallback. Satu sumber boleh punya beberapa rule (mis. Sales Order lalu Sales Invoice).</p>
 
-    <h3>Contoh: Farm Purchase Order → Purchase Order</h3>
+    <h3>Mengaktifkan integrasi</h3>
     <ol class="docs-steps">
-      <li>Aktifkan <code>enable_integrations</code>, set <code>integration_mode</code> = Automatic (atau Hybrid), isi Default Company/Warehouse ERPNext.</li>
-      <li>Aktifkan <code>enable_erpnext_integration</code>, klik <b>Test ERPNext</b>.</li>
-      <li>Buat <b>Integration Configuration</b>: provider <code>ERPNext</code>, source <code>Farm Purchase Order</code>, target <code>Purchase Order</code>, <code>parameters = {"workflow":"purchase_order"}</code>.</li>
-      <li>Isi <code>erpnext_item</code> pada setiap <b>Farm Input</b> yang dipakai.</li>
-      <li>Jalankan: <b>Integration Dashboard → Sync Now</b>, atau submit dokumen (bila Automatic).</li>
+      <li>Aktifkan <code>enable_integrations</code> dan set <code>integration_mode</code> = Automatic/Hybrid
+        (saklar umum; tidak ada setting koneksi ERPNext lagi).</li>
+      <li>Buka <b>Integration Configuration</b> → pilih rule → isi <code>parameters</code>
+        (company, warehouse, akun, asset item/location).</li>
+      <li>Isi <code>Farm Input.erpnext_item</code> dan <code>Crop.erpnext_item</code>.</li>
+      <li>Set <code>enabled = 1</code>. Rule utama sudah <b>On Submit / Automatic</b>.</li>
+      <li>Uji satu dokumen; cek <b>Integration Dashboard</b> / <b>Integration Log</b>.
+        Setelah semua benar, <code>bench --site &lt;site&gt; export-fixtures</code> untuk menyimpan acuan mapping.</li>
     </ol>
 
     <h3>Prinsip &amp; operasional</h3>
@@ -736,7 +759,8 @@
       <li><b>Master referensi</b> lewat fixtures (Crop Category, Soil Type, Farm Activity Type, Farm Input Category, Harvest Grade, Equipment Category).</li>
       <li><b>Employee</b> (isi User ID) + centang <b>AG Field Officer</b> untuk staf lapangan; beri <b>AG Manager</b> ke owner/manajer.</li>
       <li><b>Master inti</b>: Farm → Farm Plot → Crop → Crop Season → Farm Input → Farm Worker → Farm Equipment. Import lewat <b>Data Import</b> dengan urutan ini.</li>
-      <li><b>ERPNext</b>: Settings mode Local → Test ERPNext → isi company/warehouse, akun Journal Entry, <code>erpnext_item</code>, lalu aktifkan rule.</li>
+      <li><b>ERPNext</b>: local (satu site) → isi parameter company/warehouse/akun di masing-masing rule,
+        isi <code>erpnext_item</code>, lalu aktifkan rule.</li>
       <li><b>Uji 1 dokumen</b> tiap rule, cek Integration Dashboard sebelum mengaktifkan Automatic.</li>
     </ol>
     <p>Panduan lengkap + template kolom CSV: <code>agriculture_management/docs/golive/README.md</code>.
@@ -815,7 +839,7 @@
       <thead><tr><th>Grup</th><th>Isi</th></tr></thead>
       <tbody>
         <tr><td><b>Umum</b></td><td><code>default_farm</code>, <code>default_yield_unit</code>, <code>low_stock_pct</code>, <code>enable_weather</code>, <code>enable_soil_test</code></td></tr>
-        <tr><td><b>Integrasi</b></td><td><code>enable_integrations</code>, <code>integration_mode</code>, ERPNext (url/auth/company/warehouse), GreenCore (url/api key)</td></tr>
+        <tr><td><b>Integrasi</b></td><td><code>enable_integrations</code>, <code>integration_mode</code>; parameter ERPNext ada di masing-masing <code>Integration Configuration</code>; GreenCore (url/api key)</td></tr>
         <tr><td><b>Cuaca</b></td><td><code>weather_provider</code> (Open-Meteo default, OpenWeather + API key), di-proxy &amp; di-cache di server</td></tr>
         <tr><td><b>Diagnosa</b></td><td><code>diagnosis_provider</code>, endpoint + API key (disimpan di server)</td></tr>
       </tbody>

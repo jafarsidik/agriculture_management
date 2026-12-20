@@ -53,7 +53,9 @@
    "fieldname": "planting_record",
    "fieldtype": "Link",
    "label": "Planting Record",
-   "options": "Planting Record"
+   "options": "Planting Record",
+   "reqd": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "column_break_status",

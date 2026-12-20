@@ -8,7 +8,6 @@ KEPT_DOCTYPES = [
 	"Waypoint",
 	"Device",
 	"AG Field Officer",
-	"Penugasan",
 	"Titik Track",
 	"Share WebGIS",
 	"Export Job",

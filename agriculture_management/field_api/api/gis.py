@@ -774,15 +774,15 @@ def get_geofence_alerts():
     for field_officer in rows("AG Field Officer", ["name", "nama", "status"], order_by="name asc"):
         if field_officer.get("status") != "Aktif":
             continue
-        farm_names = [
-            item.get("farm")
-            for item in rows(
-                "Penugasan",
-                ["farm"],
-                filters={"field_officer": field_officer.get("name"), "status": "Berjalan"},
-            )
-            if item.get("farm")
-        ]
+        farm_names = frappe.get_all(
+            "AG Field Officer Assignment",
+            filters={
+                "parent": field_officer.get("name"),
+                "parenttype": "AG Field Officer",
+                "status": "Aktif",
+            },
+            pluck="farm",
+        )
         if not farm_names:
             continue
         track = _last_track(field_officer.get("name"))

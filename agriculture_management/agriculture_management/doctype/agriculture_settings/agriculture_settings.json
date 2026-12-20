@@ -25,7 +25,6 @@
   "section_integration",
   "enable_integrations",
   "integration_mode",
-  "default_sync_behavior",
   "col_integration",
   "enable_integration_logging",
   "enable_auto_retry",
@@ -34,17 +33,6 @@
   "integration_timeout",
   "notify_on_failure",
   "integration_notification_users",
-  "section_erpnext",
-  "enable_erpnext_integration",
-  "erpnext_site_url",
-  "erpnext_auth_method",
-  "erpnext_api_key",
-  "erpnext_api_secret",
-  "col_erpnext",
-  "erpnext_default_company",
-  "erpnext_default_warehouse",
-  "erpnext_connection_status",
-  "erpnext_last_test",
   "section_greencore",
   "enable_greencore_integration",
   "greencore_base_url",
@@ -176,13 +164,6 @@
    "default": "Manual"
   },
   {
-   "fieldname": "default_sync_behavior",
-   "fieldtype": "Select",
-   "label": "Default Sync Behavior",
-   "options": "\nManual\nOn Submit\nScheduled",
-   "default": "On Submit"
-  },
-  {
    "fieldname": "col_integration",
    "fieldtype": "Column Break"
   },
@@ -226,69 +207,6 @@
    "fieldname": "integration_notification_users",
    "fieldtype": "Small Text",
    "label": "Notify Users (comma separated)"
-  },
-  {
-   "fieldname": "section_erpnext",
-   "fieldtype": "Section Break",
-   "label": "ERPNext Integration"
-  },
-  {
-   "fieldname": "enable_erpnext_integration",
-   "fieldtype": "Check",
-   "label": "Enable ERPNext Integration",
-   "default": "0"
-  },
-  {
-   "fieldname": "erpnext_site_url",
-   "fieldtype": "Data",
-   "label": "ERPNext Site URL",
-   "description": "Kosongkan bila ERPNext ada di site yang sama (mode Local)."
-  },
-  {
-   "fieldname": "erpnext_auth_method",
-   "fieldtype": "Select",
-   "label": "Auth Method",
-   "options": "\nLocal\nAPI Key",
-   "default": "Local",
-   "description": "ERPNext harus terpasang di site yang sama (pilih Local) karena Employee dipakai untuk data karyawan; API Key hanya untuk mode remote."
-  },
-  {
-   "fieldname": "erpnext_api_key",
-   "fieldtype": "Password",
-   "label": "ERPNext API Key"
-  },
-  {
-   "fieldname": "erpnext_api_secret",
-   "fieldtype": "Password",
-   "label": "ERPNext API Secret"
-  },
-  {
-   "fieldname": "col_erpnext",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "erpnext_default_company",
-   "fieldtype": "Link",
-   "label": "Default Company",
-   "options": "Company"
-  },
-  {
-   "fieldname": "erpnext_default_warehouse",
-   "fieldtype": "Link",
-   "label": "Default Warehouse",
-   "options": "Warehouse"
-  },
-  {
-   "fieldname": "erpnext_connection_status",
-   "fieldtype": "Data",
-   "label": "Connection Status",
-   "read_only": 1
-  },
-  {
-   "fieldname": "erpnext_last_test",
-   "fieldtype": "Datetime",
-   "label": "Last Connection Test",
-   "read_only": 1
   },
   {
    "fieldname": "section_greencore",
@@ -346,7 +264,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-04-22 16:53:54.512881",
+ "modified": "2026-12-20 16:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Settings",

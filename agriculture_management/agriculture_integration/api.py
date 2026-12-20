@@ -27,10 +27,7 @@ def test_connection(provider):
     frappe.only_for(("System Manager", "AG Manager"))
     settings = frappe.get_single(SETTINGS)
     ok, message = providers.get(provider).test_connection(settings)
-    if provider == "ERPNext":
-        _set_if_present(settings, "erpnext_connection_status", message)
-        _set_if_present(settings, "erpnext_last_test", now_datetime())
-    else:
+    if provider != "ERPNext":
         _set_if_present(settings, "greencore_connection_status", message)
         _set_if_present(settings, "greencore_last_test", now_datetime())
     return {"ok": ok, "message": message}
@@ -67,9 +64,9 @@ def get_dashboard():
         "enable_integrations": bool(safe_get(settings, "enable_integrations")),
         "integration_mode": safe_get(settings, "integration_mode"),
         "erpnext": {
-            "enabled": bool(safe_get(settings, "enable_erpnext_integration")),
-            "status": safe_get(settings, "erpnext_connection_status") or "Belum diuji",
-            "last_test": safe_get(settings, "erpnext_last_test"),
+            "enabled": bool(frappe.db.exists("DocType", "Purchase Order")),
+            "status": "Local" if frappe.db.exists("DocType", "Purchase Order") else "Tidak terpasang",
+            "last_test": None,
         },
         "greencore": {
             "enabled": bool(safe_get(settings, "enable_greencore_integration")),

@@ -449,6 +449,7 @@ def run():
 				"purchase_date": "2024-01-01",
 				"purchase_value": 150000000,
 				"current_value": 120000000,
+				"usage_rate": 50000,
 				"status": "Available",
 				"assigned_farm": farm.name,
 				"fuel_type": "Diesel",
@@ -538,6 +539,7 @@ def run():
 				{
 					"equipment": equip.name,
 					"usage_hours": 12,
+					"usage_rate": 50000,
 					"fuel_used": 20,
 					"fuel_cost": 300000,
 					"usage_cost": 600000,
@@ -815,16 +817,11 @@ def run():
 				"status": "approved",
 			}
 		)
-		ins(
-			{
-				"doctype": "Penugasan",
-				"field_officer": field_officer.name,
-				"farm": farm.name,
-				"wilayah": region,
-				"periode": "2026",
-				"status": "Berjalan",
-			}
+		field_officer.append(
+			"assignments",
+			{"farm": farm.name, "wilayah": region, "status": "Aktif"},
 		)
+		field_officer.save(ignore_permissions=True)
 		for i in range(3):
 			ins(
 				{
