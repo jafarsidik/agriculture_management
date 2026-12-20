@@ -22,17 +22,9 @@
   "low_stock_pct",
   "auto_close_season",
   "notif_email",
-  "section_integration",
-  "enable_integrations",
-  "integration_mode",
-  "col_integration",
-  "enable_integration_logging",
-  "enable_auto_retry",
-  "max_retry_attempts",
-  "retry_interval",
-  "integration_timeout",
-  "notify_on_failure",
-  "integration_notification_users",
+  "section_integrations",
+  "enable_erpnext_integration",
+  "enable_hrms_integration",
   "section_greencore",
   "enable_greencore_integration",
   "greencore_base_url",
@@ -146,69 +138,6 @@
    "description": "Disimpan di server, tidak dikirim ke aplikasi."
   },
   {
-   "fieldname": "section_integration",
-   "fieldtype": "Section Break",
-   "label": "Integration & Automation"
-  },
-  {
-   "fieldname": "enable_integrations",
-   "fieldtype": "Check",
-   "label": "Enable Integrations",
-   "default": "1"
-  },
-  {
-   "fieldname": "integration_mode",
-   "fieldtype": "Select",
-   "label": "Integration Mode",
-   "options": "\nDisabled\nManual\nAutomatic\nHybrid",
-   "default": "Manual"
-  },
-  {
-   "fieldname": "col_integration",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "enable_integration_logging",
-   "fieldtype": "Check",
-   "label": "Enable Integration Logging",
-   "default": "1"
-  },
-  {
-   "fieldname": "enable_auto_retry",
-   "fieldtype": "Check",
-   "label": "Enable Auto Retry",
-   "default": "1"
-  },
-  {
-   "fieldname": "max_retry_attempts",
-   "fieldtype": "Int",
-   "label": "Max Retry Attempts",
-   "default": "3"
-  },
-  {
-   "fieldname": "retry_interval",
-   "fieldtype": "Int",
-   "label": "Retry Interval (minutes)",
-   "default": "15"
-  },
-  {
-   "fieldname": "integration_timeout",
-   "fieldtype": "Int",
-   "label": "Integration Timeout (seconds)",
-   "default": "30"
-  },
-  {
-   "fieldname": "notify_on_failure",
-   "fieldtype": "Check",
-   "label": "Notify on Failure",
-   "default": "0"
-  },
-  {
-   "fieldname": "integration_notification_users",
-   "fieldtype": "Small Text",
-   "label": "Notify Users (comma separated)"
-  },
-  {
    "fieldname": "section_greencore",
    "fieldtype": "Section Break",
    "label": "GreenCore Integration"
@@ -258,13 +187,32 @@
    "fieldtype": "Password",
    "label": "GreenCore API Secret",
    "description": "Dipakai untuk mode Token (Authorization: token key:secret)."
+  },
+  {
+   "fieldname": "section_integrations",
+   "fieldtype": "Section Break",
+   "label": "Integrations"
+  },
+  {
+   "fieldname": "enable_erpnext_integration",
+   "fieldtype": "Check",
+   "label": "Enable Integrations ERPNext",
+   "default": "0",
+   "description": "Aktifkan pembuatan dokumen ERPNext otomatis saat dokumen Agriculture di-submit."
+  },
+  {
+   "fieldname": "enable_hrms_integration",
+   "fieldtype": "Check",
+   "label": "Enable Integrations HRMS",
+   "default": "1",
+   "description": "Aktifkan sinkronisasi Employee HRMS ke AG Field Officer."
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-20 16:00:00",
+ "modified": "2026-12-20 17:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Settings",

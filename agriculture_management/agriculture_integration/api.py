@@ -61,10 +61,10 @@ def get_dashboard():
         limit_page_length=5,
     )
     return {
-        "enable_integrations": bool(safe_get(settings, "enable_integrations")),
-        "integration_mode": safe_get(settings, "integration_mode"),
+        "enable_erpnext_integration": bool(safe_get(settings, "enable_erpnext_integration")),
+        "enable_hrms_integration": bool(safe_get(settings, "enable_hrms_integration")),
         "erpnext": {
-            "enabled": bool(frappe.db.exists("DocType", "Purchase Order")),
+            "enabled": bool(safe_get(settings, "enable_erpnext_integration")),
             "status": "Local" if frappe.db.exists("DocType", "Purchase Order") else "Tidak terpasang",
             "last_test": None,
         },

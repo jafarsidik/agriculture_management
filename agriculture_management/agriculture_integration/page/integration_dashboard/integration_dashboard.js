@@ -26,8 +26,8 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
 
     $body.html(
       `<div style="margin-bottom:8px">` +
-        `<b>${__("Integrations")}:</b> ${d.enable_integrations ? "Aktif" : "Nonaktif"} · ` +
-        `${__("Mode")}: ${esc(d.integration_mode)}</div>` +
+        `<b>${__("Integrations")}:</b> ERPNext ${d.enable_erpnext_integration ? "ON" : "OFF"} · ` +
+        `HRMS ${d.enable_hrms_integration ? "ON" : "OFF"}</div>` +
         card("ERPNext", `${d.erpnext.enabled ? "ON" : "OFF"} · ${d.erpnext.status}`, d.erpnext.enabled ? "#1b6b3a" : "#b3261e") +
         card("GreenCore", `${d.greencore.enabled ? "ON" : "OFF"} · ${d.greencore.status}`, d.greencore.enabled ? "#1b6b3a" : "#b3261e") +
         card("Rules (enabled/total)", `${d.configurations.enabled}/${d.configurations.total}`) +

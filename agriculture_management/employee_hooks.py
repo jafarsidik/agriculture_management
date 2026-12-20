@@ -12,7 +12,19 @@ import frappe
 from frappe.utils import cstr
 
 
+def _hrms_integration_enabled():
+	try:
+		settings = frappe.get_single("Agriculture Settings")
+		if settings.meta.has_field("enable_hrms_integration"):
+			return bool(settings.get("enable_hrms_integration"))
+	except Exception:
+		pass
+	return True
+
+
 def sync_field_officer(doc, method=None):
+	if not _hrms_integration_enabled():
+		return
 	user = cstr(doc.get("user_id")).strip()
 	is_field_officer = bool(doc.get("ag_field_officer"))
 	field_officer = frappe.db.get_value("AG Field Officer", {"employee": doc.name}, "name")

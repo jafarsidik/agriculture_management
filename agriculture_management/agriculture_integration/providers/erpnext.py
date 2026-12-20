@@ -234,11 +234,20 @@ def _create_sales_invoice(config, doc, settings):
 def _create_journal_entry(config, doc, settings):
     params = parse_json(config.get("parameters"))
     company = params.get("company") or _company(settings)
-    expense_account = params.get("expense_account")
-    credit_account = params.get("credit_account")
+    expense_account = params.get("expense_account") or frappe.db.get_value(
+        "Company", company, "default_expense_account"
+    )
+    credit_account = (
+        params.get("credit_account")
+        or frappe.db.get_value("Company", company, "default_payable_account")
+        or frappe.db.get_value("Company", company, "default_bank_account")
+    )
     if not company or not expense_account or not credit_account:
-        frappe.throw("Set Default Company + parameters expense_account & credit_account untuk Journal Entry.")
+        frappe.throw(
+            "Company/default expense account/default payable account belum tersedia untuk Journal Entry."
+        )
     amount = flt(doc.get("grand_total") or doc.get("amount"))
+    cost_center = params.get("cost_center") or frappe.db.get_value("Company", company, "cost_center")
 
     je = frappe.new_doc("Journal Entry")
     je.voucher_type = params.get("voucher_type") or "Journal Entry"
@@ -250,7 +259,7 @@ def _create_journal_entry(config, doc, settings):
         {
             "account": expense_account,
             "debit_in_account_currency": amount,
-            "cost_center": params.get("cost_center"),
+            "cost_center": cost_center,
         },
     )
     je.append("accounts", {"account": credit_account, "credit_in_account_currency": amount})
@@ -296,10 +305,13 @@ def _create_stock_entry(config, doc, settings):
 def _create_asset(config, doc, settings):
     params = parse_json(config.get("parameters"))
     company = params.get("company") or _company(settings)
-    item_code = params.get("item_code")
-    location = params.get("location")
+    item_code = params.get("item_code") or doc.get("erpnext_asset_item")
+    location = params.get("location") or doc.get("erpnext_location")
+    asset_category = params.get("asset_category") or doc.get("erpnext_asset_category")
     if not company or not item_code or not location:
-        frappe.throw("Set Default Company + parameters item_code (asset item) & location untuk Asset.")
+        frappe.throw(
+            "Set Company + ERPNext Asset Item/Location pada Farm Equipment (atau parameter rule)."
+        )
 
     asset = frappe.new_doc("Asset")
     asset.company = company
@@ -309,8 +321,8 @@ def _create_asset(config, doc, settings):
     asset.purchase_date = doc.get("purchase_date") or nowdate()
     asset.available_for_use_date = params.get("available_for_use_date") or asset.purchase_date
     asset.gross_purchase_amount = flt(doc.get("purchase_value"))
-    if params.get("asset_category"):
-        asset.asset_category = params.get("asset_category")
+    if asset_category:
+        asset.asset_category = asset_category
     asset.flags.ignore_permissions = True
     asset.insert(ignore_permissions=True)
     _maybe_submit(config, asset)

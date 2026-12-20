@@ -652,10 +652,10 @@
     <!-- ===================== D · INTEGRASI / ADMIN ===================== -->
 
     <h2 id="integrasi">13. Integrasi ERPNext &amp; GreenCore</h2>
-    <p>Integrasi bersifat <b>konfigurasi</b>, bukan kode: semua diatur di <b>Agriculture Settings →
-      Integration &amp; Automation</b> dan dokumen <b>Integration Configuration</b>. Prinsipnya
-      <b>non-blocking</b> (submit tidak menunggu API), <b>idempoten</b>, <b>retry</b>, dan
-      <b>tercatat</b>.</p>
+    <p>Integrasi ERPNext diaktifkan cukup dengan <b>centang “Enable Integrations ERPNext”</b> di
+      Agriculture Settings. Mapping sudah disiapkan otomatis oleh app (tidak perlu membuat
+      Integration Configuration). Prinsipnya <b>non-blocking</b>, <b>idempoten</b>, <b>retry</b>,
+      dan <b>tercatat</b> di Integration Log/Queue.</p>
 
     <figure class="docs-diagram">
       <svg viewBox="0 0 760 150" role="img" aria-label="Alur data Agriculture ke ERPNext dan GreenCore">
@@ -680,20 +680,20 @@
       <figcaption>Dokumen Agriculture dipetakan ke ERPNext/GreenCore lewat rule; arah bisa push dan pull.</figcaption>
     </figure>
 
-    <h3>DocType &amp; mode</h3>
+    <h3>Di balik layar</h3>
     <table>
-      <thead><tr><th>DocType</th><th>Peran</th></tr></thead>
+      <thead><tr><th>Komponen</th><th>Peran</th></tr></thead>
       <tbody>
-        <tr><td><code>Integration Configuration</code></td><td>1 rule: provider, source/target, trigger, execution mode, mapping, params</td></tr>
-        <tr><td><code>Integration Field Mapping</code></td><td>child: <code>source_field → target_field</code>, transform, mandatory, default</td></tr>
-        <tr><td><code>Integration Log</code></td><td>riwayat eksekusi (status, error, correlation_id)</td></tr>
-        <tr><td><code>Integration Queue</code></td><td>antrean async + <code>idempotency_key</code> + retry</td></tr>
-        <tr><td><code>External Reference Mapping</code></td><td>relasi source↔target (cegah dobel)</td></tr>
+        <tr><td><b>Enable Integrations ERPNext</b></td><td>Saklar utama di Agriculture Settings.</td></tr>
+        <tr><td><b>Integration Configuration</b></td><td>Rule internal yang sudah disiapkan app (tidak perlu diubah user).</td></tr>
+        <tr><td><b>Integration Log</b></td><td>Riwayat eksekusi (status, error, correlation_id).</td></tr>
+        <tr><td><b>Integration Queue</b></td><td>Antrean async + <code>idempotency_key</code> + retry.</td></tr>
+        <tr><td><b>External Reference Mapping</b></td><td>Relasi source↔target (cegah dobel).</td></tr>
       </tbody>
     </table>
-    <p>Execution mode per rule: <b>Manual</b> (tombol), <b>Automatic</b> (on submit), <b>Approval Required</b>,
-      atau <b>Scheduled</b>. <b>ERPNext lokal (satu site)</b> — tidak ada section koneksi ERPNext di
-      Agriculture Settings; semua parameter ada di rule. Target dibuat <b>Draft</b> kecuali rule
+    <p>Rule utama berjalan <b>otomatis setelah submit</b>. <b>ERPNext lokal (satu site)</b> — tidak ada
+      section koneksi ERPNext di Agriculture Settings; parameter diambil dari Company/default ERPNext
+      (company, warehouse, akun, cost center). Target dibuat <b>Draft</b> kecuali rule
       <code>auto_submit</code> tanpa approval.</p>
 
     <h3>Mapping ERPNext lengkap</h3>
@@ -732,12 +732,11 @@
 
     <h3>Mengaktifkan integrasi</h3>
     <ol class="docs-steps">
-      <li>Aktifkan <code>enable_integrations</code> dan set <code>integration_mode</code> = Automatic/Hybrid
-        (saklar umum; tidak ada setting koneksi ERPNext lagi).</li>
-      <li>Buka <b>Integration Configuration</b> → pilih rule → isi <code>parameters</code>
-        (company, warehouse, akun, asset item/location).</li>
+      <li>Buka <b>Agriculture Settings</b> → centang <b>Enable Integrations ERPNext</b> → Simpan.</li>
+      <li>Pastikan Company, Default Warehouse, dan akun default Company sudah diisi di ERPNext.</li>
       <li>Isi <code>Farm Input.erpnext_item</code> dan <code>Crop.erpnext_item</code>.</li>
-      <li>Set <code>enabled = 1</code>. Rule utama sudah <b>On Submit / Automatic</b>.</li>
+      <li>Untuk Asset: isi <b>ERPNext Asset Item</b>, <b>ERPNext Location</b>, dan (opsional)
+        <b>ERPNext Asset Category</b> di Farm Equipment.</li>
       <li>Uji satu dokumen; cek <b>Integration Dashboard</b> / <b>Integration Log</b>.
         Setelah semua benar, <code>bench --site &lt;site&gt; export-fixtures</code> untuk menyimpan acuan mapping.</li>
     </ol>
@@ -839,7 +838,7 @@
       <thead><tr><th>Grup</th><th>Isi</th></tr></thead>
       <tbody>
         <tr><td><b>Umum</b></td><td><code>default_farm</code>, <code>default_yield_unit</code>, <code>low_stock_pct</code>, <code>enable_weather</code>, <code>enable_soil_test</code></td></tr>
-        <tr><td><b>Integrasi</b></td><td><code>enable_integrations</code>, <code>integration_mode</code>; parameter ERPNext ada di masing-masing <code>Integration Configuration</code>; GreenCore (url/api key)</td></tr>
+        <tr><td><b>Integrasi</b></td><td><code>enable_erpnext_integration</code>, <code>enable_hrms_integration</code>; parameter ERPNext diambil dari Company/default; GreenCore (url/api key)</td></tr>
         <tr><td><b>Cuaca</b></td><td><code>weather_provider</code> (Open-Meteo default, OpenWeather + API key), di-proxy &amp; di-cache di server</td></tr>
         <tr><td><b>Diagnosa</b></td><td><code>diagnosis_provider</code>, endpoint + API key (disimpan di server)</td></tr>
       </tbody>
@@ -881,7 +880,7 @@
     <ul>
       <li><b>Kenapa laporan kosong?</b> Cek filter dan <b>Include Draft</b> (aktif default).</li>
       <li><b>Kenapa perangkat field_officer belum bisa login?</b> Device masih <b>Pending</b>; setujui lewat <b>Device</b>.</li>
-      <li><b>Kenapa integrasi tidak jalan?</b> Pastikan <code>enable_integrations</code> menyala, koneksi lolos <b>Test</b>, dan rule aktif.</li>
+      <li><b>Kenapa integrasi tidak jalan?</b> Pastikan <b>Enable Integrations ERPNext</b> menyala, Company/warehouse/akun default terisi, dan <code>erpnext_item</code> sudah dipetakan.</li>
       <li><b>Kenapa stok tidak berkurang otomatis?</b> Pemakaian aktual dicatat di Planting Record; buat <b>Input Stock Record</b> (Out/Activity) bila ingin mengurangi stok.</li>
     </ul>
   </div>

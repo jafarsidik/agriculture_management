@@ -27,7 +27,10 @@
   "maintenance_interval",
   "total_usage_hours",
   "next_maintenance_date",
-  "notes"
+  "notes",
+  "erpnext_asset_item",
+  "erpnext_location",
+  "erpnext_asset_category"
  ],
  "fields": [
   {
@@ -166,12 +169,31 @@
    "fieldtype": "Currency",
    "label": "Biaya Pakai / Jam",
    "description": "Dipakai untuk menghitung Usage Cost di Planting Record."
+  },
+  {
+   "fieldname": "erpnext_asset_item",
+   "fieldtype": "Link",
+   "label": "ERPNext Asset Item",
+   "options": "Item",
+   "description": "Item fixed asset di ERPNext untuk integrasi Asset."
+  },
+  {
+   "fieldname": "erpnext_location",
+   "fieldtype": "Link",
+   "label": "ERPNext Location",
+   "options": "Location"
+  },
+  {
+   "fieldname": "erpnext_asset_category",
+   "fieldtype": "Link",
+   "label": "ERPNext Asset Category",
+   "options": "Asset Category"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-29 13:46:39.185127",
+ "modified": "2026-12-20 18:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Farm Equipment",

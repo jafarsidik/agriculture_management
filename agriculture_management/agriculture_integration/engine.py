@@ -47,7 +47,7 @@ def _automatic_sources():
     if cached is not None:
         return set(cached)
     rows = frappe.get_all(
-        CONFIG, filters={"enabled": 1, "execution_mode": "Automatic"}, pluck="source_doctype"
+        CONFIG, filters={"execution_mode": "Automatic"}, pluck="source_doctype"
     )
     sources = set(rows)
     try:
@@ -83,10 +83,6 @@ def on_document_event(doc, method=None):
     if _migrating():
         return
     settings = get_settings()
-    if not safe_get(settings, "enable_integrations"):
-        return
-    if (safe_get(settings, "integration_mode") or "Manual") not in ("Automatic", "Hybrid"):
-        return
     trigger = EVENT_TRIGGERS.get(method)
     if not trigger:
         return
@@ -95,7 +91,6 @@ def on_document_event(doc, method=None):
     configs = frappe.get_all(
         CONFIG,
         filters={
-            "enabled": 1,
             "source_doctype": doc.doctype,
             "trigger_event": trigger,
             "execution_mode": "Automatic",
@@ -103,6 +98,11 @@ def on_document_event(doc, method=None):
         pluck="name",
     )
     for name in configs:
+        provider = frappe.db.get_value(CONFIG, name, "integration_provider")
+        if provider == "ERPNext" and not safe_get(settings, "enable_erpnext_integration"):
+            continue
+        if provider == "GreenCore" and not safe_get(settings, "enable_greencore_integration"):
+            continue
         enqueue(name, doc.doctype, doc.name, "Automatic")
 
 
@@ -201,7 +201,7 @@ def _handle_failure(queue, config, error):
     queue.retry_count = (queue.retry_count or 0) + 1
     queue.error_message = str(error)[:2000]
     max_retries = safe_get(settings, "max_retry_attempts") or 3
-    if safe_get(settings, "enable_auto_retry") and queue.retry_count < max_retries:
+    if safe_get(settings, "enable_auto_retry", True) and queue.retry_count < max_retries:
         queue.status = "Queued"
         queue.scheduled_at = add_to_date(now_datetime(), minutes=safe_get(settings, "retry_interval") or 15)
     else:
