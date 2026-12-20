@@ -9,6 +9,7 @@
   "worker_name",
   "worker_code",
   "worker_type",
+  "employee",
   "gender",
   "date_of_birth",
   "id_number",
@@ -159,6 +160,13 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Employee (HR)",
+   "options": "Employee",
+   "description": "Isi untuk karyawan perusahaan (absensi/payroll HRMS). Kosongkan untuk pekerja outsourcing/harian non-karyawan."
   }
  ],
  "grid_page_length": 50,

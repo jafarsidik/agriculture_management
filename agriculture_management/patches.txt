@@ -19,3 +19,5 @@ agriculture_management.patches.v1_0.backfill_ag_identity
 agriculture_management.patches.v1_0.sync_ag_field_officers
 agriculture_management.patches.v1_0.backfill_judul
 agriculture_management.patches.v1_0.migrate_planting_plan
+agriculture_management.patches.v1_0.sync_agriculture_sidebar
+agriculture_management.patches.v1_0.migrate_labor_attendance_daily

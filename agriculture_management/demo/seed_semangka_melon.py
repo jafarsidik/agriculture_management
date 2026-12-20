@@ -708,15 +708,10 @@ def run():
 						"worker": w,
 						"attendance_date": add_days(day, idx),
 						"farm": farm.name,
-						"check_in": "07:00:00",
-						"check_out": "16:00:00",
-						"hours_worked": 8,
+						"planting_record": planting.name,
 						"status": "Present",
-						"wage_rate": 15000,
-						"overtime_hours": 1,
-						"overtime_rate": 22500,
-						"transport_allowance": 10000,
-						"meal_allowance": 15000,
+						"days_worked": 1,
+						"daily_wage_rate": 120000,
 					}
 				)
 

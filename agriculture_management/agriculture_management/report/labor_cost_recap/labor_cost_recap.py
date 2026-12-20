@@ -14,13 +14,8 @@ def get_columns():
 	return [
 		{"label": _("Worker"), "fieldname": "worker", "fieldtype": "Link", "options": "Farm Worker", "width": 160},
 		{"label": _("Farm"), "fieldname": "farm", "fieldtype": "Link", "options": "Farm", "width": 160},
-		{"label": _("Days"), "fieldname": "days", "fieldtype": "Int", "width": 70},
-		{"label": _("Hours"), "fieldname": "hours", "fieldtype": "Float", "width": 90},
-		{"label": _("Wages"), "fieldname": "wages", "fieldtype": "Currency", "width": 120},
-		{"label": _("Overtime Hrs"), "fieldname": "overtime_hours", "fieldtype": "Float", "width": 110},
-		{"label": _("Transport"), "fieldname": "transport", "fieldtype": "Currency", "width": 110},
-		{"label": _("Meal"), "fieldname": "meal", "fieldtype": "Currency", "width": 100},
-		{"label": _("Net Pay"), "fieldname": "net_pay", "fieldtype": "Currency", "width": 130},
+		{"label": _("Days"), "fieldname": "days", "fieldtype": "Float", "width": 80},
+		{"label": _("Wages"), "fieldname": "wages", "fieldtype": "Currency", "width": 130},
 	]
 
 
@@ -46,13 +41,8 @@ def get_data(filters):
 	return frappe.db.sql(
 		"""
 		SELECT la.worker, la.farm,
-		       COUNT(DISTINCT la.attendance_date) AS days,
-		       SUM(la.hours_worked) AS hours,
-		       SUM(la.total_wage) AS wages,
-		       SUM(la.overtime_hours) AS overtime_hours,
-		       SUM(la.transport_allowance) AS transport,
-		       SUM(la.meal_allowance) AS meal,
-		       SUM(la.net_pay) AS net_pay
+		       SUM(la.days_worked) AS days,
+		       SUM(la.total_wage) AS wages
 		FROM `tabLabor Attendance` la
 		WHERE """ + cond + """
 		GROUP BY la.worker, la.farm
@@ -67,10 +57,10 @@ def get_chart(filters):
 	cond, params = _conditions(filters)
 	rows = frappe.db.sql(
 		"""
-		SELECT la.farm, SUM(la.net_pay) AS net_pay
+		SELECT la.farm, SUM(la.total_wage) AS wages
 		FROM `tabLabor Attendance` la
 		WHERE """ + cond + """
-		GROUP BY la.farm ORDER BY net_pay DESC
+		GROUP BY la.farm ORDER BY wages DESC
 		""",
 		params,
 		as_dict=True,
@@ -79,8 +69,8 @@ def get_chart(filters):
 		return None
 	return {
 		"data": {
-			"labels": [frappe.db.get_value("Farm", r.farm, "farm_name") or r.farm for r in rows],
-			"datasets": [{"name": _("Net Pay"), "values": [round(r.net_pay or 0, 2) for r in rows]}],
+			"labels": [frappe.db.get_value("Farm", row.farm, "farm_name") or row.farm for row in rows],
+			"datasets": [{"name": _("Wages"), "values": [round(row.wages or 0, 2) for row in rows]}],
 		},
 		"type": "bar",
 		"colors": ["#7c3aed"],

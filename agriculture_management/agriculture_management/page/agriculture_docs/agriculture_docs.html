@@ -311,7 +311,7 @@
         <tr><td><b>Crop Category</b></td><td>Kategori komoditas</td><td>category_name</td></tr>
         <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>season_name, season_code, farm, season_type, start/end, status, budget, target_plants; tahun otomatis, progres dihitung di laporan</td></tr>
         <tr><td><b>Soil Type</b></td><td>Jenis tanah</td><td>soil_type_name, texture, pH, organic matter</td></tr>
-        <tr><td><b>Farm Worker</b></td><td>Tenaga kerja</td><td>worker_name/code, worker_type, daily_wage_rate, hourly/overtime, assigned_farm, skill, status</td></tr>
+        <tr><td><b>Farm Worker</b></td><td>Tenaga kerja</td><td>worker_name/code, employee (opsional untuk HRMS), worker_type, daily_wage_rate, assigned_farm, skill, status</td></tr>
         <tr><td><b>Farm Equipment</b></td><td>Alat berat/mesin</td><td>equipment_name/code, category, purchase_value, status, fuel_type, total_usage_hours, maintenance_interval</td></tr>
         <tr><td><b>Equipment Category</b></td><td>Kategori alat</td><td>equipment_category</td></tr>
         <tr><td><b>Farm Input</b></td><td>Bahan input (benih/pupuk/pestisida)</td><td>input_name/code, input_category, input_type, unit_price, default_uom, min_stock, erpnext_item</td></tr>
@@ -391,11 +391,16 @@
       <li>Karena baris aktivitas berada di dalam Planting Record, setiap kegiatan otomatis terkait ke planting/musim yang benar.</li>
     </ul>
 
-    <h4>Labor Attendance</h4>
-    <p class="docs-meta">Do · AG Manager</p>
+    <h4>Labor Attendance — absensi harian</h4>
+    <p class="docs-meta">Do · AG Officer / AG Manager</p>
     <ul>
-      <li>Absensi per pekerja per tanggal (cek in/out, jam kerja, status Present/Absent/Half Day/Permit/Sick).</li>
-      <li>Upah reguler + lembur, tunjangan transport/makan, net pay. Duplikasi per pekerja+tanggal dicegah.</li>
+      <li>Dipakai untuk <b>pekerja non-karyawan</b> (harian/seasonal/outsourcing) yang upahnya dihitung <b>per hari</b> —
+        tanpa pencatatan per jam, lembur, atau tunjangan.</li>
+      <li>Field: worker, tanggal, farm, planting record, status (Present/Half Day/Absent/Permit/Sick),
+        <b>hari kerja</b>, <b>upah harian</b>, total upah otomatis, catatan.</li>
+      <li><b>Karyawan perusahaan</b> memakai <code>Farm Worker.employee</code> + <b>HRMS Attendance</b>;
+        tidak perlu dicatat ganda di sini.</li>
+      <li>Duplikasi worker + tanggal dicegah.</li>
     </ul>
 
     <h4>Input, Stok &amp; Pembelian</h4>
