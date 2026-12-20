@@ -194,7 +194,8 @@ def _migrate_old_planting_children():
 
 def _migrate_rencana_kegiatan():
     if not _table_exists("Rencana Kegiatan"):
-        return
+        return 0
+    skipped = 0
     for row in frappe.db.sql(
         """select name, farm_plot, season, planting_record, activity_type,
                   planned_date, status, actual_date, notes
@@ -203,6 +204,7 @@ def _migrate_rencana_kegiatan():
     ):
         planting = _find_planting(row.farm_plot, row.season, row.planting_record)
         if not planting or not row.activity_type:
+            skipped += 1
             continue
         status = {"Selesai": "Selesai", "Dibatalkan": "Dibatalkan"}.get(
             cstr(row.status), "Rencana"
@@ -215,11 +217,13 @@ def _migrate_rencana_kegiatan():
             row.actual_date,
             notes=_notes(f"[RKN:{row.name}]", row.notes),
         )
+    return skipped
 
 
 def _migrate_farm_activity():
     if not _table_exists("Farm Activity"):
-        return
+        return 0
+    skipped = 0
     for row in frappe.db.sql(
         """select name, farm_plot, season, planting_record, activity_type,
                   activity_date, status, notes, attachment
@@ -228,6 +232,7 @@ def _migrate_farm_activity():
     ):
         planting = _find_planting(row.farm_plot, row.season, row.planting_record)
         if not planting or not row.activity_type:
+            skipped += 1
             continue
         status = {
             "Completed": "Selesai",
@@ -322,6 +327,7 @@ def _migrate_farm_activity():
                     "notes": child.notes,
                 }
             ).insert(ignore_permissions=True, ignore_mandatory=True)
+    return skipped
 
 
 def _rename_equipment_maintenance_column():
@@ -337,16 +343,20 @@ def _rename_equipment_maintenance_column():
             frappe.db.rename_column("Equipment Maintenance", "farm_activity", "planting_record")
 
 
-def _delete_legacy():
-    if _table_exists("ToDo"):
+def _delete_legacy(skip=()):
+    skip = set(skip)
+    if "Rencana Kegiatan" not in skip and _table_exists("ToDo"):
         frappe.db.delete("ToDo", {"reference_type": "Rencana Kegiatan"})
 
-    # Bersihkan sisa child rows yang masih menunjuk Farm Activity.
-    for doctype in ("Activity Worker", "Activity Input", "Activity Equipment"):
-        if _table_exists(doctype):
-            frappe.db.delete(doctype, {"parenttype": "Farm Activity"})
+    # Bersihkan sisa child rows yang masih menunjuk Farm Activity (hanya bila aman).
+    if "Farm Activity" not in skip:
+        for doctype in ("Activity Worker", "Activity Input", "Activity Equipment"):
+            if _table_exists(doctype):
+                frappe.db.delete(doctype, {"parenttype": "Farm Activity"})
 
     for doctype in ("Rencana Kegiatan", "Farm Activity", "Planting Worker", "Planting Input"):
+        if doctype in skip:
+            continue
         if frappe.db.exists("DocType", doctype):
             try:
                 frappe.delete_doc("DocType", doctype, force=True, ignore_permissions=True)
@@ -370,8 +380,25 @@ def _delete_legacy():
 def execute():
     _migrate_legacy_seed_fields()
     _migrate_old_planting_children()
-    _migrate_rencana_kegiatan()
-    _migrate_farm_activity()
+    skipped_rkn = _migrate_rencana_kegiatan()
+    skipped_fa = _migrate_farm_activity()
     _rename_equipment_maintenance_column()
-    _delete_legacy()
+
+    skip = set()
+    if skipped_rkn:
+        skip.add("Rencana Kegiatan")
+        frappe.log_error(
+            f"{skipped_rkn} Rencana Kegiatan tidak punya Planting Record; "
+            "DocType tidak dihapus agar data tidak hilang.",
+            "migrate_planting_plan",
+        )
+    if skipped_fa:
+        skip.add("Farm Activity")
+        frappe.log_error(
+            f"{skipped_fa} Farm Activity tidak punya Planting Record; "
+            "DocType tidak dihapus agar data tidak hilang.",
+            "migrate_planting_plan",
+        )
+
+    _delete_legacy(skip)
     frappe.clear_cache()
