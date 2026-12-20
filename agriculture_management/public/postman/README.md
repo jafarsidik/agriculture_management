@@ -37,7 +37,6 @@ Contoh: `.../api/method/agriculture_management.field_api.api.mobile.login_device
 | Alur | Endpoint | Doctype |
 |---|---|---|
 | Geotag tanaman | `...mobile.sync_batch` (`doctype: Plant Geotag`) + `...mobile.upload_photo` | `Plant Geotag` + `Foto Tanaman` |
-| Catat kegiatan | `...mobile.sync_batch` (`Farm Activity`) + `...mobile.upload_attachment` | `Farm Activity` + Worker/Input/Equipment |
 | Catat panen | `...mobile.sync_batch` (`Harvest Record`) + `...mobile.upload_attachment` | `Harvest Record` + `Harvest Line` |
 | Catat biaya | `...mobile.sync_batch` (`Farm Expense`) + `...mobile.upload_attachment` (field `receipt`) | `Farm Expense` |
 | Lapor hama/penyakit | `...mobile.sync_batch` (`Pest and Disease Log`) + `...mobile.upload_attachment` (field `foto`) | `Pest and Disease Log` |
@@ -46,9 +45,14 @@ Contoh: `.../api/method/agriculture_management.field_api.api.mobile.login_device
 
 `sync_batch` idempoten per `client_uuid` (per doctype). Foto geotag memakai `upload_photo` (hash + child `Foto Tanaman`); lampiran lain memakai `upload_attachment`.
 
+> **Rencana & aktivitas** sekarang berada di dalam **Planting Record** (tab Aktivitas:
+> worker, tanggal rencana, status, tanggal realisasi). Tidak ada lagi endpoint
+> `Farm Activity` atau `Rencana Kegiatan`.
+
 ## Endpoint lain
-- **Bundle**: `...mobile.get_bundle`
-- **Tugas**: `...tasks.list_tasks`, `...tasks.complete_task`, `...tasks.field_officer_users`
+- **Bundle**: `...mobile.get_bundle` (termasuk daftar aktivitas Planting Record)
+- **Update aktivitas**: `...mobile.update_activity` (`planting_record`, `activity`, `status`, `actual_date`, `worker`, `notes`)
+- **AG Field Officer**: `...tasks.field_officer_users`
 - **Traceability**: `...traceability.get_traceability`, `...traceability.get_label`
 - **WebGIS/Device**: `...gis.get_features`, `...gis.get_feature_detail`, `...gis.review_validation`, `...gis.get_devices`, `...gis.get_field_officer_live`, `...field_officer.decide_device`
 - **Cuaca/Diagnosa**: `...weather.get_weather`, `...diagnosis.diagnose`

@@ -79,8 +79,8 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Activity",
-   "options": "Farm Activity"
+   "label": "Planting Record",
+   "options": "Planting Record"
   },
   {
    "fieldname": "check_in",

@@ -22,7 +22,8 @@
    "in_list_view": 1,
    "label": "Worker",
    "options": "Farm Worker",
-   "reqd": 1
+   "reqd": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "role",
@@ -30,44 +31,51 @@
    "in_list_view": 1,
    "label": "Role",
    "options": "\nLead\nHelper\nDriver\nSupervisor\nGeneral",
-   "reqd": 1
+   "reqd": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "hours_worked",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Hours Worked",
-   "reqd": 1
+   "label": "Jam Kerja",
+   "reqd": 1,
+   "allow_on_submit": 1
   },
   {
-   "fetch_from": "worker.daily_wage_rate",
+   "fetch_from": "worker.hourly_rate",
    "fieldname": "wage_rate",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Wage Rate (IDR/hr)",
-   "reqd": 1
+   "label": "Upah / Jam (IDR)",
+   "reqd": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "column_break_ofum",
-   "fieldtype": "Column Break"
+   "fieldtype": "Column Break",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "overtime_hours",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Overtime Hours"
+   "label": "Overtime Hours",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "overtime_rate",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Overtime Rate"
+   "label": "Overtime Rate",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "total_wage",
    "fieldtype": "Currency",
-   "label": "Total Wage",
-   "read_only": 1
+   "label": "Total Upah",
+   "read_only": 1,
+   "allow_on_submit": 1
   }
  ],
  "grid_page_length": 50,

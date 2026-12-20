@@ -55,20 +55,6 @@ LAYER_FIELDS = {
         ["name", "kode", "nama", "tipe", "longitude", "latitude", "catatan"],
         "point",
     ),
-    "farm_activity": (
-        "Farm Activity",
-        [
-            "name",
-            "activity_type",
-            "farm",
-            "farm_plot",
-            "activity_date",
-            "status",
-            "longitude",
-            "latitude",
-        ],
-        "point",
-    ),
     "harvest_record": (
         "Harvest Record",
         [
@@ -164,8 +150,6 @@ def _display_name(doctype, row):
         return cstr(g("kode") or g("name") or "")
     if doctype == "Waypoint":
         return cstr(g("nama") or g("kode") or g("name") or "")
-    if doctype == "Farm Activity":
-        return cstr(g("activity_type") or g("name") or "")
     if doctype == "Harvest Record":
         return cstr(g("crop") or g("name") or "")
     if doctype == "Irrigation Log":
@@ -467,7 +451,6 @@ def get_feature_detail(doctype, name):
         }
 
     if doctype in (
-        "Farm Activity",
         "Harvest Record",
         "Irrigation Log",
         "Farm Expense",
@@ -748,9 +731,9 @@ def get_plot_metrics(farm=None):
     )
     cost_map = aggregate(
         """
-        SELECT farm_plot, SUM(total_cost) AS total
-        FROM `tabFarm Activity`
-        WHERE farm_plot IN %(plots)s
+        SELECT farm_plot, SUM(estimated_total_cost) AS total
+        FROM `tabPlanting Record`
+        WHERE farm_plot IN %(plots)s AND docstatus != 2
         GROUP BY farm_plot
         """
     )

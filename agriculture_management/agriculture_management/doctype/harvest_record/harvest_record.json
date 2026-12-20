@@ -18,7 +18,6 @@
   "crop",
   "season",
   "section_break_thcx",
-  "assigned_worker",
   "harvest_date",
   "harvest_lines",
   "section_break_ldbz",
@@ -210,13 +209,6 @@
    "fieldname": "quality_notes",
    "fieldtype": "Small Text",
    "label": "Quality Notes"
-  },
-  {
-   "fieldname": "assigned_worker",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Assigned Worker",
-   "options": "Farm Worker"
   },
   {
    "fieldname": "attachment",

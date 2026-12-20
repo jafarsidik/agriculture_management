@@ -13,28 +13,32 @@ function _pr_set_display(frm, field, value) {
 function _pr_recalc_budget(frm) {
 	let labor = 0;
 	(frm.doc.workers || []).forEach((row) => {
-		row.estimated_wage = (row.planned_hours || 0) * (row.wage_rate || 0);
-		labor += row.estimated_wage;
+		const overtime =
+			(row.overtime_hours || 0) * (row.overtime_rate || row.wage_rate || 0);
+		row.total_wage = (row.hours_worked || 0) * (row.wage_rate || 0) + overtime;
+		labor += row.total_wage;
 	});
-	let seed = 0;
-	(frm.doc.seeds || []).forEach((row) => {
-		row.estimated_cost = (row.quantity || 0) * (row.unit_price || 0);
-		seed += row.estimated_cost;
+
+	let input_cost = 0;
+	(frm.doc.inputs || []).forEach((row) => {
+		row.total_amount = (row.quantity || 0) * (row.rate || 0);
+		input_cost += row.total_amount;
 	});
-	let fertilizer = 0;
-	(frm.doc.fertilizers || []).forEach((row) => {
-		row.estimated_cost = (row.quantity || 0) * (row.unit_price || 0);
-		fertilizer += row.estimated_cost;
+
+	let equipment_cost = 0;
+	(frm.doc.equipment || []).forEach((row) => {
+		equipment_cost += (row.usage_cost || 0) + (row.fuel_cost || 0);
 	});
-	const total = labor + seed + fertilizer;
+
+	const total = labor + input_cost + equipment_cost;
 	_pr_set_display(frm, "estimated_labor_cost", labor);
-	_pr_set_display(frm, "estimated_seed_cost", seed);
-	_pr_set_display(frm, "estimated_fertilizer_cost", fertilizer);
+	_pr_set_display(frm, "estimated_input_cost", input_cost);
+	_pr_set_display(frm, "estimated_equipment_cost", equipment_cost);
 	_pr_set_display(frm, "estimated_total_cost", total);
 	_pr_set_display(frm, "budget_remaining", (frm.doc.budget || 0) - total);
 	if (frm.fields_dict.workers) frm.refresh_field("workers");
-	if (frm.fields_dict.seeds) frm.refresh_field("seeds");
-	if (frm.fields_dict.fertilizers) frm.refresh_field("fertilizers");
+	if (frm.fields_dict.inputs) frm.refresh_field("inputs");
+	if (frm.fields_dict.equipment) frm.refresh_field("equipment");
 }
 
 function _pr_money(value) {
@@ -47,59 +51,54 @@ function _pr_esc(value) {
 
 function _pr_render_summary(frm, data) {
 	const plans = data.plans || [];
-	const activities = data.activities || [];
-	const done = plans.filter((row) => row.status === "Selesai").length;
+	const harvest = data.harvest || {};
 
 	let activity_html =
 		'<p class="text-muted small">Rencana: <b>' +
 		plans.length +
 		"</b> · Selesai: <b>" +
-		done +
-		"</b> · Aktivitas tercatat: <b>" +
-		activities.length +
+		(data.done || 0) +
+		"</b> · Belum: <b>" +
+		(data.pending || 0) +
 		"</b></p>";
-
 	if (plans.length) {
 		activity_html +=
 			'<table class="table table-bordered table-sm"><thead><tr>' +
-			"<th>Jenis Kegiatan</th><th>Tanggal</th><th>Petugas</th><th>Status</th></tr></thead><tbody>";
-		plans.slice(0, 50).forEach((row) => {
+			"<th>Jenis Kegiatan</th><th>Worker</th><th>Tanggal Rencana</th><th>Status</th><th>Tanggal Realisasi</th></tr></thead><tbody>";
+		plans.forEach((row) => {
 			activity_html +=
 				"<tr><td>" +
 				_pr_esc(row.activity_type) +
+				"</td><td>" +
+				_pr_esc(row.worker) +
 				"</td><td>" +
 				_pr_esc(frappe.format(row.planned_date, { fieldtype: "Date" })) +
 				"</td><td>" +
-				_pr_esc(row.assigned_to) +
-				"</td><td>" +
 				_pr_esc(row.status) +
+				"</td><td>" +
+				_pr_esc(frappe.format(row.actual_date, { fieldtype: "Date" })) +
 				"</td></tr>";
 		});
 		activity_html += "</tbody></table>";
 	}
-
-	if (activities.length) {
-		activity_html +=
-			'<p class="text-muted small mt-3">Aktivitas lapangan (Farm Activity)</p>' +
-			'<table class="table table-bordered table-sm"><thead><tr>' +
-			"<th>Aktivitas</th><th>Tanggal</th><th>Status</th><th>Biaya</th></tr></thead><tbody>";
-		activities.slice(0, 50).forEach((row) => {
-			activity_html +=
-				"<tr><td>" +
-				_pr_esc(row.activity_type) +
-				"</td><td>" +
-				_pr_esc(frappe.format(row.activity_date, { fieldtype: "Date" })) +
-				"</td><td>" +
-				_pr_esc(row.status) +
-				"</td><td>" +
-				_pr_money(row.total_cost) +
-				"</td></tr>";
-		});
-		activity_html += "</tbody></table>";
-	}
-
 	if (frm.fields_dict.activity_html) {
 		frm.fields_dict.activity_html.$wrapper.html(activity_html);
+	}
+
+	if (frm.fields_dict.harvest_html) {
+		frm.fields_dict.harvest_html.$wrapper.html(
+			'<table class="table table-bordered table-sm"><tbody>' +
+				"<tr><td>Jumlah catatan panen</td><td class='text-right'>" +
+				(harvest.count || 0) +
+				"</td></tr>" +
+				"<tr><td>Total hasil (Kg)</td><td class='text-right'>" +
+				frappe.format(harvest.weight || 0, { fieldtype: "Float" }) +
+				"</td></tr>" +
+				"<tr><td>Total nilai panen</td><td class='text-right'>" +
+				_pr_money(harvest.value) +
+				"</td></tr>" +
+				"</tbody></table>"
+		);
 	}
 
 	const remaining = data.remaining || 0;
@@ -117,10 +116,7 @@ function _pr_render_summary(frm, data) {
 		"<tr><td>Farm Expense</td><td class='text-right'>" +
 		_pr_money(data.expense_total) +
 		"</td></tr>" +
-		"<tr><td>Farm Activity</td><td class='text-right'>" +
-		_pr_money(data.activity_cost) +
-		"</td></tr>" +
-		"<tr><th>Total realisasi</th><th class='text-right'>" +
+		"<tr><th>Total realisasi (PO + Expense)</th><th class='text-right'>" +
 		_pr_money(data.actual_total) +
 		"</th></tr>" +
 		"<tr><th>Sisa budget</th><th class='text-right " +
@@ -146,6 +142,11 @@ function _pr_load_summary(frm) {
 				'<p class="text-muted">Simpan Planting Record untuk melihat realisasi biaya.</p>'
 			);
 		}
+		if (frm.fields_dict.harvest_html) {
+			frm.fields_dict.harvest_html.$wrapper.html(
+				'<p class="text-muted">Simpan Planting Record untuk melihat hasil panen.</p>'
+			);
+		}
 		return;
 	}
 	frappe.call({
@@ -169,10 +170,6 @@ function _pr_prefill_from_crop(frm, force) {
 			);
 		return;
 	}
-	if (frm.doc.docstatus !== 0) {
-		if (force) frappe.msgprint(__("Activity Plan tidak bisa diubah setelah submit."));
-		return;
-	}
 
 	frappe.call({
 		method: PR_METHOD + "prefill_from_crop",
@@ -191,17 +188,17 @@ function _pr_prefill_from_crop(frm, force) {
 					(row) => `${row.activity_type}|${row.planned_date}`
 				)
 			);
-			const existing_fertilizers = new Set(
-				(frm.doc.fertilizers || []).map((row) => row.input_item)
+			const existing_inputs = new Set(
+				(frm.doc.inputs || []).map((row) => row.input_item)
 			);
 			const activities = (data.activities || []).filter(
 				(row) => !existing_activities.has(`${row.activity_type}|${row.planned_date}`)
 			);
-			const fertilizers = (data.fertilizers || []).filter(
-				(row) => !existing_fertilizers.has(row.input_item)
+			const inputs = (data.inputs || []).filter(
+				(row) => !existing_inputs.has(row.input_item)
 			);
 
-			if (!activities.length && !fertilizers.length) {
+			if (!activities.length && !inputs.length) {
 				if (force)
 					frappe.msgprint(__("Tidak ada template aktivitas/pupuk baru untuk Crop ini."));
 				return;
@@ -209,14 +206,14 @@ function _pr_prefill_from_crop(frm, force) {
 
 			const apply = () => {
 				activities.forEach((row) => frm.add_child("activity_plan", row));
-				fertilizers.forEach((row) => frm.add_child("fertilizers", row));
+				inputs.forEach((row) => frm.add_child("inputs", row));
 				_pr_recalc_budget(frm);
 				frm.refresh_field("activity_plan");
-				frm.refresh_field("fertilizers");
+				frm.refresh_field("inputs");
 				frappe.show_alert({
-					message: __("Ditambahkan {0} aktivitas dan {1} pupuk dari Crop.", [
+					message: __("Ditambahkan {0} aktivitas dan {1} input dari Crop.", [
 						activities.length,
-						fertilizers.length,
+						inputs.length,
 					]),
 					indicator: "green",
 				});
@@ -226,9 +223,9 @@ function _pr_prefill_from_crop(frm, force) {
 				apply();
 			} else {
 				frappe.confirm(
-					__("Isi otomatis {0} aktivitas dan {1} pupuk dari data Crop?", [
+					__("Isi otomatis {0} aktivitas dan {1} input dari data Crop?", [
 						activities.length,
-						fertilizers.length,
+						inputs.length,
 					]),
 					apply
 				);
@@ -277,7 +274,7 @@ function _pr_create_purchase_orders(frm) {
 	}
 }
 
-frappe.ui.form.on("Planting Worker", {
+frappe.ui.form.on("Activity Worker", {
 	worker(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		if (!row.worker) return;
@@ -293,10 +290,16 @@ frappe.ui.form.on("Planting Worker", {
 			}
 		);
 	},
-	planned_hours(frm) {
+	hours_worked(frm) {
 		_pr_recalc_budget(frm);
 	},
 	wage_rate(frm) {
+		_pr_recalc_budget(frm);
+	},
+	overtime_hours(frm) {
+		_pr_recalc_budget(frm);
+	},
+	overtime_rate(frm) {
 		_pr_recalc_budget(frm);
 	},
 	workers_remove(frm) {
@@ -304,19 +307,19 @@ frappe.ui.form.on("Planting Worker", {
 	},
 });
 
-frappe.ui.form.on("Planting Input", {
+frappe.ui.form.on("Activity Input", {
 	input_item(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
 		if (!row.input_item) return;
 		frappe.db.get_value(
 			"Farm Input",
 			row.input_item,
-			["default_uom", "unit_price", "supplier"],
+			["default_uom", "unit_price", "input_type"],
 			(r) => {
 				if (!r) return;
 				frappe.model.set_value(cdt, cdn, "unit", r.default_uom || "");
-				frappe.model.set_value(cdt, cdn, "unit_price", r.unit_price || 0);
-				frappe.model.set_value(cdt, cdn, "supplier", r.supplier || "");
+				frappe.model.set_value(cdt, cdn, "rate", r.unit_price || 0);
+				frappe.model.set_value(cdt, cdn, "input_type", r.input_type || "");
 				_pr_recalc_budget(frm);
 			}
 		);
@@ -324,13 +327,25 @@ frappe.ui.form.on("Planting Input", {
 	quantity(frm) {
 		_pr_recalc_budget(frm);
 	},
-	unit_price(frm) {
+	rate(frm) {
 		_pr_recalc_budget(frm);
 	},
-	seeds_remove(frm) {
+	inputs_remove(frm) {
 		_pr_recalc_budget(frm);
 	},
-	fertilizers_remove(frm) {
+});
+
+frappe.ui.form.on("Activity Equipment", {
+	usage_hours(frm) {
+		_pr_recalc_budget(frm);
+	},
+	usage_cost(frm) {
+		_pr_recalc_budget(frm);
+	},
+	fuel_cost(frm) {
+		_pr_recalc_budget(frm);
+	},
+	equipment_remove(frm) {
 		_pr_recalc_budget(frm);
 	},
 });
@@ -341,21 +356,12 @@ frappe.ui.form.on("Planting Record", {
 			filters: { farm: frm.doc.farm, plot_status: "Available" },
 		}));
 		frm.set_query("season", () => ({ filters: { farm: frm.doc.farm } }));
-		frm.set_query("input_item", "seeds", () => ({
-			filters: { input_type: "Seed" },
-		}));
-		frm.set_query("input_item", "fertilizers", () => ({
-			filters: { input_type: "Fertilizer" },
-		}));
 		frappe.call({
 			method: "agriculture_management.field_api.api.tasks.field_officer_users",
 			callback(r) {
 				const users = (r && r.message) || [];
 				if (users.length) {
 					frm.set_query("assigned_officer", () => ({
-						filters: { name: ["in", users] },
-					}));
-					frm.set_query("assigned_to", "activity_plan", () => ({
 						filters: { name: ["in", users] },
 					}));
 				}
@@ -442,18 +448,10 @@ frappe.ui.form.on("Planting Record", {
 
 		if (!frm.is_new()) {
 			frm.add_custom_button(
-				__("Lihat Rencana Kegiatan"),
+				__("Lihat Hasil Panen"),
 				() => {
 					frappe.route_options = { planting_record: frm.doc.name };
-					frappe.set_route("List", "Rencana Kegiatan");
-				},
-				__("Rencana")
-			);
-			frm.add_custom_button(
-				__("Lihat Aktivitas"),
-				() => {
-					frappe.route_options = { planting_record: frm.doc.name };
-					frappe.set_route("List", "Farm Activity");
+					frappe.set_route("List", "Harvest Record");
 				},
 				__("Rencana")
 			);

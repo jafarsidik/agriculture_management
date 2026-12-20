@@ -19,7 +19,7 @@
   "completion_date",
   "next_maintenance",
   "farm",
-  "farm_activity",
+  "planting_record",
   "amended_from",
   "section_break_quzl",
   "labor_cost",
@@ -182,12 +182,12 @@
    "options": "Farm"
   },
   {
-   "fieldname": "farm_activity",
+   "fieldname": "planting_record",
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Farm Activity",
-   "options": "Farm Activity"
+   "label": "Planting Record",
+   "options": "Planting Record"
   }
  ],
  "grid_page_length": 50,

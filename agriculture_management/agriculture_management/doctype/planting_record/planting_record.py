@@ -103,7 +103,6 @@ class PlantingRecord(Document):
         self._validate_plot_availability()
         self._validate_area()
         self._calc_budget()
-        self._sync_legacy_seed()
 
     def _set_expected_harvest(self):
         """Auto-fill expected_harvest = planting_date + crop.growth_duration"""
@@ -140,103 +139,36 @@ class PlantingRecord(Document):
                 )
 
     def _calc_budget(self):
-        """Hitung estimasi tenaga kerja, bibit, pupuk, dan sisa budget."""
+        """Hitung estimasi tenaga kerja, input, alat, dan sisa budget."""
         labor = 0
         for row in self.get("workers") or []:
-            row.estimated_wage = flt(row.planned_hours) * flt(row.wage_rate)
-            labor += flt(row.estimated_wage)
+            overtime = flt(row.overtime_hours) * flt(row.overtime_rate or row.wage_rate)
+            row.total_wage = flt(row.hours_worked) * flt(row.wage_rate) + overtime
+            labor += flt(row.total_wage)
 
-        seed_cost = 0
-        for row in self.get("seeds") or []:
-            row.estimated_cost = flt(row.quantity) * flt(row.unit_price)
-            seed_cost += flt(row.estimated_cost)
+        input_cost = 0
+        for row in self.get("inputs") or []:
+            row.total_amount = flt(row.quantity) * flt(row.rate)
+            input_cost += flt(row.total_amount)
 
-        fertilizer_cost = 0
-        for row in self.get("fertilizers") or []:
-            row.estimated_cost = flt(row.quantity) * flt(row.unit_price)
-            fertilizer_cost += flt(row.estimated_cost)
+        equipment_cost = 0
+        for row in self.get("equipment") or []:
+            equipment_cost += flt(row.usage_cost) + flt(row.fuel_cost)
 
         self.estimated_labor_cost = labor
-        self.estimated_seed_cost = seed_cost
-        self.estimated_fertilizer_cost = fertilizer_cost
-        self.estimated_total_cost = labor + seed_cost + fertilizer_cost
+        self.estimated_input_cost = input_cost
+        self.estimated_equipment_cost = equipment_cost
+        self.estimated_total_cost = labor + input_cost + equipment_cost
         self.budget_remaining = flt(self.budget) - flt(self.estimated_total_cost)
-
-    def _sync_legacy_seed(self):
-        """Field lama seed_qty/seed_cost tetap terisi dari tabel Bibit bila ada."""
-        seeds = self.get("seeds") or []
-        if seeds:
-            self.seed_qty = sum(flt(row.quantity) for row in seeds)
-            self.seed_cost = sum(flt(row.estimated_cost) for row in seeds)
 
     # ── Submit / Cancel ─────────────────────────────────────
     def on_submit(self):
         self._update_farm_plot("Planted")
-        created = self._create_rencana_kegiatan()
         self.db_set("status", "Active")
-        if created:
-            frappe.msgprint(
-                _("{0} Rencana Kegiatan dibuat dari Activity Plan.").format(len(created)),
-                alert=True,
-                indicator="green",
-            )
 
     def on_cancel(self):
         self._update_farm_plot("Available")
-        self._cancel_rencana_kegiatan()
         self.db_set("status", "Cancelled")
-
-    def _create_rencana_kegiatan(self):
-        """Buat Rencana Kegiatan untuk setiap baris Activity Plan (idempoten)."""
-        created = []
-        for row in self.get("activity_plan") or []:
-            if not row.activity_type or not row.planned_date:
-                continue
-            if row.rencana_kegiatan and frappe.db.exists(
-                "Rencana Kegiatan", row.rencana_kegiatan
-            ):
-                # Saat amend, baris lama bisa masih menunjuk task yang sudah Dibatalkan.
-                previous_status = frappe.db.get_value(
-                    "Rencana Kegiatan", row.rencana_kegiatan, "status"
-                )
-                if previous_status and previous_status != "Dibatalkan":
-                    continue
-            task = frappe.get_doc(
-                {
-                    "doctype": "Rencana Kegiatan",
-                    "farm": self.farm,
-                    "farm_plot": self.farm_plot,
-                    "activity_type": row.activity_type,
-                    "planned_date": row.planned_date,
-                    "status": "Rencana",
-                    "season": self.season,
-                    "planting_record": self.name,
-                    "assigned_to": row.assigned_to or self.assigned_officer,
-                    "priority": row.priority or "Normal",
-                    "estimated_cost": flt(row.estimated_cost),
-                    "notes": row.notes,
-                }
-            )
-            task.insert(ignore_permissions=True)
-            frappe.db.set_value(
-                "Planting Activity", row.name, "rencana_kegiatan", task.name
-            )
-            created.append(task.name)
-        return created
-
-    def _cancel_rencana_kegiatan(self):
-        for row in self.get("activity_plan") or []:
-            if not row.rencana_kegiatan:
-                continue
-            if not frappe.db.exists("Rencana Kegiatan", row.rencana_kegiatan):
-                continue
-            status = frappe.db.get_value(
-                "Rencana Kegiatan", row.rencana_kegiatan, "status"
-            )
-            if status and status != "Selesai":
-                frappe.db.set_value(
-                    "Rencana Kegiatan", row.rencana_kegiatan, "status", "Dibatalkan"
-                )
 
     def _update_farm_plot(self, status):
         """Update Farm Plot status, current_crop, and current_planting"""
@@ -262,11 +194,11 @@ class PlantingRecord(Document):
     # ── Prefill dari Crop ───────────────────────────────────
     @frappe.whitelist()
     def get_crop_prefill(self):
-        """Kembalikan baris activity plan & pupuk dari master Crop."""
+        """Kembalikan baris activity plan & input dari master Crop."""
         activity_rows = []
-        fertilizer_rows = []
+        input_rows = []
         if not self.crop:
-            return {"activities": activity_rows, "fertilizers": fertilizer_rows}
+            return {"activities": activity_rows, "inputs": input_rows}
 
         types, by_category = _activity_type_lookup()
         stages = frappe.get_all(
@@ -308,8 +240,7 @@ class PlantingRecord(Document):
                     {
                         "activity_type": activity_type,
                         "planned_date": planned_date,
-                        "assigned_to": self.assigned_officer or None,
-                        "priority": "Normal",
+                        "status": "Rencana",
                         "notes": " · ".join(part for part in note_parts if part),
                     }
                 )
@@ -339,7 +270,7 @@ class PlantingRecord(Document):
                 frappe.db.get_value(
                     "Farm Input",
                     rec.fertilizer,
-                    ["default_uom", "unit_price", "supplier"],
+                    ["default_uom", "unit_price", "input_type"],
                     as_dict=True,
                 )
                 or frappe._dict()
@@ -348,28 +279,23 @@ class PlantingRecord(Document):
                 rec.fertilizer,
                 {
                     "input_item": rec.fertilizer,
+                    "input_type": defaults.input_type,
                     "quantity": 0.0,
                     "unit": rec.unit or defaults.default_uom,
-                    "unit_price": flt(defaults.unit_price),
-                    "supplier": defaults.supplier,
-                    "methods": [],
+                    "rate": flt(defaults.unit_price),
                 },
             )
             row["quantity"] = flt(row["quantity"]) + quantity
-            method = rec.application_method or ""
-            if method and method not in row["methods"]:
-                row["methods"].append(method)
         for row in aggregated.values():
-            row["notes"] = ", ".join(row.pop("methods"))
-            row["estimated_cost"] = flt(row["quantity"]) * flt(row["unit_price"])
-            fertilizer_rows.append(row)
+            row["total_amount"] = flt(row["quantity"]) * flt(row["rate"])
+            input_rows.append(row)
 
-        return {"activities": activity_rows, "fertilizers": fertilizer_rows}
+        return {"activities": activity_rows, "inputs": input_rows}
 
     # ── Purchase Order ──────────────────────────────────────
     @frappe.whitelist()
     def create_purchase_orders(self):
-        """Buat draft Farm Purchase Order dari tabel Bibit + Pupuk, per supplier."""
+        """Buat draft Farm Purchase Order dari tabel Input, per supplier."""
         if self.is_new():
             frappe.throw(_("Simpan Planting Record dulu sebelum membuat Purchase Order."))
         if not frappe.has_permission("Farm Purchase Order", "create"):
@@ -393,36 +319,33 @@ class PlantingRecord(Document):
             )
 
         lines = []
-        for fieldname in ("seeds", "fertilizers"):
-            for row in doc.get(fieldname) or []:
-                if not row.input_item or flt(row.quantity) <= 0:
-                    continue
-                defaults = (
-                    frappe.db.get_value(
-                        "Farm Input",
-                        row.input_item,
-                        ["supplier", "default_uom", "unit_price"],
-                        as_dict=True,
-                    )
-                    or frappe._dict()
+        for row in doc.get("inputs") or []:
+            if not row.input_item or flt(row.quantity) <= 0:
+                continue
+            defaults = (
+                frappe.db.get_value(
+                    "Farm Input",
+                    row.input_item,
+                    ["supplier", "default_uom", "unit_price"],
+                    as_dict=True,
                 )
-                unit_price = flt(row.unit_price or defaults.unit_price)
-                lines.append(
-                    {
-                        "input_item": row.input_item,
-                        "quantity": flt(row.quantity),
-                        "unit": row.unit or defaults.default_uom,
-                        "unit_price": unit_price,
-                        "amount": flt(row.quantity) * unit_price,
-                        "supplier": row.supplier or defaults.supplier,
-                    }
-                )
+                or frappe._dict()
+            )
+            rate = flt(row.rate or defaults.unit_price)
+            lines.append(
+                {
+                    "input_item": row.input_item,
+                    "quantity": flt(row.quantity),
+                    "unit": row.unit or defaults.default_uom,
+                    "unit_price": rate,
+                    "amount": flt(row.quantity) * rate,
+                    "supplier": defaults.supplier,
+                }
+            )
 
         if not lines:
             frappe.throw(
-                _(
-                    "Belum ada Bibit/Pupuk dengan jumlah > 0 untuk dibuatkan Purchase Order."
-                )
+                _("Belum ada Input dengan jumlah > 0 untuk dibuatkan Purchase Order.")
             )
 
         grouped = {}
@@ -456,7 +379,7 @@ class PlantingRecord(Document):
 
         return {"created": created, "skipped": sorted(set(skipped))}
 
-    # ── Ringkasan Aktivitas & Realisasi ─────────────────────
+    # ── Ringkasan Aktivitas, Panen & Realisasi ──────────────
     @frappe.whitelist()
     def get_summary(self):
         if self.is_new():
@@ -474,47 +397,44 @@ class PlantingRecord(Document):
                where planting_record=%s and docstatus != 2""",
             self.name,
         )[0][0]
-        activity_cost = frappe.db.sql(
-            """select coalesce(sum(total_cost), 0)
-               from `tabFarm Activity`
+        harvest = frappe.db.sql(
+            """select count(*) as harvest_count,
+                      coalesce(sum(total_net_weight), 0) as total_weight,
+                      coalesce(sum(total_value), 0) as total_value
+               from `tabHarvest Record`
                where planting_record=%s and docstatus != 2""",
             self.name,
-        )[0][0]
+            as_dict=True,
+        )[0]
 
-        plans = frappe.get_all(
-            "Rencana Kegiatan",
-            filters={"planting_record": self.name},
-            fields=[
-                "name",
-                "activity_type",
-                "planned_date",
-                "assigned_to",
-                "status",
-                "actual_date",
-                "estimated_cost",
-            ],
-            order_by="planned_date asc",
-            ignore_permissions=True,
-        )
-        activities = frappe.get_all(
-            "Farm Activity",
-            filters={"planting_record": self.name, "docstatus": ["!=", 2]},
-            fields=["name", "activity_type", "activity_date", "status", "total_cost"],
-            order_by="activity_date asc",
-            ignore_permissions=True,
-        )
-
-        actual_total = flt(po_total) + flt(expense_total) + flt(activity_cost)
+        plans = [
+            {
+                "activity_type": row.activity_type,
+                "worker": row.worker,
+                "planned_date": row.planned_date,
+                "status": row.status,
+                "actual_date": row.actual_date,
+                "notes": row.notes,
+            }
+            for row in self.get("activity_plan") or []
+        ]
+        done = sum(1 for row in plans if row["status"] == "Selesai")
+        actual_total = flt(po_total) + flt(expense_total)
         return {
             "budget": flt(self.budget),
             "estimated_total": flt(self.estimated_total_cost),
             "po_total": flt(po_total),
             "expense_total": flt(expense_total),
-            "activity_cost": flt(activity_cost),
             "actual_total": actual_total,
             "remaining": flt(self.budget) - actual_total,
             "plans": plans,
-            "activities": activities,
+            "done": done,
+            "pending": len(plans) - done,
+            "harvest": {
+                "count": harvest.get("harvest_count") or 0,
+                "weight": flt(harvest.get("total_weight")),
+                "value": flt(harvest.get("total_value")),
+            },
         }
 
     # ── Label ───────────────────────────────────────────────
@@ -538,7 +458,7 @@ class PlantingRecord(Document):
 
 @frappe.whitelist()
 def prefill_from_crop(crop=None, planting_date=None, area_planted=None, assigned_officer=None):
-    """Prefill Activity Plan & Pupuk dari master Crop (bisa dipanggil untuk doc baru)."""
+    """Prefill Activity Plan & Input dari master Crop (bisa dipanggil untuk doc baru)."""
     doc = frappe.get_doc(
         {
             "doctype": "Planting Record",

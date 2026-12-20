@@ -88,6 +88,47 @@
       ]
     },
     {
+      "name": "Planting Activity",
+      "item": [
+        {
+          "name": "Update Activity (Planting Record)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.update_activity",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "method",
+                "agriculture_management.field_api.api.mobile.update_activity"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planting_record\": \"PR-2026-00001\",\n  \"activity\": \"<activity-row-name>\",\n  \"status\": \"Selesai\",\n  \"actual_date\": \"2026-12-20\",\n  \"worker\": \"WRK-2026-0001\",\n  \"notes\": \"Selesai dikerjakan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Catat (sync_batch)",
       "item": [
         {
@@ -175,42 +216,6 @@
           }
         },
         {
-          "name": "Catat Kegiatan (Farm Activity)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.mobile.sync_batch",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "method",
-                "agriculture_management.field_api.api.mobile.sync_batch"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"items\": [\n    {\n      \"client_uuid\": \"act-001\",\n      \"doctype\": \"Farm Activity\",\n      \"payload\": {\n        \"farm\": \"FARM-1\",\n        \"farm_plot\": \"PLOT-1\",\n        \"activity_type\": \"AT-1\",\n        \"activity_date\": \"2026-12-17\",\n        \"status\": \"Completed\",\n        \"season\": \"SEASON-1\",\n        \"planting_record\": \"PR-1\",\n        \"rencana_kegiatan\": \"RKN-0001\",\n        \"notes\": \"Pemupukan\",\n        \"worker\": [\n          {\n            \"worker\": \"WK-1\",\n            \"role\": \"General\",\n            \"hours_worked\": 4,\n            \"wage_rate\": 25000\n          }\n        ],\n        \"inputs_used\": [\n          {\n            \"input_item\": \"IN-NPK\",\n            \"quantity\": 2,\n            \"unit\": \"Kg\",\n            \"rate\": 12000\n          }\n        ],\n        \"equipment_used\": [\n          {\n            \"equipment\": \"EQ-1\",\n            \"usage_hours\": 2,\n            \"fuel_used\": 1\n          }\n        ]\n      }\n    }\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
           "name": "Catat Panen (Harvest Record)",
           "request": {
             "method": "POST",
@@ -283,7 +288,7 @@
           }
         },
         {
-          "name": "Upload Attachment (biaya/kegiatan/panen/hama)",
+          "name": "Upload Attachment (biaya/panen/hama)",
           "request": {
             "method": "POST",
             "header": [
@@ -376,78 +381,6 @@
     {
       "name": "Tasks",
       "item": [
-        {
-          "name": "List Tasks",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.tasks.list_tasks",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "method",
-                "agriculture_management.field_api.api.tasks.list_tasks"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"status\": \"Rencana\",\n  \"from_date\": \"2026-12-01\",\n  \"to_date\": \"2026-12-31\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Complete Task",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/method/agriculture_management.field_api.api.tasks.complete_task",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "method",
-                "agriculture_management.field_api.api.tasks.complete_task"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"RKN-0001\",\n  \"actual_date\": \"2026-12-17\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
         {
           "name": "Field Officer Users",
           "request": {

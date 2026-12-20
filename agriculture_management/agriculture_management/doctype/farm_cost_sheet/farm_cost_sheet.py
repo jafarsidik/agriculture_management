@@ -26,12 +26,8 @@ class FarmCostSheet(Document):
         return _("Cost sheet data refreshed successfully.")
 
     # ── Helpers ──────────────────────────────────────────────
-    def _activity_filter(self):
-        """Farm Activity filter: exclude Cancelled, optionally by plot and season.
-
-        Draft activities are included (docstatus != 2): costs are often recorded
-        before submission, and the cost sheet must reflect them.
-        """
+    def _planting_filter(self):
+        """Planting Record filter: exclude cancelled, optionally by plot and season."""
         filters = {"farm": self.farm, "docstatus": ["!=", 2]}
         if self.farm_plot:
             filters["farm_plot"] = self.farm_plot
@@ -49,64 +45,54 @@ class FarmCostSheet(Document):
 
     # ── Fetch from source documents ──────────────────────────
     def _fetch_labor_cost(self):
-        """SUM Labor Attendance total_wage (exclude Cancelled)."""
-        if self.farm_plot:
-            result = frappe.db.sql(
-                """
-                SELECT IFNULL(SUM(la.total_wage), 0)
-                FROM `tabLabor Attendance` la
-                JOIN `tabFarm Activity` fa ON la.activity = fa.name
-                WHERE fa.farm_plot = %(plot)s
-                  AND la.farm = %(farm)s
-                  AND la.docstatus != 2
-                """,
-                {"plot": self.farm_plot, "farm": self.farm},
-            )
-        else:
-            start_date, end_date = self._season_dates()
-            result = frappe.db.sql(
-                """
-                SELECT IFNULL(SUM(total_wage), 0)
-                FROM `tabLabor Attendance`
-                WHERE farm = %(farm)s
-                  AND docstatus != 2
-                  AND attendance_date BETWEEN %(start_date)s AND %(end_date)s
-                """,
-                {"farm": self.farm, "start_date": start_date, "end_date": end_date},
-            )
+        """SUM Activity Worker total_wage dari Planting Record (exclude cancelled)."""
+        plantings = frappe.get_all("Planting Record", filters=self._planting_filter(), pluck="name")
+        if not plantings:
+            self.labor_cost = 0
+            return
+        result = frappe.db.sql(
+            """
+            SELECT IFNULL(SUM(aw.total_wage), 0)
+            FROM `tabActivity Worker` aw
+            WHERE aw.parent IN %(plantings)s
+              AND aw.parenttype = 'Planting Record'
+            """,
+            {"plantings": plantings},
+        )
         self.labor_cost = result[0][0] if result else 0
 
     def _fetch_input_cost(self):
-        """SUM Activity Input total_amount via Farm Activity (exclude Cancelled)."""
-        activities = frappe.get_all("Farm Activity", filters=self._activity_filter(), pluck="name")
-        if not activities:
+        """SUM Activity Input total_amount dari Planting Record (exclude cancelled)."""
+        plantings = frappe.get_all("Planting Record", filters=self._planting_filter(), pluck="name")
+        if not plantings:
             self.input_cost = 0
             return
-
         result = frappe.db.sql(
             """
             SELECT IFNULL(SUM(ai.total_amount), 0)
             FROM `tabActivity Input` ai
-            WHERE ai.parent IN %(activities)s
+            WHERE ai.parent IN %(plantings)s
+              AND ai.parenttype = 'Planting Record'
             """,
-            {"activities": activities},
+            {"plantings": plantings},
         )
         self.input_cost = result[0][0] if result else 0
 
     def _fetch_equipment_cost(self):
-        """SUM Activity Equipment usage/fuel + Equipment Maintenance (exclude Cancelled)."""
-        activities = frappe.get_all("Farm Activity", filters=self._activity_filter(), pluck="name")
+        """SUM Activity Equipment usage/fuel + Equipment Maintenance (exclude cancelled)."""
+        plantings = frappe.get_all("Planting Record", filters=self._planting_filter(), pluck="name")
 
         usage_cost = 0
         maint_cost = 0
-        if activities:
+        if plantings:
             result = frappe.db.sql(
                 """
                 SELECT IFNULL(SUM(ae.usage_cost), 0) + IFNULL(SUM(ae.fuel_cost), 0)
                 FROM `tabActivity Equipment` ae
-                WHERE ae.parent IN %(activities)s
+                WHERE ae.parent IN %(plantings)s
+                  AND ae.parenttype = 'Planting Record'
                 """,
-                {"activities": activities},
+                {"plantings": plantings},
             )
             usage_cost = result[0][0] if result else 0
 
@@ -114,10 +100,10 @@ class FarmCostSheet(Document):
                 """
                 SELECT IFNULL(SUM(em.maintenance_cost), 0)
                 FROM `tabEquipment Maintenance` em
-                WHERE em.farm_activity IN %(activities)s
+                WHERE em.planting_record IN %(plantings)s
                   AND em.docstatus != 2
                 """,
-                {"activities": activities},
+                {"plantings": plantings},
             )
             maint_cost = result[0][0] if result else 0
 

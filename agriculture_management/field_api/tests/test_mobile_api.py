@@ -434,7 +434,7 @@ class TestMobileHooks(IntegrationTestCase):
 
 class TestSyncableClientUuid(IntegrationTestCase):
 	def test_syncable_doctypes_have_unique_client_uuid(self):
-		for doctype in ("Farm Activity", "Harvest Record"):
+		for doctype in ("Harvest Record",):
 			field = frappe.get_meta(doctype).get_field("client_uuid")
 			self.assertIsNotNone(field, doctype)
 			self.assertTrue(field.unique, doctype)
@@ -470,33 +470,6 @@ class TestHarvestRecordSync(MobileTestBase):
 		self.assertEqual(row["status"], "rejected")
 		self.assertIn("missing_required_link", row["reasons"])
 		self.assertFalse(frappe.db.exists("Harvest Record", {"client_uuid": "hr-2"}))
-
-
-class TestFarmActivitySync(MobileTestBase):
-	def _item(self, client_uuid, **overrides):
-		payload = {
-			"farm": self.farm.name,
-			"farm_plot": self.plot.name,
-			"activity_type": self.activity_type.name,
-			"activity_date": "2026-12-13",
-			"status": "Completed",
-			"device_id": DEVICE_ID,
-		}
-		payload.update(overrides)
-		return {"client_uuid": client_uuid, "doctype": "Farm Activity", "payload": payload}
-
-	def test_farm_activity_synced_and_idempotent(self):
-		first = mobile.sync_batch([self._item("fa-1")])["results"][0]
-		self.assertEqual(first["status"], "accepted", first)
-		self.assertTrue(frappe.db.exists("Farm Activity", {"client_uuid": "fa-1"}))
-		again = mobile.sync_batch([self._item("fa-1")])["results"][0]
-		self.assertEqual(again["status"], "duplicate")
-
-	def test_farm_activity_foreign_farm_rejected(self):
-		row = mobile.sync_batch([self._item("fa-2", farm="FARM-LAIN")])["results"][0]
-		self.assertEqual(row["status"], "rejected")
-		self.assertIn("farm_not_owned", row["reasons"])
-		self.assertFalse(frappe.db.exists("Farm Activity", {"client_uuid": "fa-2"}))
 
 
 class TestFieldOfficerBundle(MobileTestBase):

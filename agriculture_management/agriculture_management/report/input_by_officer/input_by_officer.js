@@ -9,7 +9,7 @@ frappe.query_reports["Input by Officer"] = {
 			label: __("Doctype"),
 			fieldtype: "Select",
 			options:
-				"\nPlant Geotag\nFarm Activity\nHarvest Record\nCrop Observation\nSoil Test\n" +
+				"\nPlant Geotag\nHarvest Record\nCrop Observation\nSoil Test\n" +
 				"Plant Health Assessment\nIrrigation Log\nPest and Disease Log\nFarm Expense\n" +
 				"Post Harvest Batch\nHarvest Quality Inspection\nPackaging Record\nStorage Movement\nPlanting Record",
 		},

@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 
 DOCTYPES = [
-	"Plant Geotag", "Farm Activity", "Harvest Record", "Crop Observation", "Soil Test",
+	"Plant Geotag", "Harvest Record", "Crop Observation", "Soil Test",
 	"Plant Health Assessment", "Irrigation Log", "Pest and Disease Log", "Farm Expense",
 	"Post Harvest Batch", "Harvest Quality Inspection", "Packaging Record",
 	"Storage Movement", "Planting Record",

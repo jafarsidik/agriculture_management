@@ -7,7 +7,7 @@ def execute(filters=None):
     cond={}
     for k in ("farm","farm_plot","crop","season","status"):
         if filters.get(k): cond[k]=filters[k]
-    rows=frappe.get_all("Planting Record", filters=cond, fields=["name","farm","farm_plot","crop","season","planting_date","area_planted","planting_method","status","estimated_yield","expected_harvest","budget","estimated_total_cost","seed_qty","actual_harvest"], order_by="planting_date desc")
+    rows=frappe.get_all("Planting Record", filters=cond, fields=["name","farm","farm_plot","crop","season","planting_date","area_planted","planting_method","status","estimated_yield","expected_harvest","budget","estimated_total_cost","actual_harvest"], order_by="planting_date desc")
     return get_columns(), rows
 
 def get_columns():

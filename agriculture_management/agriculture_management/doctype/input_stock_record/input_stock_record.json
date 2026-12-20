@@ -116,7 +116,7 @@
    "fieldname": "ref_doctype",
    "fieldtype": "Select",
    "label": "Reference DocType",
-   "options": "\nFarm Purchase Order\nFarm Activity\nManual"
+   "options": "\nFarm Purchase Order\nPlanting Record\nManual"
   },
   {
    "fieldname": "ref_name",

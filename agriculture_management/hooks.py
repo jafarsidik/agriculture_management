@@ -158,18 +158,12 @@ scheduler_events = {
 	"agriculture_management.tasks.check_maintenance_due",		
 	"agriculture_management.tasks.fetch_weather_data",		
 	"agriculture_management.tasks.check_low_stock",
-	"agriculture_management.tasks.send_plan_reminders",
 	"agriculture_management.agriculture_integration.engine.retry_failed",
 	"agriculture_management.agriculture_integration.engine.run_scheduled_rules",
 	],
 	"hourly": [
 		"agriculture_management.agriculture_integration.engine.process_due_queue",
 	],
-	"cron": {
-		"0 7 * * *": [
-			"agriculture_management.tasks.notify_overdue_tasks",
-		],
-	},
 # 	"weekly": [
 # 		"agriculture_management.tasks.weekly"
 # 	],
@@ -345,8 +339,6 @@ override_whitelisted_methods = {
 	"geotag_das.api.diagnosis.diagnose": "agriculture_management.field_api.api.diagnosis.diagnose",
 	"geotag_das.api.traceability.get_traceability": "agriculture_management.field_api.api.traceability.get_traceability",
 	"geotag_das.api.traceability.get_label": "agriculture_management.field_api.api.traceability.get_label",
-	"geotag_das.api.tasks.list_tasks": "agriculture_management.field_api.api.tasks.list_tasks",
-	"geotag_das.api.tasks.complete_task": "agriculture_management.field_api.api.tasks.complete_task",
 }
 
 # Alias publik baru untuk pihak ketiga; `geotag_das.api.*` dipertahankan sebagai alias.

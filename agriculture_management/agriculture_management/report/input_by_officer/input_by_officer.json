@@ -16,7 +16,7 @@
  "name": "Input by Officer",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "Farm Activity",
+ "ref_doctype": "Planting Record",
  "report_name": "Input by Officer",
  "report_type": "Script Report",
  "roles": [

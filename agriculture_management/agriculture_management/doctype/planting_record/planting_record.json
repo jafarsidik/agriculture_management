@@ -23,8 +23,6 @@
   "area_planted",
   "planting_method",
   "planting_density",
-  "assigned_worker",
-  "yield_unit",
   "notes",
   "tab_budget",
   "section_plan",
@@ -33,19 +31,16 @@
   "budget",
   "column_break_budget",
   "estimated_labor_cost",
-  "estimated_seed_cost",
-  "estimated_fertilizer_cost",
+  "estimated_input_cost",
+  "estimated_equipment_cost",
   "estimated_total_cost",
   "budget_remaining",
   "section_workers",
   "workers",
-  "section_seeds",
-  "seeds",
-  "section_fertilizers",
-  "fertilizers",
-  "seed_source",
-  "seed_qty",
-  "seed_cost",
+  "section_inputs",
+  "inputs",
+  "section_equipment",
+  "equipment",
   "tab_aktivitas",
   "section_activity_plan",
   "activity_plan",
@@ -53,7 +48,9 @@
   "activity_html",
   "tab_pembelian",
   "section_realisasi",
-  "realisasi_html"
+  "realisasi_html",
+  "section_harvest",
+  "harvest_html"
  ],
  "fields": [
   {
@@ -178,20 +175,6 @@
    "label": "Planting Density"
   },
   {
-   "fieldname": "assigned_worker",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Assigned Worker",
-   "options": "Farm Worker"
-  },
-  {
-   "default": "Kg",
-   "fieldname": "yield_unit",
-   "fieldtype": "Float",
-   "in_list_view": 1,
-   "label": "Yield Unit"
-  },
-  {
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
@@ -234,32 +217,37 @@
    "fieldname": "estimated_labor_cost",
    "fieldtype": "Currency",
    "read_only": 1,
-   "label": "Estimasi Tenaga Kerja"
+   "label": "Estimasi Tenaga Kerja",
+   "allow_on_submit": 1
   },
   {
-   "fieldname": "estimated_seed_cost",
+   "fieldname": "estimated_input_cost",
    "fieldtype": "Currency",
    "read_only": 1,
-   "label": "Estimasi Bibit"
+   "label": "Estimasi Input",
+   "allow_on_submit": 1
   },
   {
-   "fieldname": "estimated_fertilizer_cost",
+   "fieldname": "estimated_equipment_cost",
    "fieldtype": "Currency",
    "read_only": 1,
-   "label": "Estimasi Pupuk"
+   "label": "Estimasi Alat",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "estimated_total_cost",
    "fieldtype": "Currency",
    "read_only": 1,
    "bold": 1,
-   "label": "Total Estimasi Biaya"
+   "label": "Total Estimasi Biaya",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "budget_remaining",
    "fieldtype": "Currency",
    "read_only": 1,
-   "label": "Sisa Budget"
+   "label": "Sisa Budget",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "section_workers",
@@ -270,51 +258,32 @@
    "fieldname": "workers",
    "fieldtype": "Table",
    "label": "Worker",
-   "options": "Planting Worker"
+   "options": "Activity Worker",
+   "allow_on_submit": 1
   },
   {
-   "fieldname": "section_seeds",
+   "fieldname": "section_inputs",
    "fieldtype": "Section Break",
-   "label": "Bibit"
+   "label": "Input (Bibit / Pupuk / Pestisida)"
   },
   {
-   "fieldname": "seeds",
+   "fieldname": "inputs",
    "fieldtype": "Table",
-   "label": "Bibit",
-   "options": "Planting Input"
+   "label": "Input",
+   "options": "Activity Input",
+   "allow_on_submit": 1
   },
   {
-   "fieldname": "section_fertilizers",
+   "fieldname": "section_equipment",
    "fieldtype": "Section Break",
-   "label": "Pupuk"
+   "label": "Equipment (Alat)"
   },
   {
-   "fieldname": "fertilizers",
+   "fieldname": "equipment",
    "fieldtype": "Table",
-   "label": "Pupuk",
-   "options": "Planting Input"
-  },
-  {
-   "fieldname": "seed_source",
-   "fieldtype": "Link",
-   "in_list_view": 0,
-   "label": "Seed Source",
-   "options": "Farm Input",
-   "hidden": 1
-  },
-  {
-   "fieldname": "seed_qty",
-   "fieldtype": "Float",
-   "in_list_view": 0,
-   "label": "Seed Quantity",
-   "hidden": 1
-  },
-  {
-   "fieldname": "seed_cost",
-   "fieldtype": "Currency",
-   "in_list_view": 0,
-   "label": "Seed Cost",
-   "hidden": 1
+   "label": "Equipment",
+   "options": "Activity Equipment",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "tab_aktivitas",
@@ -324,13 +293,14 @@
   {
    "fieldname": "section_activity_plan",
    "fieldtype": "Section Break",
-   "label": "Rencana Aktivitas (Activity Plan)"
+   "label": "Rencana & Realisasi Aktivitas"
   },
   {
    "fieldname": "activity_plan",
    "fieldtype": "Table",
-   "label": "Rencana Aktivitas",
-   "options": "Planting Activity"
+   "label": "Aktivitas",
+   "options": "Planting Activity",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "section_activity_summary",
@@ -356,6 +326,16 @@
    "fieldname": "realisasi_html",
    "fieldtype": "HTML",
    "label": "Realisasi Biaya"
+  },
+  {
+   "fieldname": "section_harvest",
+   "fieldtype": "Section Break",
+   "label": "Hasil Panen"
+  },
+  {
+   "fieldname": "harvest_html",
+   "fieldtype": "HTML",
+   "label": "Hasil Panen"
   }
  ],
  "grid_page_length": 50,
@@ -363,7 +343,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-20 10:00:00",
+ "modified": "2026-12-20 12:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Planting Record",

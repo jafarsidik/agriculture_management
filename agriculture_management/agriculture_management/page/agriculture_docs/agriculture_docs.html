@@ -139,9 +139,10 @@
       <li>AG Manager melengkapi master: Crop, Farm, Farm Plot, Worker, Input, Activity Type, Harvest Grade.</li>
       <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak — satu halaman 4 tab
         (Tanam, Rencana &amp; Budget, Aktivitas, Pembelian &amp; Biaya), termasuk estimasi hasil &amp; tanggal panen.</li>
-      <li>Activity Plan bisa diisi manual atau <b>Isi dari Tanaman</b> (template Crop Growth Stage + pupuk);
+      <li>Activity Plan (di dalam Planting Record) bisa diisi manual atau <b>Isi dari Tanaman</b> (template Crop Growth Stage + pupuk);
         <b>Production Plan</b> &amp; <b>Agronomy plan</b> tetap bisa disusun terpisah.</li>
-      <li>Field officer melihat jadwal di HP; pengingat dikirim menjelang tanggal (H-1).</li>
+      <li>Field officer melihat jadwal aktivitas di Planting Record; pengingat/notifikasi dapat ditambahkan
+        lewat API atau integrasi notifikasi.</li>
     </ol>
     <h4>Do — pelaksanaan</h4>
     <ol class="docs-steps">
@@ -170,7 +171,7 @@
       <tbody>
         <tr><td><b>AG Manager</b> (owner/atasan)</td><td>Memantau biaya/hasil, <b>validasi/approve</b>, memberi instruksi, mengatur integrasi &amp; pengguna</td><td>Workspace, Cost &amp; KPI, Reporting, WebGIS, Integration Dashboard</td></tr>
         <tr><td><b>AG Officer</b> (operator data)</td><td>Input &amp; kelola <b>seluruh data pertanian</b> (master, musim, aktivitas, agronomi, panen, pasca-panen) dan <b>membuat tugas</b> untuk field officer</td><td>Semua modul pertanian (kecuali Settings/Integrasi)</td></tr>
-        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) via mobile</td><td>Mobile (Geotag/Catat), AG Field Officer Tasks, WebGIS</td></tr>
+        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) via mobile</td><td>Mobile (Geotag/Catat), Planting Record (Aktivitas), WebGIS</td></tr>
         <tr><td><b>System Manager</b></td><td>Administrator teknis Frappe (setup, role, integrasi)</td><td>Semua + Pengaturan</td></tr>
       </tbody>
     </table>
@@ -194,30 +195,27 @@
     <p><b>Employee adalah master orang</b> — user mengisi Employee sekali. Field officer = Employee dengan <code>ag_field_officer</code> dicentang.</p>
 
 
-    <h3>Delegasi &amp; Tugas</h3>
-    <p><b>AG Officer membuat tugas → tiap AG Field Officer punya daftar tugasnya → dikerjakan di
-      lapangan → AG Manager validasi.</b></p>
+    <h3>Aktivitas di Planting Record</h3>
+    <p><b>Semua rencana kegiatan ada di Planting Record</b> — dari persiapan lahan sampai panen.
+      AG Field Officer membuka Planting Record yang menjadi tanggung jawabnya dan memperbarui
+      aktivitas di tab <b>Aktivitas</b>.</p>
     <table>
-      <thead><tr><th>Tahap</th><th>DocType</th><th>Siapa</th></tr></thead>
+      <thead><tr><th>Tahap</th><th>Di mana</th><th>Siapa</th></tr></thead>
       <tbody>
         <tr><td>Tetapkan area kerja</td><td><code>Penugasan</code> (field_officer, farm, periode)</td><td>AG Officer / Manager</td></tr>
-        <tr><td>Buat tugas per petak</td><td><code>Rencana Kegiatan</code> (assigned_to, farm_plot, activity_type, planned_date)</td><td>AG Officer</td></tr>
-        <tr><td>Lihat &amp; kerjakan</td><td>Report <b>AG Field Officer Tasks</b> (Desk) · <code>tasks.list_tasks</code> (API)</td><td>AG Field Officer</td></tr>
-        <tr><td>Eksekusi</td><td><code>Farm Activity</code> · <code>Plant Geotag</code> · agronomi (observasi/uji tanah/kesehatan)</td><td>AG Field Officer</td></tr>
+        <tr><td>Rencanakan aktivitas</td><td><code>Planting Record</code> → tab <b>Aktivitas</b> (activity_type, worker, planned_date)</td><td>AG Officer / Manager</td></tr>
+        <tr><td>Eksekusi / update</td><td><code>Planting Record</code> → status, tanggal realisasi, worker, catatan, lampiran</td><td>AG Field Officer</td></tr>
+        <tr><td>Pemakaian aktual</td><td><code>Planting Record</code> → tabel Worker / Input / Equipment</td><td>AG Field Officer</td></tr>
         <tr><td>Validasi</td><td><code>Plant Geotag.status_validasi</code>, <code>Harvest Quality Inspection.result</code></td><td>AG Manager</td></tr>
-        <tr><td>Progres &amp; rekap</td><td>Planting Record (target vs tertanam) · report <b>Input by Officer</b></td><td>otomatis</td></tr>
+        <tr><td>Progres &amp; rekap</td><td><b>Planting Register</b> · report <b>Input by Officer</b></td><td>otomatis</td></tr>
       </tbody>
     </table>
-    <p>Setiap record eksekusi menyimpan <b><code>assigned_officer</code></b> (Link User) — di mobile
-      terisi otomatis dari user login, di Desk bisa diisi saat mendelegasikan. Untuk audit, ada juga
-      <code>owner</code>/<code>modified_by</code> bawaan.</p>
-    <div class="docs-callout tip"><b>AG Field Officer Tasks &amp; Notifikasi</b>
-      Report <b>AG Field Officer Tasks</b> menampilkan tugas per <b>AG Field Officer</b> (pilih officer, atau semua); tersedia juga <b>Tasks by Officer</b>
-      (semua officer, ada hitungan terlambat) dan <b>Input by Officer</b> (rekap input per doctype).
-      Gunakan tombol <b>Buat Tugas</b> di report untuk membuat <code>Rencana Kegiatan</code> cepat
-      (pilih field officer + farm/plot). Saat tugas dibuat, assignee menerima <b>notifikasi lonceng</b>
-      + assignment (ToDo); H-1 ada pengingat email + notifikasi (<code>send_plan_reminders</code>), dan
-      tugas terlambat dinotifikasi setiap <b>07:00</b> (<code>notify_overdue_tasks</code>).</div>
+    <p>Karena aktivitas berada di dalam Planting Record, setiap kegiatan otomatis tahu
+      <b>planting record</b>-nya — tidak ada lagi dokumen <code>Rencana Kegiatan</code> atau
+      <code>Farm Activity</code> terpisah.</p>
+    <div class="docs-callout note"><b>Mulai dari mana?</b> Buka <b>Planting Record</b> yang aktif →
+      tab <b>Aktivitas</b> → pilih baris kegiatan → ubah status/tanggal realisasi. Ringkasan
+      rencana, realisasi biaya, dan hasil panen tampil di halaman yang sama.</div>
 
 
     <h3>Urutan Input Data</h3>
@@ -225,11 +223,11 @@
       <li><b>Mapping &amp; Area</b>: buat <b>Farm</b> lalu <b>Farm Plot</b>.</li>
       <li><b>Master</b>: Crop, Crop Season, Farm Input, Farm Worker, Farm Equipment, Activity Type, Harvest Grade.</li>
       <li><b>Planting Record</b> (4 tab) dulu — plot harus <i>Available</i>. Isi Rencana &amp; Budget dan
-        Activity Plan (bisa <b>Isi dari Tanaman</b>); setelah submit plot menjadi <i>Planted</i> dan
-        Rencana Kegiatan dibuat otomatis.</li>
+        Activity Plan (bisa <b>Isi dari Tanaman</b>); setelah submit plot menjadi <i>Planted</i>.</li>
       <li><b>Pembelian</b> (opsional): dari tab Pembelian &amp; Biaya → <b>Buat Purchase Order</b> (draft per supplier).</li>
-      <li><b>Eksekusi</b>: Farm Activity / Harvest Record / Agronomi. Rencana Kegiatan juga bisa dibuat manual
-        (Farm → Plot → Planting Record otomatis terfilter).</li>
+      <li><b>Eksekusi</b>: AG Field Officer membuka Planting Record → tab Aktivitas → update status/tanggal
+        realisasi; catat pemakaian aktual di tabel Worker/Input/Equipment. Panen &amp; agronomi tetap di
+        Harvest Record / Crop Observation / Soil Test.</li>
       <li><b>Pasca-panen</b>: Post Harvest Batch (pilih Harvest) → Quality Inspection → Packaging → Storage Movement.</li>
     </ol>
     <p>Form otomatis memfilter: <b>Plot</b> menurut Farm, <b>Planting Record</b> menurut Plot, <b>Season</b> menurut Farm;
@@ -274,11 +272,11 @@
       <thead><tr><th>Section</th><th>Link</th></tr></thead>
       <tbody>
         <tr><td><b>Mapping &amp; Area</b></td><td>Farm · Farm Plot · Plant Geotag · Waypoint</td></tr>
-        <tr><td><b>Season &amp; Planting</b></td><td>Planting Record · Activity Plan · Weather &amp; Advisory</td></tr>
+        <tr><td><b>Season &amp; Planting</b></td><td>Planting Record (termasuk Activity Plan) · Weather &amp; Advisory</td></tr>
         <tr><td><b>Production Planning</b></td><td>Production Plan · Yield Forecast · Harvest Schedule · Production Variance</td></tr>
         <tr><td><b>Agronomy</b></td><td>Crop Observation · Soil Test · Plant Health Assessment · Crop Nutrient Plan · Crop Treatment Plan</td></tr>
         <tr><td><b>Field Team</b></td><td>AG Field Officer · AG Field Officer Assignment · Device</td></tr>
-        <tr><td><b>Field Activities &amp; Labor</b></td><td>Farm Activity · Labor Attendance</td></tr>
+        <tr><td><b>Field Activities &amp; Labor</b></td><td>Planting Record (Aktivitas) · Labor Attendance</td></tr>
         <tr><td><b>Inputs &amp; Procurement</b></td><td>Farm Purchase Order · Input Stock Record · Input Stock Balance</td></tr>
         <tr><td><b>Equipment, Irrigation &amp; Pest</b></td><td>Equipment Maintenance · Irrigation Log · Pest and Disease Log</td></tr>
         <tr><td><b>Cost &amp; KPI</b></td><td>Farm Expense · Farm Cost Sheet</td></tr>
@@ -294,7 +292,7 @@
       <ol class="docs-steps">
         <li>Isi <b>Master Data</b> minimum: Farm, Farm Plot, Crop, Crop Season.</li>
         <li>Buat <b>Planting Record</b> per petak.</li>
-        <li>Catat satu <b>Farm Activity</b> (atau lewat mobile) dan satu <b>Harvest Record</b>.</li>
+        <li>Update aktivitas di <b>Planting Record</b> (atau lewat mobile) dan catat satu <b>Harvest Record</b>.</li>
         <li>Buka <b>WebGIS</b> untuk melihat titik; buka <b>Reporting</b> untuk melihat rekap.</li>
       </ol>
     </div>
@@ -339,15 +337,15 @@
     <p class="docs-meta">Plan · AG Officer / AG Manager</p>
     <ul>
       <li><b>Tab Tanam</b>: farm, plot (hanya yang <i>Available</i>), crop, season, tanggal tanam, luas, metode, kepadatan, status, estimasi &amp; aktual panen, catatan.</li>
-      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, estimasi hasil, <b>budget</b> (plafon), tabel <b>Worker</b> (rencana jam &amp; upah), <b>Bibit</b> (Farm Input tipe <i>Seed</i>), dan <b>Pupuk</b> (tipe <i>Fertilizer</i>). Satuan, harga, dan supplier terisi otomatis; total estimasi tenaga + bibit + pupuk serta sisa/over budget dihitung otomatis.</li>
-      <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase. Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. Activity Plan tetap bisa diisi/diedit manual. Setelah submit, setiap baris otomatis menjadi <b>Rencana Kegiatan</b> (ToDo + notifikasi untuk field officer).</li>
-      <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari tabel Bibit + Pupuk, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO, Farm Expense, dan biaya Farm Activity dibanding budget.</li>
-      <li>Saat submit: plot menjadi <b>Planted</b> dan status Planting Record <b>Active</b>; pembatalan mengembalikan plot ke <b>Available</b> serta membatalkan Rencana Kegiatan yang belum selesai.</li>
+      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, estimasi hasil, <b>budget</b> (plafon), tabel <b>Worker</b> (jam &amp; upah), <b>Input</b> (bibit/pupuk/pestisida), dan <b>Equipment</b> (alat). Satuan, harga, dan jenis input terisi otomatis; total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
+      <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase (Jenis Kegiatan, <b>Worker</b>, Tanggal Rencana, Status, Tanggal Realisasi, Catatan). Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. AG Field Officer memperbarui status/tanggal di sini — tidak ada DocType aktivitas terpisah.</li>
+      <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari tabel <b>Input</b>, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO dan Farm Expense dibanding budget, serta ringkasan <b>hasil panen</b>.</li>
+      <li>Saat submit: plot menjadi <b>Planted</b> dan status Planting Record <b>Active</b>; pembatalan mengembalikan plot ke <b>Available</b>.</li>
     </ul>
     <div class="docs-callout tip"><b>Alur Rencana Tanam</b><br/>
-      Isi Planting Record (4 tab) → <b>Submit</b> → Rencana Kegiatan &amp; tugas field officer dibuat otomatis →
-      <b>Buat Purchase Order</b> dari tab Pembelian &amp; Biaya → PO disetujui/di-submit → stok masuk →
-      field officer mencatat <b>Farm Activity</b> → realisasi vs budget terlihat di Planting Record.
+      Isi Planting Record (4 tab) → <b>Submit</b> → <b>Buat Purchase Order</b> dari tab Pembelian &amp; Biaya →
+      PO disetujui/di-submit → stok masuk → AG Field Officer update status aktivitas + pemakaian aktual di
+      Planting Record → realisasi vs budget &amp; hasil panen terlihat di halaman yang sama.
       Jika masih ada draft PO untuk planting yang sama, tombol akan menolak agar tidak dobel — selesaikan/hapus draft dulu.</div>
     <div class="docs-callout note"><b>Template per Crop</b> diatur sekali di master <b>Crop</b>:
       isi <code>Crop Growth Stage</code> (nama fase, hari ke-, key activities, dan <b>Jenis Kegiatan</b>/<code>activity_type</code>)
@@ -368,7 +366,7 @@
     <p class="docs-meta">Plan · AG Manager</p>
     <ul>
       <li><b>Crop Nutrient Plan</b> &amp; <b>Crop Treatment Plan</b>: rencana pemupukan/nutrisi dan penanganan hama/penyakit (bisa berbasis Soil Test).</li>
-      <li><b>Activity Plan</b> (DocType <code>Rencana Kegiatan</code>): tugas per petak di kalender; petani melihat di HP dan menerima pengingat H-1. Bisa dibuat manual, atau otomatis dari Activity Plan <b>Planting Record</b> saat submit.</li>
+      <li><b>Activity Plan</b> kini berada di dalam <b>Planting Record</b> (tab Aktivitas): jenis kegiatan, worker, tanggal rencana, status, tanggal realisasi.</li>
       <li><b>Weather &amp; Advisory</b>: prakiraan cuaca + rekomendasi risiko (mis. hujan → tunda semprot). Provider diatur di Agriculture Settings.</li>
     </ul>
 
@@ -382,13 +380,12 @@
       <li><b>Device</b>: perangkat per <b>user</b> (1 user boleh banyak); status approved/pending/blocked, <b>Perangkat Utama</b>, dan <b>Terakhir Online</b>.</li>
     </ul>
 
-    <h4>Farm Activity</h4>
+    <h4>Aktivitas Lapangan (di Planting Record)</h4>
     <p class="docs-meta">Do · AG Field Officer</p>
     <ul>
-      <li>Aktivitas harian per kebun/plot/penanaman/musim dengan tipe (olah lahan, tanam, pupuk, semprot, irigasi, penyiangan, panen, pascapanen).</li>
-      <li>Tertaut ke <code>planting_record</code> dan <code>rencana_kegiatan</code>, sehingga aktivitas dalam satu musim/penanaman mudah dilacak dari Planting Record (tab <b>Aktivitas</b>).</li>
-      <li>Child: <b>Activity Worker</b> (peran, jam, upah, lembur), <b>Activity Input</b> (bahan, jumlah, tarif), <b>Activity Equipment</b> (jam pakai, BBM, biaya).</li>
-      <li>Sistem menjumlahkan biaya tenaga/input/alat; submit membuat stok keluar &amp; menambah jam pakai alat.</li>
+      <li>Tidak ada DocType aktivitas terpisah. Semua aktivitas ada di <b>Planting Record</b> (tab <b>Aktivitas</b>): jenis kegiatan, worker, tanggal rencana, status, tanggal realisasi, catatan, lampiran.</li>
+      <li>Tabel <b>Worker</b>, <b>Input</b>, dan <b>Equipment</b> di Planting Record mencatat rencana &amp; pemakaian aktual (jam/upah, jumlah/tarif, jam pakai/BBM/biaya).</li>
+      <li>Karena baris aktivitas berada di dalam Planting Record, setiap kegiatan otomatis terkait ke planting/musim yang benar.</li>
     </ul>
 
     <h4>Labor Attendance</h4>
@@ -405,16 +402,17 @@
       <tbody>
         <tr><td><b>Input Stock Record</b></td><td>Mutasi stok: In (Purchase/Transfer), Out (Activity/Disposal), Adjustment; referensi dokumen sumber, batch, expiry, saldo setelah</td></tr>
         <tr><td><b>Input Stock Balance</b></td><td>Saldo stok per kebun+item, min stok, status (Normal/Low/Out of Stock)</td></tr>
-        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk. Bisa dibuat otomatis dari <b>Planting Record</b> (Bibit + Pupuk per supplier); field <code>planting_record</code> menautkan ke rencana tanam</td></tr>
+        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk. Bisa dibuat otomatis dari <b>Planting Record</b> (tabel Input per supplier); field <code>planting_record</code> menautkan ke rencana tanam</td></tr>
       </tbody>
     </table>
-    <p>Submit <b>Farm Activity</b> memvalidasi kecukupan stok; jika kurang, sistem menolak dengan nama item &amp; jumlah.</p>
+    <p>Pemakaian input/alat dicatat di tabel <b>Input</b>/<b>Equipment</b> pada Planting Record.
+      Stok keluar dapat dicatat lewat <b>Input Stock Record</b> (Out/Activity) atau tombol buatan sendiri.</p>
 
     <h4>Alat &amp; Pemeliharaan</h4>
     <p class="docs-meta">Do · Admin</p>
     <ul>
       <li><b>Farm Equipment</b>: master alat (kategori, nilai, status, jam pakai, interval servis).</li>
-      <li><b>Equipment Maintenance</b>: tipe (Preventive/Corrective/Emergency/Inspection), jadwal, teknisi, biaya jasa, <b>Maintenance Part</b> (spare part), status, tautan ke farm/activity.</li>
+      <li><b>Equipment Maintenance</b>: tipe (Preventive/Corrective/Emergency/Inspection), jadwal, teknisi, biaya jasa, <b>Maintenance Part</b> (spare part), status, tautan ke <code>planting_record</code>.</li>
     </ul>
 
     <h4>Irigasi &amp; Hama</h4>
@@ -544,10 +542,10 @@
         <tr><td><b>Executive</b></td><td>Farm Management Summary · Cost Breakdown Analysis · Budget vs Actual · Cost per Ha Kg Trend · Farm Profitability</td></tr>
         <tr><td><b>Production</b></td><td>Harvest Summary Report · Crop Yield Analysis · Planting Register · Harvest Grade Quality · Land Utilization · Crop Season Progress</td></tr>
         <tr><td><b>Finance</b></td><td>Sales Revenue Report · Sales by Customer Crop · AR Payment Status · Farm Expense Recap · Procurement Register</td></tr>
-        <tr><td><b>Labor</b></td><td>Labor Cost Recap · Worker Productivity</td></tr>
-        <tr><td><b>Inventory</b></td><td>Input Stock Balance Report · Stock Movement Ledger · Input Consumption vs Stock · Input Usage and Cost</td></tr>
+        <tr><td><b>Labor</b></td><td>Labor Cost Recap</td></tr>
+        <tr><td><b>Inventory</b></td><td>Input Stock Balance Report · Stock Movement Ledger · Input Consumption vs Stock</td></tr>
         <tr><td><b>Equipment</b></td><td>Equipment Utilization · Equipment Maintenance History</td></tr>
-        <tr><td><b>Field Operations</b></td><td>Farm Activity Cost · Irrigation Summary</td></tr>
+        <tr><td><b>Field Operations</b></td><td>Irrigation Summary</td></tr>
         <tr><td><b>WebGIS</b></td><td>Plant Geotag Validation</td></tr>
         <tr><td><b>Master</b></td><td>Farm and Plot Master · Perizinan Register</td></tr>
       </tbody>
@@ -633,7 +631,7 @@
       <thead><tr><th>Layar</th><th>Data inti</th><th>Doctype server</th></tr></thead>
       <tbody>
         <tr><td><b>Geotag Tanaman</b></td><td>foto + koordinat + akurasi + watermark</td><td><code>Plant Geotag</code> + <code>Foto Tanaman</code></td></tr>
-        <tr><td><b>Catat Kegiatan</b></td><td>jenis, tanggal, petak, catatan, foto; tenaga (pekerja, jam); input (item, jumlah, satuan)</td><td><code>Farm Activity</code> + <code>Activity Worker/Input/Equipment</code></td></tr>
+        <tr><td><b>Update Aktivitas</b></td><td>status, tanggal realisasi, worker, catatan; tenaga/input/alat aktual</td><td><code>Planting Record</code> → tab Aktivitas + tabel Worker/Input/Equipment</td></tr>
         <tr><td><b>Catat Panen</b></td><td>tanggal, petak, grade + berat kotor/tara/bersih, harga, foto</td><td><code>Harvest Record</code> + <code>Harvest Line</code></td></tr>
         <tr><td><b>Catat Biaya</b></td><td>tanggal, kategori, jumlah, keterangan, foto struk</td><td><code>Farm Expense</code></td></tr>
         <tr><td><b>Lapor Hama/Penyakit</b></td><td>tanggal, petak, jenis, tingkat serangan, foto gejala, catatan; hasil AI (label/keyakinan/rekomendasi)</td><td><code>Pest and Disease Log</code></td></tr>
@@ -767,7 +765,7 @@
     <h3>Data &amp; sinkronisasi</h3>
     <ul>
       <li><code>agriculture_management.field_api.api.mobile.get_bundle</code> — bundel offline field officer: penugasan + plot + crop + master.</li>
-      <li><code>agriculture_management.field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>. Doctype didukung: <code>Plant Geotag</code>, <code>Farm Activity</code>, <code>Harvest Record</code>. Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
+      <li><code>agriculture_management.field_api.api.mobile.sync_batch</code> — <code>{items:[{client_uuid, doctype, payload}]}</code>. Doctype didukung: <code>Plant Geotag</code>, <code>Harvest Record</code>, <code>Pest and Disease Log</code>, <code>Farm Expense</code>, agronomi &amp; pasca-panen. Balasan <code>accepted | duplicate | rejected</code> + <code>reasons</code>; idempoten per <code>client_uuid</code> per doctype.</li>
       <li><code>agriculture_management.field_api.api.mobile.upload_photo</code> — foto per potongan, <code>multipart/form-data</code> (<code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
       <li><code>agriculture_management.field_api.api.mobile.upload_attachment</code> — lampiran kegiatan/panen/biaya/hama, <code>multipart/form-data</code> (<code>doctype</code>, <code>client_uuid</code>, <code>chunk_index</code>, <code>total_chunks</code>, <code>data</code>).</li>
       <li><b>Hasil satu capture</b> = satu dokumen <b><code>Plant Geotag</code></b> (<code>status_validasi</code> awal <code>Perlu Review</code>) dengan satu baris child <b><code>Foto Tanaman</code></b>. <code>upload_photo</code> merakit potongan lalu menyimpannya sebagai <b><code>File</code></b> privat (<code>attached_to_doctype = Plant Geotag</code>); URL-nya mengisi <code>Foto Tanaman.foto</code>. Capture tanpa foto dapat ditolak (<code>photo_missing</code>).</li>
@@ -776,14 +774,13 @@
     <h3>Kunci payload</h3>
     <ul>
       <li><b>Plant Geotag</b>: <code>farm_plot_id</code>, <code>crop_id</code>, <code>lat</code>, <code>lon</code>, <code>accuracy_m</code>, <code>photo_sha256</code>, <code>device_id</code>, <code>captured_wall_time</code>, <code>distance_confirmed_m</code>.</li>
-      <li><b>Farm Activity</b>: <code>farm</code>, <code>farm_plot</code>, <code>activity_type</code>, <code>activity_date</code>, <code>status</code>, <code>notes</code>, <code>attachment</code>.</li>
       <li><b>Harvest Record</b>: <code>farm</code>, <code>farm_plot</code>, <code>crop</code>, <code>season</code>, <code>planting_record</code>, <code>harvest_date</code>, <code>yield_unit</code>, <code>net_weight</code>.</li>
     </ul>
 
     <h3>Foto: tanaman vs kegiatan</h3>
     <ul>
       <li><b>Foto tanaman</b> (bukti geotag) → child <b><code>Foto Tanaman</code></b> di bawah <code>Plant Geotag</code>: banyak foto, tiap baris punya <code>sha256</code>, geotag (<code>longitude</code>/<code>latitude</code>), <code>waktu</code>, dan <code>keterangan</code>.</li>
-      <li><b>Foto kegiatan &amp; panen</b> → cukup field <code>attachment</code> pada <code>Farm Activity</code>/<code>Harvest Record</code> (satu lampiran).</li>
+      <li><b>Foto kegiatan</b> → lampiran pada baris <b>Activity Plan</b> di Planting Record (Desk). <b>Foto panen</b> → field <code>attachment</code> pada <code>Harvest Record</code>.</li>
       <li>Jangan memakai <code>Foto Tanaman</code> untuk kegiatan — itu child khusus <code>Plant Geotag</code>.</li>
     </ul>
 
@@ -797,7 +794,8 @@
       <li><code>agriculture_management.field_api.api.gis.get_features</code>, <code>get_feature_detail</code>, <code>review_validation</code>, <code>get_devices</code>, <code>get_field_officer_live</code></li>
       <li><code>agriculture_management.field_api.api.share.get_public_view</code>, <code>get_public_features</code></li>
       <li><code>agriculture_management.field_api.api.report.export_status</code>, <code>agriculture_management.field_api.api.traceability.get_traceability</code>, <code>get_label</code></li>
-      <li><code>agriculture_management.field_api.api.tasks.list_tasks</code> (tugas per user + rentang tanggal), <code>agriculture_management.field_api.api.tasks.complete_task</code> (tandai tugas selesai), <code>agriculture_management.field_api.api.tasks.field_officer_users</code></li>
+      <li><code>agriculture_management.field_api.api.tasks.field_officer_users</code> (daftar user AG Field Officer untuk filter).</li>
+      <li><code>agriculture_management.field_api.api.mobile.update_activity</code> — perbarui satu baris Activity Plan di Planting Record (<code>planting_record</code>, <code>activity</code>, <code>status</code>, <code>actual_date</code>, <code>worker</code>, <code>notes</code>).</li>
       <li><code>agriculture_management.field_api.api.field_officer.decide_device</code> (setujui/tolak/blokir perangkat), <code>agriculture_management.field_api.api.weather.get_weather</code>, <code>agriculture_management.field_api.api.diagnosis.diagnose</code></li>
     </ul>
     <p>Nama lama yang setara: ganti prefiks <code>agriculture_management.field_api.api.</code> (atau alias
@@ -852,7 +850,7 @@
       <li><b>Kenapa laporan kosong?</b> Cek filter dan <b>Include Draft</b> (aktif default).</li>
       <li><b>Kenapa perangkat field_officer belum bisa login?</b> Device masih <b>Pending</b>; setujui lewat <b>Device</b>.</li>
       <li><b>Kenapa integrasi tidak jalan?</b> Pastikan <code>enable_integrations</code> menyala, koneksi lolos <b>Test</b>, dan rule aktif.</li>
-      <li><b>Kenapa Submit Farm Activity gagal?</b> Stok input kurang; sistem menyebut nama item &amp; jumlah.</li>
+      <li><b>Kenapa stok tidak berkurang otomatis?</b> Pemakaian aktual dicatat di Planting Record; buat <b>Input Stock Record</b> (Out/Activity) bila ingin mengurangi stok.</li>
     </ul>
   </div>
 </div>

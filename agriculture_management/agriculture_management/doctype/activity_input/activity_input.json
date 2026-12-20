@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "input_item",
+  "input_type",
   "quantity",
   "unit",
   "column_break_nnfq",
@@ -22,18 +23,30 @@
    "in_list_view": 1,
    "label": "Input Item",
    "options": "Farm Input",
-   "reqd": 1
+   "reqd": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "input_type",
+   "fieldtype": "Data",
+   "read_only": 1,
+   "in_list_view": 1,
+   "label": "Jenis",
+   "fetch_from": "input_item.input_type",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "quantity",
    "fieldtype": "Float",
    "in_list_view": 1,
    "label": "Quantity",
-   "reqd": 1
+   "reqd": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "column_break_nnfq",
-   "fieldtype": "Column Break"
+   "fieldtype": "Column Break",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "unit",
@@ -41,31 +54,36 @@
    "in_list_view": 1,
    "label": "Unit",
    "options": "UOM",
-   "reqd": 1
+   "reqd": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "total_amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Total Amount",
-   "read_only": 1
+   "read_only": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "batch_no",
    "fieldtype": "Data",
-   "label": "Batch / Lot No"
+   "label": "Batch / Lot No",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "expiry_date",
    "fieldtype": "Date",
-   "label": "Expiry Date"
+   "label": "Expiry Date",
+   "allow_on_submit": 1
   },
   {
    "fieldname": "rate",
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Rate (IDR)",
-   "reqd": 1
+   "reqd": 1,
+   "allow_on_submit": 1
   }
  ],
  "grid_page_length": 50,

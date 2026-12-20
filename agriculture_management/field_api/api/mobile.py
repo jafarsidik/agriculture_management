@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 import frappe
 from frappe.auth import get_login_attempt_tracker
-from frappe.utils import cstr, flt, getdate
+from frappe.utils import cstr, flt, getdate, today
 from frappe.utils.password import check_password
 
 from . import _mobile
@@ -326,14 +326,18 @@ def _bundle_master(farm_name, plots_payload):
         order_by="planting_date desc",
         ignore_permissions=True,
     )
-    plans = frappe.get_all(
-        "Rencana Kegiatan",
-        filters={"farm": farm_name, "status": ["!=", "Dibatalkan"]},
-        fields=["name", "farm", "farm_plot", "activity_type", "planned_date", "status",
-                "season", "planting_record", "priority", "estimated_cost", "notes",
-                "actual_date"],
-        order_by="planned_date asc",
-        ignore_permissions=True,
+    plans = frappe.db.sql(
+        """
+        SELECT pa.name, pr.name AS planting_record, pr.farm, pr.farm_plot,
+               pa.activity_type, pa.worker, pa.planned_date, pa.status,
+               pa.actual_date, pa.notes
+        FROM `tabPlanting Activity` pa
+        INNER JOIN `tabPlanting Record` pr ON pa.parent = pr.name
+        WHERE pr.farm = %(farm)s AND pr.docstatus != 2 AND pa.parenttype = 'Planting Record'
+        ORDER BY pa.planned_date ASC, pa.idx ASC
+        """,
+        {"farm": farm_name},
+        as_dict=True,
     )
     activity_types = frappe.get_all(
         "Farm Activity Type",
@@ -443,11 +447,11 @@ def _bundle_master(farm_name, plots_payload):
         ],
         "units": [r["name"] for r in units],
         "plans": [
-            {"id": r["name"], "farm": r["farm"], "farm_plot": r["farm_plot"],
-             "activity_type": r["activity_type"], "planned_date": cstr(r["planned_date"]),
-             "status": cstr(r["status"]), "season": r["season"], "planting_record": r["planting_record"],
-             "priority": cstr(r["priority"]), "estimated_cost": flt(r["estimated_cost"]),
-             "notes": cstr(r["notes"]), "actual_date": cstr(r["actual_date"])}
+            {"id": r["name"], "planting_record": r["planting_record"],
+             "farm": r["farm"], "farm_plot": r["farm_plot"],
+             "activity_type": r["activity_type"], "worker": cstr(r["worker"]),
+             "planned_date": cstr(r["planned_date"]), "status": cstr(r["status"]),
+             "actual_date": cstr(r["actual_date"]), "notes": cstr(r["notes"])}
             for r in plans
         ],
         "production_plan_items": [
@@ -756,167 +760,6 @@ def _apply_plant_geotag(payload, ctx, client_uuid):
     if reasons:
         return reasons, None
     return [], _create_plant(payload, ctx.user, client_uuid)
-
-
-def _validate_farm_activity(payload, ctx):
-    farm = cstr(payload.get("farm")).strip()
-    if not farm or farm not in ctx.farm_names:
-        return ["farm_not_owned"]
-    plot = cstr(payload.get("farm_plot")).strip()
-    plot_farm = frappe.db.get_value("Farm Plot", plot, "farm") if plot else None
-    if not plot_farm or plot_farm != farm:
-        return ["plot_not_found"]
-    activity_type = cstr(payload.get("activity_type")).strip()
-    if not activity_type or not frappe.db.exists("Farm Activity Type", activity_type):
-        return ["missing_required_link"]
-    rencana = cstr(payload.get("rencana_kegiatan")).strip()
-    if rencana and not frappe.db.exists("Rencana Kegiatan", rencana):
-        return ["missing_required_link"]
-    raw_date = payload.get("activity_date")
-    if not raw_date:
-        return ["missing_required_link"]
-    try:
-        getdate(raw_date)
-    except (TypeError, ValueError):
-        return ["invalid_activity_date"]
-    return _validate_activity_children(payload)
-
-
-def _child_rows(payload, key):
-    """Return the list stored under `key`, ignoring anything that is not a list."""
-    rows = payload.get(key)
-    return rows if isinstance(rows, list) else []
-
-
-def _validate_activity_children(payload):
-    """Every worker/input/equipment row must point at an existing record."""
-    reasons = []
-    for row in _child_rows(payload, "worker"):
-        if not isinstance(row, dict) or not frappe.db.exists(
-            "Farm Worker", cstr(row.get("worker")).strip()
-        ):
-            reasons.append("missing_required_link")
-    for row in _child_rows(payload, "inputs_used"):
-        if not isinstance(row, dict) or not frappe.db.exists(
-            "Farm Input", cstr(row.get("input_item")).strip()
-        ):
-            reasons.append("missing_required_link")
-    for row in _child_rows(payload, "equipment_used"):
-        if not isinstance(row, dict) or not frappe.db.exists(
-            "Farm Equipment", cstr(row.get("equipment")).strip()
-        ):
-            reasons.append("missing_required_link")
-    return reasons
-
-
-def _validate_harvest_lines(payload):
-    """Every harvest line must carry an existing grade and a positive gross weight."""
-    for row in _child_rows(payload, "harvest_lines"):
-        if not isinstance(row, dict):
-            return ["invalid_payload"]
-        grade = cstr(row.get("grade")).strip()
-        if not grade or not frappe.db.exists("Harvest Grade", grade):
-            return ["missing_required_link"]
-        if flt(row.get("gross_weight")) <= 0:
-            return ["missing_required_link"]
-    return []
-
-
-def _activity_workers(payload):
-    return [
-        {
-            "worker": cstr(row.get("worker")).strip(),
-            "role": cstr(row.get("role") or "General").strip(),
-            "hours_worked": flt(row.get("hours_worked")),
-            "wage_rate": flt(row.get("wage_rate")),
-            "overtime_hours": flt(row.get("overtime_hours")),
-            "overtime_rate": flt(row.get("overtime_rate")),
-        }
-        for row in _child_rows(payload, "worker")
-        if isinstance(row, dict)
-    ]
-
-
-def _activity_inputs(payload):
-    return [
-        {
-            "input_item": cstr(row.get("input_item")).strip(),
-            "quantity": flt(row.get("quantity")),
-            "unit": cstr(row.get("unit")).strip(),
-            "rate": flt(row.get("rate")),
-            "batch_no": cstr(row.get("batch_no")).strip() or None,
-        }
-        for row in _child_rows(payload, "inputs_used")
-        if isinstance(row, dict)
-    ]
-
-
-def _activity_equipment(payload):
-    return [
-        {
-            "equipment": cstr(row.get("equipment")).strip(),
-            "usage_hours": flt(row.get("usage_hours")),
-            "fuel_used": flt(row.get("fuel_used")),
-            "notes": cstr(row.get("notes")).strip() or None,
-        }
-        for row in _child_rows(payload, "equipment_used")
-        if isinstance(row, dict)
-    ]
-
-
-def _harvest_lines(payload):
-    return [
-        {
-            "grade": cstr(row.get("grade")).strip(),
-            "gross_weight": flt(row.get("gross_weight")),
-            "tare_weight": flt(row.get("tare_weight")),
-            "unit": cstr(row.get("unit") or "Kg").strip(),
-            "market_price": flt(row.get("market_price")),
-            "destination": cstr(row.get("destination")).strip() or None,
-        }
-        for row in _child_rows(payload, "harvest_lines")
-        if isinstance(row, dict)
-    ]
-
-
-def _create_farm_activity(payload, client_uuid):
-    doc = frappe.get_doc(
-        {
-            "doctype": "Farm Activity",
-            "client_uuid": client_uuid,
-            "farm": cstr(payload.get("farm")).strip(),
-            "farm_plot": cstr(payload.get("farm_plot")).strip(),
-            "activity_type": cstr(payload.get("activity_type")).strip(),
-            "activity_date": getdate(payload.get("activity_date")),
-            "season": payload.get("season") or None,
-            "planting_record": payload.get("planting_record") or None,
-            "rencana_kegiatan": cstr(payload.get("rencana_kegiatan")).strip() or None,
-            "status": payload.get("status") or "Completed",
-            "notes": payload.get("notes") or None,
-            "attachment": payload.get("attachment") or None,
-            "worker": _activity_workers(payload),
-            "inputs_used": _activity_inputs(payload),
-            "equipment_used": _activity_equipment(payload),
-            "latitude": flt(payload.get("lat")) if payload.get("lat") is not None else None,
-            "longitude": flt(payload.get("lon")) if payload.get("lon") is not None else None,
-        }
-    )
-    doc.insert(ignore_permissions=True)
-    doc.add_comment("Info", f"Disinkron dari perangkat {cstr(payload.get('device_id'))}")
-    if doc.get("rencana_kegiatan"):
-        frappe.db.set_value(
-            "Rencana Kegiatan",
-            doc.rencana_kegiatan,
-            {"status": "Selesai", "actual_date": doc.activity_date},
-        )
-    return doc.name
-
-
-def _sync_farm_activity(payload, ctx, client_uuid):
-    reasons = _validate_farm_activity(payload, ctx)
-    if reasons:
-        return reasons, None
-    return [], _create_farm_activity(payload, client_uuid)
 
 
 def _validate_harvest_record(payload, ctx):
@@ -1356,9 +1199,53 @@ def _sync_storage_movement(payload, ctx, client_uuid):
     return [], _create_storage_movement(payload, client_uuid)
 
 
+@frappe.whitelist()
+def update_activity(planting_record=None, activity=None, status=None, actual_date=None,
+                    worker=None, notes=None):
+    """Perbarui satu baris Activity Plan di Planting Record (AG Field Officer)."""
+    planting_record = cstr(planting_record).strip()
+    activity = cstr(activity).strip()
+    if not planting_record or not activity:
+        frappe.throw("planting_record dan activity wajib diisi.", frappe.ValidationError)
+
+    field_user = _mobile.resolve_field_user()
+    farm_names = set(_mobile.field_farm_names(field_user))
+    planting = frappe.get_doc("Planting Record", planting_record)
+    if planting.farm not in farm_names:
+        frappe.throw("Planting Record ini bukan milik farm Anda.", frappe.PermissionError)
+
+    row = next(
+        (item for item in (planting.get("activity_plan") or []) if item.name == activity),
+        None,
+    )
+    if not row:
+        frappe.throw("Aktivitas tidak ditemukan pada Planting Record ini.", frappe.DoesNotExistError)
+
+    status = cstr(status).strip()
+    if status and status not in ("Rencana", "Selesai", "Dibatalkan"):
+        frappe.throw("Status aktivitas tidak valid.", frappe.ValidationError)
+    if worker and not frappe.db.exists("Farm Worker", worker):
+        frappe.throw("Worker tidak ditemukan.", frappe.ValidationError)
+
+    values = {}
+    if status:
+        values["status"] = status
+    if actual_date:
+        values["actual_date"] = getdate(actual_date)
+    if worker:
+        values["worker"] = worker
+    if notes is not None:
+        values["notes"] = cstr(notes)
+    if values.get("status") == "Selesai" and not values.get("actual_date") and not row.actual_date:
+        values["actual_date"] = today()
+
+    if values:
+        frappe.db.set_value("Planting Activity", row.name, values, update_modified=False)
+    return {"planting_record": planting_record, "activity": activity, **values}
+
+
 _SYNC_HANDLERS = {
     "Plant Geotag": _apply_plant_geotag,
-    "Farm Activity": _sync_farm_activity,
     "Harvest Record": _sync_harvest_record,
     "Pest and Disease Log": _sync_pest_log,
     "Farm Expense": _sync_farm_expense,
@@ -1538,7 +1425,6 @@ def _finalize_photo(client_uuid):
 
 ATTACHMENT_FIELDS = {
     "Pest and Disease Log": "foto",
-    "Farm Activity": "attachment",
     "Harvest Record": "attachment",
     "Crop Observation": "photo",
     "Plant Health Assessment": "photo",
@@ -1631,7 +1517,7 @@ def _finalize_attachment(doctype, owner, client_uuid):
     return {"received_chunks": len(names), "total_chunks": len(names), "complete": True}
 
 
-EVIDENCE_DOCTYPES = {"Farm Activity", "Harvest Record"}
+EVIDENCE_DOCTYPES = {"Harvest Record"}
 
 
 def _evidence_key(doctype, name):
@@ -1647,14 +1533,6 @@ def get_evidence_targets():
     if not farm_names:
         return {"activities": [], "harvests": []}
 
-    activities = frappe.get_all(
-        "Farm Activity",
-        filters={"farm": ["in", farm_names]},
-        fields=["name", "farm", "farm_plot", "activity_type", "activity_date", "status", "attachment"],
-        order_by="activity_date desc, creation desc",
-        limit_page_length=200,
-        ignore_permissions=True,
-    )
     harvests = frappe.get_all(
         "Harvest Record",
         filters={"farm": ["in", farm_names]},
@@ -1666,7 +1544,7 @@ def get_evidence_targets():
 
     plot_ids = {
         row.get("farm_plot")
-        for row in list(activities) + list(harvests)
+        for row in harvests
         if row.get("farm_plot")
     }
     plot_names = {}
@@ -1697,7 +1575,7 @@ def get_evidence_targets():
         ]
 
     return {
-        "activities": decorate(activities, "Farm Activity", "activity_date", "activity_type"),
+        "activities": [],
         "harvests": decorate(harvests, "Harvest Record", "harvest_date", "crop"),
     }
 

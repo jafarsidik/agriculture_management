@@ -481,6 +481,71 @@ def run():
 			)
 			plots.append((plot, plon))
 
+			activity_plan = [
+				{
+					"activity_type": activity_types[cat],
+					"worker": workers[0],
+					"planned_date": day,
+					"status": "Selesai",
+					"actual_date": day,
+					"notes": f"Aktivitas demo {cat}.",
+				}
+				for cat, day in [
+					("Land Preparation", "2026-01-15"),
+					("Planting", "2026-01-20"),
+					("Fertilizing", "2026-02-10"),
+					("Pesticide Application", "2026-03-01"),
+					("Harvesting", "2026-04-05"),
+				]
+			]
+			input_rows = [
+				{
+					"input_item": seed_input,
+					"input_type": "Seed",
+					"quantity": 500,
+					"unit": "Kg",
+					"rate": 5000,
+					"total_amount": 2500000,
+				},
+				{
+					"input_item": inputs["IN-NPK"],
+					"input_type": "Fertilizer",
+					"quantity": 50,
+					"unit": "Kg",
+					"rate": 12000,
+					"total_amount": 600000,
+				},
+				{
+					"input_item": inputs["IN-KANDANG"],
+					"input_type": "Fertilizer",
+					"quantity": 100,
+					"unit": "Kg",
+					"rate": 3000,
+					"total_amount": 300000,
+				},
+				{
+					"input_item": inputs["IN-PEST"],
+					"input_type": "Pesticide",
+					"quantity": 4,
+					"unit": "Kg",
+					"rate": 85000,
+					"total_amount": 340000,
+				},
+			]
+			worker_rows = [
+				{"worker": workers[0], "role": "Lead", "hours_worked": 25, "wage_rate": 15000},
+				{"worker": workers[1], "role": "Helper", "hours_worked": 25, "wage_rate": 12000},
+			]
+			equipment_rows = [
+				{
+					"equipment": equip.name,
+					"usage_hours": 12,
+					"fuel_used": 20,
+					"fuel_cost": 300000,
+					"usage_cost": 600000,
+				}
+			]
+
 			planting = ins(
 				{
 					"doctype": "Planting Record",
@@ -489,63 +554,20 @@ def run():
 					"crop": crop,
 					"season": season.name,
 					"planting_date": "2026-01-20",
-					"seed_source": seed_input,
-					"seed_cost": 2500000 if komoditas == "Semangka" else 3000000,
 					"area_planted": 2,
 					"planting_method": "Transplanting",
 					"planting_density": "500 tanaman/plot",
 					"status": "Harvested",
-					"assigned_worker": workers[0],
 					"estimated_yield": 8000,
 					"expected_harvest": "2026-04-01",
-					"seed_qty": 500,
 					"actual_harvest": "2026-04-05",
-					"yield_unit": 8000,
+					"budget": 15000000,
+					"activity_plan": activity_plan,
+					"workers": worker_rows,
+					"inputs": input_rows,
+					"equipment": equipment_rows,
 				}
 			)
-
-			# Aktivitas lapangan (5) dengan tenaga/input/alat.
-			for cat, day in [
-				("Land Preparation", "2026-01-15"),
-				("Planting", "2026-01-20"),
-				("Fertilizing", "2026-02-10"),
-				("Pesticide Application", "2026-03-01"),
-				("Harvesting", "2026-04-05"),
-			]:
-				inputs_used = []
-				if cat in ("Fertilizing",):
-					inputs_used = [
-						{"input_item": inputs["IN-NPK"], "quantity": 50, "unit": "Kg", "rate": 12000},
-						{"input_item": inputs["IN-KANDANG"], "quantity": 100, "unit": "Kg", "rate": 3000},
-					]
-				elif cat == "Pesticide Application":
-					inputs_used = [
-						{"input_item": inputs["IN-PEST"], "quantity": 4, "unit": "Kg", "rate": 85000}
-					]
-				equip_used = []
-				if cat in ("Land Preparation", "Harvesting"):
-					equip_used = [{"equipment": equip.name, "usage_hours": 6, "fuel_used": 10, "fuel_cost": 150000}]
-
-				ins(
-					{
-						"doctype": "Farm Activity",
-						"activity_type": activity_types[cat],
-						"farm": farm.name,
-						"farm_plot": plot.name,
-						"planting_record": planting.name,
-						"season": season.name,
-						"activity_date": day,
-						"start_time": "07:00:00",
-						"end_time": "12:00:00",
-						"status": "Completed",
-						"worker": [
-							{"worker": workers[0], "role": "Lead", "hours_worked": 5, "wage_rate": 15000},
-							{"worker": workers[1], "role": "Helper", "hours_worked": 5, "wage_rate": 12000},
-						],
-						"inputs_used": inputs_used,
-						"equipment_used": equip_used,
-					}
-				)
 
 			# Irigasi + hama.
 			ins(
@@ -576,7 +598,6 @@ def run():
 					"harvest_date": "2026-04-05",
 					"yield_unit": "Kg",
 					"status": "Sold",
-					"assigned_worker": workers[0],
 					"harvest_lines": [
 						{
 							"grade": grades["A"],
