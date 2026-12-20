@@ -15,6 +15,7 @@
   "expected_delivery",
   "farm",
   "season",
+  "planting_record",
   "section_break_oocv",
   "po_lines",
   "subtotal",
@@ -147,13 +148,20 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "planting_record",
+   "fieldtype": "Link",
+   "label": "Planting Record",
+   "options": "Planting Record",
+   "in_standard_filter": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-04-28 16:35:29.737646",
+ "modified": "2026-12-20 10:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Farm Purchase Order",
@@ -178,6 +186,18 @@
    "read": 1,
    "write": 1,
    "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "AG Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
    "report": 1,
    "export": 1,
    "print": 1,

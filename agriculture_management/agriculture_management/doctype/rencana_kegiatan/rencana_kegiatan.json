@@ -19,6 +19,7 @@
   "priority",
   "actual_date",
   "section_break_notes",
+  "estimated_cost",
   "notes",
   "client_uuid"
  ],
@@ -125,6 +126,12 @@
    "label": "Client UUID",
    "read_only": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "estimated_cost",
+   "fieldtype": "Currency",
+   "label": "Estimasi Biaya",
+   "in_list_view": 0
   }
  ],
  "grid_page_length": 50,
@@ -132,7 +139,7 @@
  "is_calendar_and_gantt": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-14 19:26:04.945936",
+ "modified": "2026-12-20 10:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Rencana Kegiatan",

@@ -330,7 +330,8 @@ def _bundle_master(farm_name, plots_payload):
         "Rencana Kegiatan",
         filters={"farm": farm_name, "status": ["!=", "Dibatalkan"]},
         fields=["name", "farm", "farm_plot", "activity_type", "planned_date", "status",
-                "season", "planting_record", "priority", "notes", "actual_date"],
+                "season", "planting_record", "priority", "estimated_cost", "notes",
+                "actual_date"],
         order_by="planned_date asc",
         ignore_permissions=True,
     )
@@ -445,7 +446,8 @@ def _bundle_master(farm_name, plots_payload):
             {"id": r["name"], "farm": r["farm"], "farm_plot": r["farm_plot"],
              "activity_type": r["activity_type"], "planned_date": cstr(r["planned_date"]),
              "status": cstr(r["status"]), "season": r["season"], "planting_record": r["planting_record"],
-             "priority": cstr(r["priority"]), "notes": cstr(r["notes"]), "actual_date": cstr(r["actual_date"])}
+             "priority": cstr(r["priority"]), "estimated_cost": flt(r["estimated_cost"]),
+             "notes": cstr(r["notes"]), "actual_date": cstr(r["actual_date"])}
             for r in plans
         ],
         "production_plan_items": [

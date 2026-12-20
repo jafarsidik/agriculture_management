@@ -12,7 +12,8 @@
   "days_to",
   "column_break_wbte",
   "key_activities",
-  "description"
+  "description",
+  "activity_type"
  ],
  "fields": [
   {
@@ -56,13 +57,21 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "activity_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Jenis Kegiatan",
+   "options": "Farm Activity Type",
+   "description": "Dipakai untuk mengisi Activity Plan Planting Record secara otomatis."
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-04-24 09:18:22.134382",
+ "modified": "2026-12-20 10:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Crop Growth Stage",

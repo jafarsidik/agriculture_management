@@ -38,6 +38,7 @@ def list_tasks(user=None, status=None, from_date=None, to_date=None):
             "priority",
             "season",
             "planting_record",
+            "estimated_cost",
             "notes",
             "actual_date",
         ],

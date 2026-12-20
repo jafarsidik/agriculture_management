@@ -146,6 +146,111 @@ def _seed_post_harvest(harvest_name, grades):
 
 
 
+CROP_ACTIVITY_STAGES = {
+	"Semangka": [
+		("Persiapan Lahan", 0, 7, "Pengolahan lahan, pembersihan gulma", "Land Preparation"),
+		("Persemaian & Penanaman", 7, 14, "Penyemaian bibit, penanaman", "Planting"),
+		("Pemupukan Dasar", 14, 21, "Pemupukan NPK", "Fertilizing"),
+		("Pemeliharaan Awal", 21, 35, "Penyiraman, penyiangan gulma", ""),
+		("Pengendalian Hama & Penyakit", 35, 50, "Penyemprotan hama dan penyakit", "Pesticide Application"),
+		("Panen", 60, 70, "Panen dan sortir", "Harvesting"),
+	],
+	"Melon": [
+		("Persiapan Lahan", 0, 7, "Pengolahan lahan, pembersihan gulma", "Land Preparation"),
+		("Persemaian & Penanaman", 7, 14, "Penyemaian bibit, penanaman", "Planting"),
+		("Pemupukan Dasar", 14, 21, "Pemupukan NPK", "Fertilizing"),
+		("Pemeliharaan Awal", 21, 35, "Penyiraman, penyiangan gulma", ""),
+		("Pengendalian Hama & Penyakit", 35, 50, "Penyemprotan hama dan penyakit", "Pesticide Application"),
+		("Panen", 55, 65, "Panen dan sortir", "Harvesting"),
+	],
+}
+
+
+def _ensure_activity_types():
+	"""Get-or-create Farm Activity Type demo; kembalikan mapping kategori -> name."""
+	result = {}
+	for name, cat in [
+		("Pengolahan Lahan", "Land Preparation"),
+		("Penanaman", "Planting"),
+		("Pemupukan", "Fertilizing"),
+		("Penyemprotan", "Pesticide Application"),
+		("Penyiraman", "Irrigation"),
+		("Penyiangan", "Weeding"),
+		("Panen", "Harvesting"),
+	]:
+		result[cat] = goc(
+			"Farm Activity Type",
+			{"activity_name": name},
+			{
+				"doctype": "Farm Activity Type",
+				"activity_name": name,
+				"activity_category": cat,
+			},
+		).name
+	return result
+
+
+def _ensure_crop_plan_templates(activity_types):
+	"""Isi Growth Stage + rekomendasi pupuk untuk Crop demo (idempoten)."""
+	inputs = {
+		row.input_code: row.name
+		for row in frappe.get_all("Farm Input", fields=["name", "input_code"])
+		if row.input_code
+	}
+	for crop_name, stages in CROP_ACTIVITY_STAGES.items():
+		crop_id = frappe.db.get_value("Crop", {"crop_name": crop_name}, "name")
+		if not crop_id:
+			continue
+		crop = frappe.get_doc("Crop", crop_id)
+		if not crop.get("crop_growth_stage"):
+			for idx, (stage_name, days_from, days_to, key_activities, category) in enumerate(
+				stages, start=1
+			):
+				crop.append(
+					"crop_growth_stage",
+					{
+						"stage_name": stage_name,
+						"stage_order": idx,
+						"days_from": days_from,
+						"days_to": days_to,
+						"key_activities": key_activities,
+						"activity_type": activity_types.get(category),
+					},
+				)
+			crop.save(ignore_permissions=True)
+			crop.reload()
+
+		if inputs.get("IN-NPK") and not crop.get("crop_fertilizer_rec"):
+			fertilizing_stage = None
+			for stage in crop.get("crop_growth_stage") or []:
+				if "Pemupukan" in (stage.stage_name or ""):
+					fertilizing_stage = stage.name
+					break
+			if fertilizing_stage:
+				crop.append(
+					"crop_fertilizer_rec",
+					{
+						"growth_stage": fertilizing_stage,
+						"fertilizer": inputs["IN-NPK"],
+						"dose_per_ha": 200,
+						"unit": "Kg",
+						"application_method": "Broadcast",
+					},
+				)
+				if inputs.get("IN-KANDANG"):
+					crop.append(
+						"crop_fertilizer_rec",
+						{
+							"growth_stage": fertilizing_stage,
+							"fertilizer": inputs["IN-KANDANG"],
+							"dose_per_ha": 5000,
+							"unit": "Kg",
+							"application_method": "Broadcast",
+						},
+					)
+				crop.save(ignore_permissions=True)
+
+
 def run():
 	if frappe.db.exists("Farm", {"farm_code": MARKER_CODE}):
 		print("Seed dilewati: data studi kasus semangka/melon sudah ada.")
@@ -243,23 +348,8 @@ def run():
 			},
 		).name
 
-	activity_types = {}
-	for name, cat in [
-		("Pengolahan Lahan", "Land Preparation"),
-		("Penanaman", "Planting"),
-		("Pemupukan", "Fertilizing"),
-		("Penyemprotan", "Pesticide Application"),
-		("Panen", "Harvesting"),
-	]:
-		activity_types[cat] = goc(
-			"Farm Activity Type",
-			{"activity_name": name},
-			{
-				"doctype": "Farm Activity Type",
-				"activity_name": name,
-				"activity_category": cat,
-			},
-		).name
+	activity_types = _ensure_activity_types()
+	_ensure_crop_plan_templates(activity_types)
 
 	equip_cat = {}
 	for name in ["Alat Berat", "Pompa", "Alat Semprot"]:
@@ -764,6 +854,8 @@ def run_extras():
 	Idempoten. Tidak membuat Employee di sini (agar hook tidak membuat AG Field Officer
 	kedua); cukup mengikat User ke AG Field Officer lama milik region, lalu menautkan device.
 	"""
+	_ensure_crop_plan_templates(_ensure_activity_types())
+
 	grades = {}
 	for row in frappe.get_all("Harvest Grade", fields=["name", "grade_code"]):
 		grades[row.grade_code or row.name] = row.name

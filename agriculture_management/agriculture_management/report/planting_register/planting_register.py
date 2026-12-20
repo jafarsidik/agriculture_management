@@ -7,7 +7,7 @@ def execute(filters=None):
     cond={}
     for k in ("farm","farm_plot","crop","season","status"):
         if filters.get(k): cond[k]=filters[k]
-    rows=frappe.get_all("Planting Record", filters=cond, fields=["name","farm","farm_plot","crop","season","planting_date","area_planted","planting_method","status","estimated_yield","expected_harvest","seed_qty","actual_harvest"], order_by="planting_date desc")
+    rows=frappe.get_all("Planting Record", filters=cond, fields=["name","farm","farm_plot","crop","season","planting_date","area_planted","planting_method","status","estimated_yield","expected_harvest","budget","estimated_total_cost","seed_qty","actual_harvest"], order_by="planting_date desc")
     return get_columns(), rows
 
 def get_columns():
@@ -22,5 +22,7 @@ def get_columns():
         {"label":_("Method"),"fieldname":"planting_method","fieldtype":"Data","width":120},
         {"label":_("Status"),"fieldname":"status","fieldtype":"Data","width":100},
         {"label":_("Est. Yield"),"fieldname":"estimated_yield","fieldtype":"Float","width":100},
+        {"label":_("Budget"),"fieldname":"budget","fieldtype":"Currency","width":120},
+        {"label":_("Est. Cost"),"fieldname":"estimated_total_cost","fieldtype":"Currency","width":120},
         {"label":_("Expected Harvest"),"fieldname":"expected_harvest","fieldtype":"Date","width":120},
     ]

@@ -6,11 +6,11 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "tab_tanam",
   "section_break_cvb6",
-  "assigned_officer",
-  "amended_from",
   "judul",
   "status",
+  "amended_from",
   "farm",
   "farm_plot",
   "crop",
@@ -19,30 +19,71 @@
   "planting_date",
   "expected_harvest",
   "actual_harvest",
-  "seed_source",
-  "seed_qty",
-  "seed_cost",
   "column_break_gstg",
   "area_planted",
   "planting_method",
   "planting_density",
   "assigned_worker",
-  "estimated_yield",
   "yield_unit",
-  "notes"
+  "notes",
+  "tab_budget",
+  "section_plan",
+  "assigned_officer",
+  "estimated_yield",
+  "budget",
+  "column_break_budget",
+  "estimated_labor_cost",
+  "estimated_seed_cost",
+  "estimated_fertilizer_cost",
+  "estimated_total_cost",
+  "budget_remaining",
+  "section_workers",
+  "workers",
+  "section_seeds",
+  "seeds",
+  "section_fertilizers",
+  "fertilizers",
+  "seed_source",
+  "seed_qty",
+  "seed_cost",
+  "tab_aktivitas",
+  "section_activity_plan",
+  "activity_plan",
+  "section_activity_summary",
+  "activity_html",
+  "tab_pembelian",
+  "section_realisasi",
+  "realisasi_html"
  ],
  "fields": [
+  {
+   "fieldname": "tab_tanam",
+   "fieldtype": "Tab Break",
+   "label": "Tanam"
+  },
   {
    "fieldname": "section_break_cvb6",
    "fieldtype": "Section Break"
   },
   {
-   "fieldname": "assigned_officer",
-   "fieldtype": "Link",
+   "fieldname": "judul",
+   "fieldtype": "Data",
+   "label": "Judul",
+   "read_only": 1,
+   "in_global_search": 1,
+   "in_list_view": 1
+  },
+  {
+   "bold": 1,
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Petugas (Officer)",
-   "options": "User",
-   "search_index": 1
+   "label": "Status",
+   "options": "\nDraft\nActive\nHarvested\nFailed\nCancelled",
+   "read_only": 1,
+   "reqd": 1
   },
   {
    "fieldname": "amended_from",
@@ -55,14 +96,6 @@
    "search_index": 1
   },
   {
-   "fieldname": "judul",
-   "fieldtype": "Data",
-   "label": "Judul",
-   "read_only": 1,
-   "in_global_search": 1,
-   "in_list_view": 1
-  },
-  {
    "fieldname": "farm",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -70,10 +103,6 @@
    "label": "Farm",
    "options": "Farm",
    "reqd": 1
-  },
-  {
-   "fieldname": "column_break_ujcp",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "farm_plot",
@@ -100,6 +129,10 @@
    "reqd": 1
   },
   {
+   "fieldname": "column_break_ujcp",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "planting_date",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -107,17 +140,17 @@
    "reqd": 1
   },
   {
-   "fieldname": "seed_source",
-   "fieldtype": "Link",
+   "fieldname": "expected_harvest",
+   "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Seed Source",
-   "options": "Farm Input"
+   "label": "Expected Harvest Date",
+   "reqd": 1
   },
   {
-   "fieldname": "seed_cost",
-   "fieldtype": "Currency",
+   "fieldname": "actual_harvest",
+   "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Seed Cost"
+   "label": "Actual Harvest Date"
   },
   {
    "fieldname": "column_break_gstg",
@@ -145,18 +178,6 @@
    "label": "Planting Density"
   },
   {
-   "bold": 1,
-   "default": "Draft",
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Status",
-   "options": "\nDraft\nActive\nHarvested\nFailed\nCancelled",
-   "read_only": 1,
-   "reqd": 1
-  },
-  {
    "fieldname": "assigned_worker",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -164,10 +185,11 @@
    "options": "Farm Worker"
   },
   {
-   "fieldname": "estimated_yield",
+   "default": "Kg",
+   "fieldname": "yield_unit",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Est. Yield (Kg)"
+   "label": "Yield Unit"
   },
   {
    "fieldname": "notes",
@@ -175,31 +197,165 @@
    "label": "Notes"
   },
   {
-   "fieldname": "expected_harvest",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Expected Harvest Date",
-   "reqd": 1
+   "fieldname": "tab_budget",
+   "fieldtype": "Tab Break",
+   "label": "Rencana & Budget"
+  },
+  {
+   "fieldname": "section_plan",
+   "fieldtype": "Section Break",
+   "label": "Rencana Tanam & Ringkasan Biaya"
+  },
+  {
+   "fieldname": "assigned_officer",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "AG Field Officer",
+   "options": "User",
+   "search_index": 1,
+   "description": "User dengan role AG Field Officer."
+  },
+  {
+   "fieldname": "estimated_yield",
+   "fieldtype": "Float",
+   "in_list_view": 0,
+   "label": "Estimasi Hasil (Kg)"
+  },
+  {
+   "fieldname": "budget",
+   "fieldtype": "Currency",
+   "label": "Budget (IDR)"
+  },
+  {
+   "fieldname": "column_break_budget",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "estimated_labor_cost",
+   "fieldtype": "Currency",
+   "read_only": 1,
+   "label": "Estimasi Tenaga Kerja"
+  },
+  {
+   "fieldname": "estimated_seed_cost",
+   "fieldtype": "Currency",
+   "read_only": 1,
+   "label": "Estimasi Bibit"
+  },
+  {
+   "fieldname": "estimated_fertilizer_cost",
+   "fieldtype": "Currency",
+   "read_only": 1,
+   "label": "Estimasi Pupuk"
+  },
+  {
+   "fieldname": "estimated_total_cost",
+   "fieldtype": "Currency",
+   "read_only": 1,
+   "bold": 1,
+   "label": "Total Estimasi Biaya"
+  },
+  {
+   "fieldname": "budget_remaining",
+   "fieldtype": "Currency",
+   "read_only": 1,
+   "label": "Sisa Budget"
+  },
+  {
+   "fieldname": "section_workers",
+   "fieldtype": "Section Break",
+   "label": "Worker"
+  },
+  {
+   "fieldname": "workers",
+   "fieldtype": "Table",
+   "label": "Worker",
+   "options": "Planting Worker"
+  },
+  {
+   "fieldname": "section_seeds",
+   "fieldtype": "Section Break",
+   "label": "Bibit"
+  },
+  {
+   "fieldname": "seeds",
+   "fieldtype": "Table",
+   "label": "Bibit",
+   "options": "Planting Input"
+  },
+  {
+   "fieldname": "section_fertilizers",
+   "fieldtype": "Section Break",
+   "label": "Pupuk"
+  },
+  {
+   "fieldname": "fertilizers",
+   "fieldtype": "Table",
+   "label": "Pupuk",
+   "options": "Planting Input"
+  },
+  {
+   "fieldname": "seed_source",
+   "fieldtype": "Link",
+   "in_list_view": 0,
+   "label": "Seed Source",
+   "options": "Farm Input",
+   "hidden": 1
   },
   {
    "fieldname": "seed_qty",
    "fieldtype": "Float",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Seed Quantity",
-   "reqd": 1
+   "hidden": 1
   },
   {
-   "fieldname": "actual_harvest",
-   "fieldtype": "Date",
-   "in_list_view": 1,
-   "label": "Actual Harvest Date"
+   "fieldname": "seed_cost",
+   "fieldtype": "Currency",
+   "in_list_view": 0,
+   "label": "Seed Cost",
+   "hidden": 1
   },
   {
-   "default": "Kg",
-   "fieldname": "yield_unit",
-   "fieldtype": "Float",
-   "in_list_view": 1,
-   "label": "Yield Unit"
+   "fieldname": "tab_aktivitas",
+   "fieldtype": "Tab Break",
+   "label": "Aktivitas"
+  },
+  {
+   "fieldname": "section_activity_plan",
+   "fieldtype": "Section Break",
+   "label": "Rencana Aktivitas (Activity Plan)"
+  },
+  {
+   "fieldname": "activity_plan",
+   "fieldtype": "Table",
+   "label": "Rencana Aktivitas",
+   "options": "Planting Activity"
+  },
+  {
+   "fieldname": "section_activity_summary",
+   "fieldtype": "Section Break",
+   "label": "Ringkasan Aktivitas"
+  },
+  {
+   "fieldname": "activity_html",
+   "fieldtype": "HTML",
+   "label": "Ringkasan Aktivitas"
+  },
+  {
+   "fieldname": "tab_pembelian",
+   "fieldtype": "Tab Break",
+   "label": "Pembelian & Biaya"
+  },
+  {
+   "fieldname": "section_realisasi",
+   "fieldtype": "Section Break",
+   "label": "Realisasi Biaya"
+  },
+  {
+   "fieldname": "realisasi_html",
+   "fieldtype": "HTML",
+   "label": "Realisasi Biaya"
   }
  ],
  "grid_page_length": 50,
@@ -207,7 +363,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-17 07:15:29.214228",
+ "modified": "2026-12-20 10:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Planting Record",
@@ -236,7 +392,23 @@
    "report": 1,
    "role": "AG Officer",
    "share": 1,
-   "write": 1
+   "write": 1,
+   "submit": 1
+  },
+  {
+   "role": "AG Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
   }
  ],
  "row_format": "Dynamic",

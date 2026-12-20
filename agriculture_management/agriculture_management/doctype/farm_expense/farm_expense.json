@@ -10,6 +10,7 @@
   "assigned_officer",
   "farm",
   "season",
+  "planting_record",
   "expense_date",
   "expense_category",
   "status",
@@ -153,13 +154,20 @@
    "label": "Client UUID",
    "read_only": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "planting_record",
+   "fieldtype": "Link",
+   "label": "Planting Record",
+   "options": "Planting Record",
+   "in_standard_filter": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-04-28 19:53:52.180286",
+ "modified": "2026-12-20 10:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Farm Expense",
@@ -184,6 +192,18 @@
    "read": 1,
    "write": 1,
    "create": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "AG Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "submit": 1,
    "report": 1,
    "export": 1,
    "print": 1,

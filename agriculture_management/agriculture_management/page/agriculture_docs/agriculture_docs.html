@@ -137,8 +137,10 @@
     <h4>Plan — rencana</h4>
     <ol class="docs-steps">
       <li>AG Manager melengkapi master: Crop, Farm, Farm Plot, Worker, Input, Activity Type, Harvest Grade.</li>
-      <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak (estimasi hasil &amp; tanggal panen).</li>
-      <li>Susun <b>Production Plan</b> (target per petak), <b>Agronomy plan</b> (nutrisi/perawatan), dan <b>Activity Plan</b> di kalender.</li>
+      <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak — satu halaman 4 tab
+        (Tanam, Rencana &amp; Budget, Aktivitas, Pembelian &amp; Biaya), termasuk estimasi hasil &amp; tanggal panen.</li>
+      <li>Activity Plan bisa diisi manual atau <b>Isi dari Tanaman</b> (template Crop Growth Stage + pupuk);
+        <b>Production Plan</b> &amp; <b>Agronomy plan</b> tetap bisa disusun terpisah.</li>
       <li>Field officer melihat jadwal di HP; pengingat dikirim menjelang tanggal (H-1).</li>
     </ol>
     <h4>Do — pelaksanaan</h4>
@@ -222,9 +224,12 @@
     <ol class="docs-steps">
       <li><b>Mapping &amp; Area</b>: buat <b>Farm</b> lalu <b>Farm Plot</b>.</li>
       <li><b>Master</b>: Crop, Crop Season, Farm Input, Farm Worker, Farm Equipment, Activity Type, Harvest Grade.</li>
-      <li><b>Planting Record dulu</b> (plot harus <i>Available</i>; setelah disimpan plot menjadi <i>Planted</i>).</li>
-      <li><b>Activity Plan</b> (Rencana Kegiatan) — pilih Farm → Plot → Planting Record (otomatis terfilter).</li>
-      <li><b>Eksekusi</b>: Farm Activity / Harvest Record / Agronomi.</li>
+      <li><b>Planting Record</b> (4 tab) dulu — plot harus <i>Available</i>. Isi Rencana &amp; Budget dan
+        Activity Plan (bisa <b>Isi dari Tanaman</b>); setelah submit plot menjadi <i>Planted</i> dan
+        Rencana Kegiatan dibuat otomatis.</li>
+      <li><b>Pembelian</b> (opsional): dari tab Pembelian &amp; Biaya → <b>Buat Purchase Order</b> (draft per supplier).</li>
+      <li><b>Eksekusi</b>: Farm Activity / Harvest Record / Agronomi. Rencana Kegiatan juga bisa dibuat manual
+        (Farm → Plot → Planting Record otomatis terfilter).</li>
       <li><b>Pasca-panen</b>: Post Harvest Batch (pilih Harvest) → Quality Inspection → Packaging → Storage Movement.</li>
     </ol>
     <p>Form otomatis memfilter: <b>Plot</b> menurut Farm, <b>Planting Record</b> menurut Plot, <b>Season</b> menurut Farm;
@@ -304,7 +309,7 @@
       <tbody>
         <tr><td><b>Farm</b></td><td>Kebun/estate (unit utama)</td><td>farm_name, farm_code, owner, total_area, farm_type, status, province/location, boundary/bbox, perizinan</td></tr>
         <tr><td><b>Farm Plot</b></td><td>Plot/lahan di dalam kebun</td><td>plot_name, farm, area, plot_status, irrigation_type, target_plants, boundary/bbox</td></tr>
-        <tr><td><b>Crop</b></td><td>Komoditas (mis. Semangka, Melon)</td><td>crop_name, crop_category, growth_duration, expected_yield, yield_unit, growth stage, rekomendasi pupuk</td></tr>
+        <tr><td><b>Crop</b></td><td>Komoditas (mis. Semangka, Melon)</td><td>crop_name, crop_category, growth_duration, expected_yield, yield_unit, growth stage (+ jenis kegiatan), rekomendasi pupuk</td></tr>
         <tr><td><b>Crop Category</b></td><td>Kategori komoditas</td><td>category_name</td></tr>
         <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>farm, year, season_type, start/end, status, budget, target_plants, progress_percent</td></tr>
         <tr><td><b>Soil Type</b></td><td>Jenis tanah</td><td>soil_type_name, texture, pH, organic matter</td></tr>
@@ -313,7 +318,7 @@
         <tr><td><b>Equipment Category</b></td><td>Kategori alat</td><td>equipment_category</td></tr>
         <tr><td><b>Farm Input</b></td><td>Bahan input (benih/pupuk/pestisida)</td><td>input_name/code, input_category, input_type, unit_price, default_uom, min_stock, erpnext_item</td></tr>
         <tr><td><b>Farm Input Category</b></td><td>Kategori input</td><td>category_name, input_type</td></tr>
-        <tr><td><b>Farm Activity Type</b></td><td>Jenis aktivitas lapangan</td><td>activity_name, activity_category, requires_input/equipment</td></tr>
+        <tr><td><b>Farm Activity Type</b></td><td>Jenis aktivitas lapangan</td><td>activity_name, activity_category, requires_input/equipment; dipakai untuk prefill Activity Plan Planting Record</td></tr>
         <tr><td><b>Harvest Grade</b></td><td>Kelas mutu panen</td><td>grade_name/code, price_multiplier</td></tr>
         <tr><td><b>Perizinan</b></td><td>Legalitas lahan/perizinan</td><td>nomor_sk, tanggal, jenis, entitas, luas_ha, file</td></tr>
         <tr><td><b>Agriculture Settings</b></td><td>Pengaturan default</td><td>default_farm, default_yield_unit, low_stock_pct, enable_weather/soil_test, integrasi</td></tr>
@@ -330,13 +335,25 @@
     <p>Satu musim per kebun: pilih <code>farm</code>, tahun, tipe musim, tanggal mulai/selesai, status,
       budget, dan target tanaman. Progres (target vs realisasi) dipakai untuk pemantauan.</p>
 
-    <h4>Planting Record</h4>
-    <p class="docs-meta">Plan · AG Manager</p>
+    <h4>Planting Record — satu halaman Rencana Tanam (4 tab)</h4>
+    <p class="docs-meta">Plan · AG Officer / AG Manager</p>
     <ul>
-      <li>Catat penanaman per <b>plot</b>, <b>crop</b>, dan <b>season</b>.</li>
-      <li>Field: tanggal tanam, sumber benih, area tanam, metode (Direct Seeding/Transplanting/Vegetative/Hydroponic), kepadatan, estimasi yield, tanggal estimasi panen, jumlah benih.</li>
-      <li>Saat dibuat, status plot menjadi <b>Planted</b>; pembatalan mengembalikan ke <b>Available</b>.</li>
+      <li><b>Tab Tanam</b>: farm, plot (hanya yang <i>Available</i>), crop, season, tanggal tanam, luas, metode, kepadatan, status, estimasi &amp; aktual panen, catatan.</li>
+      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, estimasi hasil, <b>budget</b> (plafon), tabel <b>Worker</b> (rencana jam &amp; upah), <b>Bibit</b> (Farm Input tipe <i>Seed</i>), dan <b>Pupuk</b> (tipe <i>Fertilizer</i>). Satuan, harga, dan supplier terisi otomatis; total estimasi tenaga + bibit + pupuk serta sisa/over budget dihitung otomatis.</li>
+      <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase. Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. Activity Plan tetap bisa diisi/diedit manual. Setelah submit, setiap baris otomatis menjadi <b>Rencana Kegiatan</b> (ToDo + notifikasi untuk field officer).</li>
+      <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari tabel Bibit + Pupuk, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO, Farm Expense, dan biaya Farm Activity dibanding budget.</li>
+      <li>Saat submit: plot menjadi <b>Planted</b> dan status Planting Record <b>Active</b>; pembatalan mengembalikan plot ke <b>Available</b> serta membatalkan Rencana Kegiatan yang belum selesai.</li>
     </ul>
+    <div class="docs-callout tip"><b>Alur Rencana Tanam</b><br/>
+      Isi Planting Record (4 tab) → <b>Submit</b> → Rencana Kegiatan &amp; tugas field officer dibuat otomatis →
+      <b>Buat Purchase Order</b> dari tab Pembelian &amp; Biaya → PO disetujui/di-submit → stok masuk →
+      field officer mencatat <b>Farm Activity</b> → realisasi vs budget terlihat di Planting Record.
+      Jika masih ada draft PO untuk planting yang sama, tombol akan menolak agar tidak dobel — selesaikan/hapus draft dulu.</div>
+    <div class="docs-callout note"><b>Template per Crop</b> diatur sekali di master <b>Crop</b>:
+      isi <code>Crop Growth Stage</code> (nama fase, hari ke-, key activities, dan <b>Jenis Kegiatan</b>/<code>activity_type</code>)
+      serta <code>Crop Fertilizer Rec</code> (produk, dosis/ha, satuan, metode). Setelah itu setiap Planting Record baru
+      bisa mengisi Activity Plan &amp; Pupuk otomatis untuk crop tersebut. Pastikan <code>Farm Input.supplier</code>
+      terisi agar <b>Buat Purchase Order</b> bisa membuat PO; item tanpa supplier akan dilewati dan dilaporkan.</div>
 
     <h4>Production Plan · Yield Forecast · Harvest Schedule</h4>
     <p class="docs-meta">Plan · Admin/Manajer</p>
@@ -351,7 +368,7 @@
     <p class="docs-meta">Plan · AG Manager</p>
     <ul>
       <li><b>Crop Nutrient Plan</b> &amp; <b>Crop Treatment Plan</b>: rencana pemupukan/nutrisi dan penanganan hama/penyakit (bisa berbasis Soil Test).</li>
-      <li><b>Activity Plan</b> (DocType <code>Rencana Kegiatan</code>): tugas per petak di kalender; petani melihat di HP dan menerima pengingat H-1.</li>
+      <li><b>Activity Plan</b> (DocType <code>Rencana Kegiatan</code>): tugas per petak di kalender; petani melihat di HP dan menerima pengingat H-1. Bisa dibuat manual, atau otomatis dari Activity Plan <b>Planting Record</b> saat submit.</li>
       <li><b>Weather &amp; Advisory</b>: prakiraan cuaca + rekomendasi risiko (mis. hujan → tunda semprot). Provider diatur di Agriculture Settings.</li>
     </ul>
 
@@ -369,6 +386,7 @@
     <p class="docs-meta">Do · AG Field Officer</p>
     <ul>
       <li>Aktivitas harian per kebun/plot/penanaman/musim dengan tipe (olah lahan, tanam, pupuk, semprot, irigasi, penyiangan, panen, pascapanen).</li>
+      <li>Tertaut ke <code>planting_record</code> dan <code>rencana_kegiatan</code>, sehingga aktivitas dalam satu musim/penanaman mudah dilacak dari Planting Record (tab <b>Aktivitas</b>).</li>
       <li>Child: <b>Activity Worker</b> (peran, jam, upah, lembur), <b>Activity Input</b> (bahan, jumlah, tarif), <b>Activity Equipment</b> (jam pakai, BBM, biaya).</li>
       <li>Sistem menjumlahkan biaya tenaga/input/alat; submit membuat stok keluar &amp; menambah jam pakai alat.</li>
     </ul>
@@ -387,7 +405,7 @@
       <tbody>
         <tr><td><b>Input Stock Record</b></td><td>Mutasi stok: In (Purchase/Transfer), Out (Activity/Disposal), Adjustment; referensi dokumen sumber, batch, expiry, saldo setelah</td></tr>
         <tr><td><b>Input Stock Balance</b></td><td>Saldo stok per kebun+item, min stok, status (Normal/Low/Out of Stock)</td></tr>
-        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk</td></tr>
+        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk. Bisa dibuat otomatis dari <b>Planting Record</b> (Bibit + Pupuk per supplier); field <code>planting_record</code> menautkan ke rencana tanam</td></tr>
       </tbody>
     </table>
     <p>Submit <b>Farm Activity</b> memvalidasi kecukupan stok; jika kurang, sistem menolak dengan nama item &amp; jumlah.</p>
@@ -410,6 +428,7 @@
     <p class="docs-meta">Do · Admin</p>
     <ul>
       <li>Biaya overhead (Land Rent, Electricity, Water Fee, Tax, Insurance, Transport, Miscellaneous) + pajak &amp; total.</li>
+      <li>Field <code>planting_record</code> menautkan biaya ke rencana tanam; ikut dihitung di ringkasan realisasi Planting Record.</li>
       <li>Dari mobile: “Catat Biaya” (tanggal, kategori, jumlah, keterangan, foto struk).</li>
     </ul>
 
@@ -419,6 +438,7 @@
       <li><b>Farm Cost Sheet</b> mengagregasi biaya tenaga, input, alat, pemeliharaan, overhead, serta revenue/yield.</li>
       <li>KPI otomatis: total cost, <code>cost_per_ha</code>, <code>cost_per_kg</code>, gross profit, profit margin, ROI.</li>
       <li>Tombol <b>Refresh Data</b> menarik ulang angka dari dokumen sumber.</li>
+      <li>Budget vs realisasi per penanaman juga tampil langsung di <b>Planting Record</b> (tab Pembelian &amp; Biaya).</li>
     </ul>
 
     <h2 id="agronomi">8. Agronomi &amp; Pemantauan</h2>
