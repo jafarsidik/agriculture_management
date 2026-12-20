@@ -44,8 +44,6 @@
   "tab_aktivitas",
   "section_activity_plan",
   "activity_plan",
-  "section_activity_summary",
-  "activity_html",
   "tab_pembelian",
   "section_realisasi",
   "realisasi_html",
@@ -301,16 +299,6 @@
    "label": "Aktivitas",
    "options": "Planting Activity",
    "allow_on_submit": 1
-  },
-  {
-   "fieldname": "section_activity_summary",
-   "fieldtype": "Section Break",
-   "label": "Ringkasan Aktivitas"
-  },
-  {
-   "fieldname": "activity_html",
-   "fieldtype": "HTML",
-   "label": "Ringkasan Aktivitas"
   },
   {
    "fieldname": "tab_pembelian",

@@ -50,40 +50,7 @@ function _pr_esc(value) {
 }
 
 function _pr_render_summary(frm, data) {
-	const plans = data.plans || [];
 	const harvest = data.harvest || {};
-
-	let activity_html =
-		'<p class="text-muted small">Rencana: <b>' +
-		plans.length +
-		"</b> · Selesai: <b>" +
-		(data.done || 0) +
-		"</b> · Belum: <b>" +
-		(data.pending || 0) +
-		"</b></p>";
-	if (plans.length) {
-		activity_html +=
-			'<table class="table table-bordered table-sm"><thead><tr>' +
-			"<th>Jenis Kegiatan</th><th>Worker</th><th>Tanggal Rencana</th><th>Status</th><th>Tanggal Realisasi</th></tr></thead><tbody>";
-		plans.forEach((row) => {
-			activity_html +=
-				"<tr><td>" +
-				_pr_esc(row.activity_type) +
-				"</td><td>" +
-				_pr_esc(row.worker) +
-				"</td><td>" +
-				_pr_esc(frappe.format(row.planned_date, { fieldtype: "Date" })) +
-				"</td><td>" +
-				_pr_esc(row.status) +
-				"</td><td>" +
-				_pr_esc(frappe.format(row.actual_date, { fieldtype: "Date" })) +
-				"</td></tr>";
-		});
-		activity_html += "</tbody></table>";
-	}
-	if (frm.fields_dict.activity_html) {
-		frm.fields_dict.activity_html.$wrapper.html(activity_html);
-	}
 
 	if (frm.fields_dict.harvest_html) {
 		frm.fields_dict.harvest_html.$wrapper.html(
@@ -132,11 +99,6 @@ function _pr_render_summary(frm, data) {
 
 function _pr_load_summary(frm) {
 	if (frm.is_new()) {
-		if (frm.fields_dict.activity_html) {
-			frm.fields_dict.activity_html.$wrapper.html(
-				'<p class="text-muted">Simpan Planting Record untuk melihat ringkasan aktivitas.</p>'
-			);
-		}
 		if (frm.fields_dict.realisasi_html) {
 			frm.fields_dict.realisasi_html.$wrapper.html(
 				'<p class="text-muted">Simpan Planting Record untuk melihat realisasi biaya.</p>'

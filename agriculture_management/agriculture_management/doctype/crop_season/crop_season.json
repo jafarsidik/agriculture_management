@@ -6,25 +6,26 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "section_break_musim",
   "season_name",
   "season_code",
   "farm",
-  "year",
   "season_type",
   "start_date",
   "end_date",
+  "year",
   "status",
-  "column_break_zlpy",
+  "section_break_target",
   "budget",
-  "total_revenue",
-  "total_cost",
-  "gross_profit",
   "target_plants",
-  "realized_plants",
-  "progress_percent",
   "description"
  ],
  "fields": [
+  {
+   "fieldname": "section_break_musim",
+   "fieldtype": "Section Break",
+   "label": "Musim"
+  },
   {
    "bold": 1,
    "fieldname": "season_name",
@@ -54,13 +55,6 @@
    "reqd": 1
   },
   {
-   "fieldname": "year",
-   "fieldtype": "Int",
-   "in_list_view": 1,
-   "label": "Year",
-   "reqd": 1
-  },
-  {
    "fieldname": "season_type",
    "fieldtype": "Select",
    "in_list_view": 1,
@@ -83,6 +77,14 @@
    "reqd": 1
   },
   {
+   "fieldname": "year",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Year",
+   "reqd": 1,
+   "read_only": 1
+  },
+  {
    "default": "Planned",
    "fieldname": "status",
    "fieldtype": "Select",
@@ -92,8 +94,9 @@
    "reqd": 1
   },
   {
-   "fieldname": "column_break_zlpy",
-   "fieldtype": "Column Break"
+   "fieldname": "section_break_target",
+   "fieldtype": "Section Break",
+   "label": "Target & Budget"
   },
   {
    "fieldname": "budget",
@@ -102,34 +105,9 @@
    "label": "Budget (IDR)"
   },
   {
-   "fieldname": "total_revenue",
-   "fieldtype": "Currency",
-   "label": "Total Revenue"
-  },
-  {
-   "fieldname": "total_cost",
-   "fieldtype": "Currency",
-   "label": "Total Cost"
-  },
-  {
-   "fieldname": "gross_profit",
-   "fieldtype": "Currency",
-   "label": "Gross Profit"
-  },
-  {
    "fieldname": "target_plants",
    "fieldtype": "Int",
    "label": "Target Tanaman"
-  },
-  {
-   "fieldname": "realized_plants",
-   "fieldtype": "Int",
-   "label": "Realisasi Tanaman"
-  },
-  {
-   "fieldname": "progress_percent",
-   "fieldtype": "Percent",
-   "label": "Progres (%)"
   },
   {
    "fieldname": "description",
@@ -140,7 +118,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-26 17:03:49.677570",
+ "modified": "2026-12-20 13:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Crop Season",

@@ -6,10 +6,17 @@ from frappe.tests import UnitTestCase
 
 
 class TestCropSeason(UnitTestCase):
-	"""Schema tests for Crop Season progress fields."""
+	"""Crop Season form harus ringkas; progres dihitung di laporan."""
 
-	def test_crop_season_has_progress_fields(self):
+	def test_crop_season_has_essential_fields(self):
 		meta = frappe.get_meta("Crop Season")
-		assert meta.has_field("target_plants")
-		assert meta.has_field("realized_plants")
-		assert meta.has_field("progress_percent")
+		for fieldname in ("season_name", "season_code", "farm", "season_type",
+		                  "start_date", "end_date", "year", "status",
+		                  "budget", "target_plants"):
+			assert meta.has_field(fieldname), fieldname
+
+	def test_crop_season_derived_fields_are_not_stored(self):
+		meta = frappe.get_meta("Crop Season")
+		for fieldname in ("total_revenue", "total_cost", "gross_profit",
+		                  "realized_plants", "progress_percent"):
+			assert not meta.has_field(fieldname), fieldname

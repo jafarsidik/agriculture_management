@@ -309,7 +309,7 @@
         <tr><td><b>Farm Plot</b></td><td>Plot/lahan di dalam kebun</td><td>plot_name, farm, area, plot_status, irrigation_type, target_plants, boundary/bbox</td></tr>
         <tr><td><b>Crop</b></td><td>Komoditas (mis. Semangka, Melon)</td><td>crop_name, crop_category, growth_duration, expected_yield, yield_unit, growth stage (+ jenis kegiatan), rekomendasi pupuk</td></tr>
         <tr><td><b>Crop Category</b></td><td>Kategori komoditas</td><td>category_name</td></tr>
-        <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>farm, year, season_type, start/end, status, budget, target_plants, progress_percent</td></tr>
+        <tr><td><b>Crop Season</b></td><td>Musim tanam per kebun</td><td>season_name, season_code, farm, season_type, start/end, status, budget, target_plants; tahun otomatis, progres dihitung di laporan</td></tr>
         <tr><td><b>Soil Type</b></td><td>Jenis tanah</td><td>soil_type_name, texture, pH, organic matter</td></tr>
         <tr><td><b>Farm Worker</b></td><td>Tenaga kerja</td><td>worker_name/code, worker_type, daily_wage_rate, hourly/overtime, assigned_farm, skill, status</td></tr>
         <tr><td><b>Farm Equipment</b></td><td>Alat berat/mesin</td><td>equipment_name/code, category, purchase_value, status, fuel_type, total_usage_hours, maintenance_interval</td></tr>
@@ -330,8 +330,11 @@
 
     <h4>Crop Season</h4>
     <p class="docs-meta">Plan · Admin/Manajer</p>
-    <p>Satu musim per kebun: pilih <code>farm</code>, tahun, tipe musim, tanggal mulai/selesai, status,
-      budget, dan target tanaman. Progres (target vs realisasi) dipakai untuk pemantauan.</p>
+    <p>Form sengaja ringkas: <code>season_name</code>, <code>season_code</code>, <code>farm</code>,
+      <code>season_type</code>, tanggal mulai/selesai, status, <code>budget</code>,
+      <code>target_plants</code>, dan catatan. <b>Tahun otomatis</b> dari tanggal mulai.
+      Realisasi &amp; progres tidak disimpan di sini — dihitung di laporan
+      <b>Crop Season Progress</b> dari <code>Plant Geotag</code>.</p>
 
     <h4>Planting Record — satu halaman Rencana Tanam (4 tab)</h4>
     <p class="docs-meta">Plan · AG Officer / AG Manager</p>

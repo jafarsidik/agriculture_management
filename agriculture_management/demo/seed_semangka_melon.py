@@ -433,8 +433,6 @@ def run():
 				"status": "Active",
 				"budget": 50000000,
 				"target_plants": 2000,
-				"realized_plants": 1800,
-				"progress_percent": 90,
 			}
 		)
 		crop = crops[komoditas]
