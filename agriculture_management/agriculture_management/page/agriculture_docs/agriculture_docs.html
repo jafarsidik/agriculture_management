@@ -264,9 +264,11 @@
         <tr><td><b>Documentation</b></td><td>Halaman ini (<code>/desk/agriculture-docs</code>)</td></tr>
       </tbody>
     </table>
-    <p><b>WebGIS</b> dibuka dari item sidebar <b>WebGIS</b> (di grup <i>WebGIS &amp; Legal</i>, membuka tab
-      baru <code>/agriculture-management/webgis</code>). Sidebar Home berisi 13 section dua level;
-      label link berbahasa Inggris, nama DocType tetap (mis. <code>Planting Record</code>).</p>
+    <p><b>WebGIS internal</b> dibuka dari item sidebar <b>WebGIS</b> (grup <i>WebGIS &amp; Legal</i>,
+      route <code>/desk/agriculture-webgis</code>). Halaman <b>Share WebGIS</b> publik tetap tersedia
+      lewat <code>/share/&lt;token&gt;</code> untuk ditampilkan di layar tanpa keyboard/mouse.
+      Sidebar Home berisi 13 section dua level; label link berbahasa Inggris, nama DocType tetap
+      (mis. <code>Planting Record</code>).</p>
 
     <table>
       <thead><tr><th>Section</th><th>Link</th></tr></thead>
@@ -280,7 +282,7 @@
         <tr><td><b>Inputs &amp; Procurement</b></td><td>Farm Purchase Order · Input Stock Record · Input Stock Balance</td></tr>
         <tr><td><b>Equipment, Irrigation &amp; Pest</b></td><td>Equipment Maintenance · Irrigation Log · Pest and Disease Log</td></tr>
         <tr><td><b>Cost &amp; KPI</b></td><td>Farm Expense · Farm Cost Sheet</td></tr>
-        <tr><td><b>WebGIS &amp; Legal</b></td><td>WebGIS · Share WebGIS · Export Job · Permits</td></tr>
+        <tr><td><b>WebGIS &amp; Legal</b></td><td>WebGIS (Desk Page) · Share WebGIS · Permits</td></tr>
         <tr><td><b>Harvest &amp; Sales</b></td><td>Harvest Record · Farm Sales Order</td></tr>
         <tr><td><b>Post-Harvest &amp; Traceability</b></td><td>Post Harvest Batch · Harvest Quality Inspection · Packaging Record · Storage Location · Storage Movement · Product Traceability</td></tr>
         <tr><td><b>Master Data</b></td><td>Crop · Crop Season · Farm Input · Farm Equipment · Farm Worker · Soil Type · Crop Category · Farm Activity Type · Farm Input Category · Harvest Grade · Equipment Category · Extension Officer · Farmer Group</td></tr>
@@ -564,36 +566,35 @@
       (di Production Planning) dan <b>Product Traceability</b> (di Post-Harvest &amp; Traceability).</p>
 
     <h2 id="webgis">11. WebGIS &amp; Peta Publik</h2>
-    <h4>Layer</h4>
+    <div class="docs-callout tip"><b>Dua kanal WebGIS</b><br/>
+      <b>Internal</b>: Desk Page <code>/desk/agriculture-webgis</code> (Leaflet, tanpa build frontend terpisah).<br/>
+      <b>Publik</b>: halaman Share WebGIS read-only di <code>/share/&lt;token&gt;</code> untuk layar/kiosk.</div>
+    <h4>Layer internal</h4>
     <ul>
-      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Titik Tanam (Plant Geotag)</b>, <b>Aktivitas Lapangan</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>, <b>Perangkat</b>, <b>Posisi AG Field Officer (live)</b>.</li>
-      <li>Aktivitas &amp; panen tampil di koordinat aslinya bila ada, atau di pusat plot.</li>
-      <li>Kontrol: visibilitas, opasitas, legenda (juga mengambang di kanan peta), Zoom ke layer; basemap OSM/Satelit/Kosong; ukur jarak/luas; kursor koordinat; lokasi saya; layar penuh; reset.</li>
+      <li><b>Farm</b>, <b>Farm Plot</b>, <b>Plant Geotag</b>, <b>Panen</b>, <b>Irigasi</b>, <b>Biaya</b>,
+        <b>Observasi</b>, <b>Uji Tanah</b>, <b>Kesehatan Tanaman</b>.</li>
+      <li>Fitur tanpa koordinat ditampilkan di pusat plot/kebun.</li>
+      <li>Basemap OSM/Satelit, zoom, skala, tooltip label, dan panel detail.</li>
     </ul>
-    <h4>Filter &amp; waktu</h4>
-    <p>Cari Farm, pilih Farm, Status farm, Kondisi, Validasi, Crop, Provinsi, Lokasi, serta <b>rentang tanggal</b> (aktivitas/panen/tanam). Scope Farm/Provinsi/Lokasi berlaku ke semua layer ber-farm.</p>
-    <h4>Penugasan</h4>
-    <p>Buka <b>AG Field Officer</b> → tabel <b>Penugasan</b>: tambahkan farm, wilayah, tanggal mulai/selesai, dan status. Tidak ada menu terpisah; cukup satu form.</p>
-    <h4>Analitik (choropleth)</h4>
-    <p>Pilih metrik <b>hasil panen</b>, <b>biaya per ha</b>, atau <b>progres tanaman</b> → batas plot diwarnai gradasi beserta legenda.</p>
-    <h4>Geofence field_officer</h4>
-    <p>Tombol <b>Geofence</b> memeriksa posisi terakhir field_officer aktif terhadap batas kebun penugasannya; peringatan muncul bila berada di luar area.</p>
-    <h4>Bagikan tampilan</h4>
-    <p><b>Salin tautan</b> menyimpan filter, rentang tanggal, dan layer aktif ke URL — bisa dikirim ke rekan.</p>
-    <h4>Ekspor &amp; cetak</h4>
-    <p>Unduh <b>PNG</b> peta, <b>GeoJSON</b>, <b>CSV</b> dari layer yang tampil, atau <b>Cetak</b> (layout dengan judul, tanggal, legenda, arah utara).</p>
-    <h4>Editor batas</h4>
-    <p>Pilih Farm Plot → <b>Edit batas plot</b>: klik peta / rekam GPS untuk menambah titik, Undo, lalu Simpan. Server memvalidasi polygon dan memberi peringatan tumpang tindih (non-blocking); hak tulis AG Manager.</p>
-    <h4>Kualitas data</h4>
-    <p>Dialog <b>Periksa kualitas data</b>: jumlah &amp; daftar <b>perlu review</b>, <b>tanaman di luar plot</b>, dan <b>plot tanpa tanaman</b>; role review bisa <b>setujui/tolak massal</b>.</p>
-    <h4>Detail &amp; Validasi</h4>
-    <p>Klik fitur → panel Data menampilkan detail (label manusiawi: kode tanaman, nama plot/crop/kebun). Untuk Titik Tanam, role review dapat <b>Setujui/Tolak</b>.</p>
-    <h4>Share WebGIS</h4>
-    <p>Buat tautan publik read-only (<code>Share WebGIS</code>): token, judul, layer aktif, bbox, kedaluwarsa. URL: <code>/share/&lt;token&gt;</code>.</p>
-    <h4>Export Job</h4>
-    <p>Ekspor geospasial (Shapefile/File GDB/GeoPDF) per kebun + periode; status &amp; unduhan.</p>
+    <h4>Filter</h4>
+    <p>Farm, Crop, Kondisi tanaman, dan Validasi. Filter Farm berlaku lintas layer ber-farm;
+      Plant Geotag/Irigasi diterjemahkan ke plot farm terkait.</p>
+    <h4>Analitik, live &amp; alat</h4>
+    <ul>
+      <li><b>Choropleth</b> plot: hasil panen, biaya per ha, progres tanaman (pilih Farm dulu).</li>
+      <li><b>Posisi AG Field Officer</b> dan <b>Device</b> (live, refresh 30 detik).</li>
+      <li><b>Ukur jarak/luas</b> dan <b>Gambar Ulang Batas</b> Farm/Plot (API <code>save_boundary</code>).</li>
+      <li><b>Export GeoJSON/CSV</b> dari layer yang sedang tampil.</li>
+    </ul>
+    <h4>Detail &amp; validasi</h4>
+    <p>Klik fitur → panel kanan menampilkan detail (farm/plot/crop/status) dan tombol
+      <b>Buka Dokumen</b>. Untuk Plant Geotag, AG Manager dapat <b>Setujui/Tolak</b>.</p>
+    <h4>Share WebGIS publik</h4>
+    <p>Buat tautan read-only lewat <code>Share WebGIS</code> (token, judul, layer aktif, bbox,
+      kedaluwarsa). URL <code>/share/&lt;token&gt;</code>; cocok untuk layar tanpa keyboard/mouse.</p>
     <h4>Lapangan</h4>
-    <p><b>AG Field Officer</b> (termasuk tabel Penugasan), <b>Device</b> (approval perangkat), dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
+    <p><b>AG Field Officer</b> (termasuk tabel Penugasan), <b>Device</b> (approval perangkat),
+      dan <b>Titik Track</b> (jejak &amp; posisi live).</p>
 
     <h2 id="mobile">12. Aplikasi Mobile</h2>
     <div class="docs-callout warn"><b>Status</b> Pengembangan app mobile <b>dijeda</b>. Fokus saat ini:

@@ -398,11 +398,11 @@
    "is_query_report": 0,
    "label": "WebGIS",
    "link_count": 0,
-   "link_to": "/agriculture-management/webgis",
+   "link_to": "/desk/agriculture-webgis",
    "link_type": "URL",
    "onboard": 0,
    "type": "Link",
-   "url": "/agriculture-management/webgis"
+   "url": "/desk/agriculture-webgis"
   },
   {
    "hidden": 0,
@@ -694,7 +694,7 @@
    "doc_view": "List",
    "label": "WebGIS Agriculture",
    "type": "URL",
-   "url": "/agriculture-management/webgis"
+   "url": "/desk/agriculture-webgis"
   }
  ],
  "standard": 1,

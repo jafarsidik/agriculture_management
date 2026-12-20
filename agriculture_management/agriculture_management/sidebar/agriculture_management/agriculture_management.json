@@ -619,7 +619,7 @@
    "open_in_new_tab": 1,
    "show_arrow": 0,
    "type": "Link",
-   "url": "/agriculture-management/webgis"
+   "url": "/desk/agriculture-webgis"
   },
   {
    "added": 0,
@@ -1064,7 +1064,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-20 21:36:23.935932",
+ "modified": "2026-12-20 22:36:13.901107",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",
