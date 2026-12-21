@@ -743,7 +743,9 @@
       Tombol <b>Kirim ke ERPNext</b> / <b>Retry Kirim ke ERPNext</b> muncul di form untuk mengirim ulang.
       <b>Integration Log</b>, <b>Integration Queue</b>, dan <b>External Reference Mapping</b> bersifat read-only
       (tidak bisa dibuat manual). <code>External Reference Mapping</code> menyimpan relasi dokumen sumber ↔
-      dokumen ERPNext agar tidak dobel dan mudah dilacak.</div>
+      dokumen ERPNext agar tidak dobel dan mudah dilacak. Pengiriman ulang tidak membuat duplikat: jika target
+      masih Draft, sistem <b>update</b> field &amp; barisnya; jika target sudah Submitted, sistem menolak dan
+      meminta amend manual.</div>
 
     <h3>Mengaktifkan integrasi</h3>
     <ol class="docs-steps">

@@ -17,7 +17,9 @@
   "external_id",
   "col_erm_b",
   "synchronization_status",
-  "last_synced_at"
+  "last_synced_at",
+  "source_hash",
+  "source_modified"
  ],
  "fields": [
   {
@@ -94,6 +96,18 @@
    "fieldname": "last_synced_at",
    "fieldtype": "Datetime",
    "label": "Last Synced At"
+  },
+  {
+   "fieldname": "source_hash",
+   "fieldtype": "Data",
+   "label": "Source Hash",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_modified",
+   "fieldtype": "Datetime",
+   "label": "Source Modified",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

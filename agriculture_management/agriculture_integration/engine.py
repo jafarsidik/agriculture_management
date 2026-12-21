@@ -93,6 +93,17 @@ def set_source_sync_status(doctype, name, status, target=None, message=None):
         frappe.log_error(frappe.get_traceback(), "set_source_sync_status failed")
 
 
+def source_hash_of(doc):
+    """Hash isi dokumen sumber tanpa field status sync (untuk deteksi perubahan)."""
+    data = doc.as_dict()
+    for field in (
+        "erpnext_sync_status", "erpnext_sync_time", "erpnext_target",
+        "erpnext_sync_message", "modified", "modified_by", "creation", "owner",
+    ):
+        data.pop(field, None)
+    return hashlib.sha1(frappe.as_json(data, indent=None).encode("utf-8")).hexdigest()
+
+
 # --- events -----------------------------------------------------------------
 
 
@@ -118,13 +129,20 @@ def on_document_event(doc, method=None):
 # --- queue ------------------------------------------------------------------
 
 
-def idempotency_key(config_name, source_doctype, source_name, operation):
+def idempotency_key(config_name, source_doctype, source_name, operation, source_hash=None):
     raw = f"{config_name}|{source_doctype}|{source_name}|{operation}"
+    if source_hash:
+        raw += f"|{source_hash}"
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()
 
 
-def enqueue(config_name, source_doctype, source_name, execution_type, operation="Create"):
-    key = idempotency_key(config_name, source_doctype, source_name, operation)
+def enqueue(config_name, source_doctype, source_name, execution_type, operation="Create", source_hash=None):
+    if operation == "Update" and not source_hash:
+        try:
+            source_hash = source_hash_of(frappe.get_doc(source_doctype, source_name))
+        except Exception:
+            source_hash = None
+    key = idempotency_key(config_name, source_doctype, source_name, operation, source_hash)
     existing = frappe.db.exists(
         QUEUE, {"idempotency_key": key, "status": ["in", ["Queued", "Processing", "Success"]]}
     )
@@ -177,30 +195,57 @@ def process_queue_item(queue_name):
     source_doc = frappe.get_doc(queue.source_doctype, queue.source_document)
 
     try:
-        reference = get_reference(queue.source_doctype, queue.source_document, config.get("integration_provider"), config_name)
-        if reference and reference.get("target_document"):
-            queue.status = "Success"
-            queue.completed_at = now_datetime()
-            queue.save(ignore_permissions=True)
-            set_source_sync_status(
-                queue.source_doctype, queue.source_document, "Terkirim",
-                target=reference.get("target_document"), message="",
-            )
-            log_event(
-                config_name, queue.execution_type, "Skipped",
-                queue.source_doctype, queue.source_document,
-                target_doctype=reference.get("target_doctype"),
-                target_document=reference.get("target_document"),
-                correlation_id=queue.idempotency_key,
-            )
-            return
-
         adapter = providers.get(config.get("integration_provider"))
-        target_doctype, target_name = adapter.execute(config, source_doc, get_settings())
+        source_hash = source_hash_of(source_doc)
+        reference = get_reference(
+            queue.source_doctype, queue.source_document,
+            config.get("integration_provider"), config_name,
+        )
+        target_doctype = None
+        target_name = None
+        updated = False
+
+        if reference and reference.get("target_document"):
+            existing_doctype = reference.get("target_doctype") or config.get("target_doctype")
+            existing_name = reference.get("target_document")
+            if frappe.db.exists(existing_doctype, existing_name):
+                target_docstatus = frappe.db.get_value(existing_doctype, existing_name, "docstatus")
+                if target_docstatus and int(target_docstatus) != 0:
+                    raise frappe.ValidationError(
+                        f"Dokumen ERPNext {existing_doctype} {existing_name} sudah submitted. "
+                        "Batalkan/amend manual dulu; sistem tidak membuat duplikat."
+                    )
+                if (
+                    reference.get("source_hash") == source_hash
+                    and queue.operation != "Update"
+                ):
+                    target_doctype, target_name = existing_doctype, existing_name
+                    queue.status = "Success"
+                    queue.completed_at = now_datetime()
+                    queue.save(ignore_permissions=True)
+                    set_source_sync_status(
+                        queue.source_doctype, queue.source_document, "Terkirim",
+                        target=target_name, message="",
+                    )
+                    log_event(
+                        config_name, queue.execution_type, "Skipped",
+                        queue.source_doctype, queue.source_document,
+                        target_doctype=target_doctype, target_document=target_name,
+                        correlation_id=queue.idempotency_key,
+                    )
+                    return
+                target_doctype, target_name = adapter.update(
+                    config, source_doc, get_settings(), existing_name
+                )
+                updated = True
+
+        if not target_name:
+            target_doctype, target_name = adapter.execute(config, source_doc, get_settings())
 
         upsert_reference(
             queue.source_doctype, queue.source_document,
-            config.get("integration_provider"), target_doctype, target_name, config_name,
+            config.get("integration_provider"), target_doctype, target_name,
+            config_name, source_hash=source_hash,
         )
         queue.status = "Success"
         queue.error_message = None
@@ -259,12 +304,12 @@ def get_reference(source_doctype, source_document, target_system, config_name=No
     return frappe.db.get_value(
         REFERENCE,
         filters,
-        ["name", "target_doctype", "target_document"],
+        ["name", "target_doctype", "target_document", "source_hash"],
         as_dict=True,
     )
 
 
-def upsert_reference(source_doctype, source_document, target_system, target_doctype, target_document, config_name=None):
+def upsert_reference(source_doctype, source_document, target_system, target_doctype, target_document, config_name=None, source_hash=None):
     filters = {
         "source_system": "Agriculture Management",
         "source_doctype": source_doctype,
@@ -281,6 +326,8 @@ def upsert_reference(source_doctype, source_document, target_system, target_doct
         "external_id": target_document,
         "synchronization_status": "In Sync",
         "last_synced_at": now_datetime(),
+        "source_hash": source_hash,
+        "source_modified": frappe.db.get_value(source_doctype, source_document, "modified"),
     }
     if name:
         frappe.db.set_value(REFERENCE, name, values)

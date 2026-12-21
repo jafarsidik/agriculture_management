@@ -104,9 +104,28 @@ def send_document(doctype, docname):
         frappe.throw("Dokumen yang dibatalkan tidak bisa dikirim.")
     if meta.is_submittable and doc.docstatus != 1:
         frappe.throw("Submit dokumen terlebih dahulu sebelum dikirim ke ERPNext.")
-    queue = engine.enqueue(rule["integration_name"], doctype, docname, "Manual")
+    reference = engine.get_reference(
+        doctype, docname, rule.get("integration_provider"), rule["integration_name"]
+    )
+    operation = "Create"
+    if reference and reference.get("target_document"):
+        target_doctype = reference.get("target_doctype") or rule.get("target_doctype")
+        target_name = reference.get("target_document")
+        if frappe.db.exists(target_doctype, target_name):
+            target_status = frappe.db.get_value(target_doctype, target_name, "docstatus")
+            if target_status and int(target_status) != 0:
+                frappe.throw(
+                    f"Dokumen ERPNext {target_doctype} {target_name} sudah submitted. "
+                    "Batalkan/amend manual dulu; sistem tidak membuat duplikat."
+                )
+            operation = "Update"
+    source_hash = engine.source_hash_of(doc)
+    queue = engine.enqueue(
+        rule["integration_name"], doctype, docname, "Manual",
+        operation=operation, source_hash=source_hash,
+    )
     engine.set_source_sync_status(doctype, docname, "Menunggu", message="")
-    return {"queue": queue, "rule": rule["integration_name"]}
+    return {"queue": queue, "rule": rule["integration_name"], "operation": operation}
 
 
 @frappe.whitelist()

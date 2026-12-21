@@ -1,5 +1,5 @@
 // Copyright (c) 2026, Jafar Sidik and contributors
-// Farm Cost Sheet Desk Page — kalkulasi langsung dari Planting Record & dokumen sumber.
+// Farm Cost Sheet Desk Page — tampilan laporan laba rugi untuk tim keuangan.
 
 frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
@@ -8,33 +8,75 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 		single_column: true,
 	});
 
-	const state = {
-		farms: [],
-		plots: [],
-		plantings: [],
-		seasons: [],
-	};
+	const state = { farms: [], plots: [], plantings: [], seasons: [] };
 
 	const $body = $(`<div style="padding:12px"></div>`).appendTo(page.body);
 	$body.html(`
-		<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px">
-			<div><label class="small text-muted">${__("Farm")}</label>
-				<select id="cs-farm" class="form-control input-sm"><option value="">${__("Semua Farm")}</option></select></div>
-			<div><label class="small text-muted">${__("Farm Plot")}</label>
-				<select id="cs-plot" class="form-control input-sm"><option value="">${__("Semua Plot")}</option></select></div>
-			<div><label class="small text-muted">${__("Planting Record")}</label>
-				<select id="cs-planting" class="form-control input-sm"><option value="">${__("Semua Planting")}</option></select></div>
-			<div><label class="small text-muted">${__("Season")}</label>
-				<select id="cs-season" class="form-control input-sm"><option value="">${__("Semua Season")}</option></select></div>
-			<div><label class="small text-muted">&nbsp;</label><br>
-				<label class="checkbox-inline"><input id="cs-draft" type="checkbox" checked> ${__("Include Draft")}</label></div>
-			<div><button id="cs-refresh" class="btn btn-sm btn-primary">${__("Hitung Ulang")}</button></div>
+		<style>
+			.cs-layout { display: flex; gap: 16px; align-items: flex-start; }
+			.cs-side { width: 260px; flex: 0 0 260px; position: sticky; top: 8px; }
+			.cs-main { flex: 1; min-width: 0; }
+			.cs-context { border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; background: var(--fg-color); }
+			.cs-context-grid { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12px; }
+			.cs-context-grid b { display: block; font-size: 11px; color: var(--text-muted); font-weight: 500; }
+			.cs-card-group { margin-bottom: 14px; }
+			.cs-card-group h5 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0; text-transform: uppercase; }
+			.cs-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+			.cs-card { border-radius: 8px; padding: 10px 12px; border: 1px solid transparent; }
+			.cs-card .label { font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+			.cs-card .value { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+			.cs-card.revenue { background: #f0fdf4; border-color: #86efac; }
+			.cs-card.revenue .label { color: #15803d; }
+			.cs-card.revenue .value { color: #166534; }
+			.cs-card.cost { background: #fef2f2; border-color: #fca5a5; }
+			.cs-card.cost .label { color: #b91c1c; }
+			.cs-card.cost .value { color: #991b1b; }
+			.cs-card.production { background: #eff6ff; border-color: #93c5fd; }
+			.cs-card.production .label { color: #1d4ed8; }
+			.cs-card.production .value { color: #1e40af; }
+			.cs-card.budget { background: #fffbeb; border-color: #fcd34d; }
+			.cs-card.budget .label { color: #92400e; }
+			.cs-card.budget .value { color: #78350f; }
+			.cs-pl { max-width: 760px; }
+			.cs-pl th { font-size: 12px; }
+			.cs-pl td { font-size: 13px; font-variant-numeric: tabular-nums; }
+			.cs-pl .group td { background: #f8fafc; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0; }
+			.cs-pl .total td { font-weight: 700; border-top: 2px solid var(--border-color); }
+			.cs-pl .cost-row td:first-child { color: #991b1b; }
+			.cs-pl .revenue-row td:first-child { color: #166534; }
+			.cs-detail td, .cs-detail th { font-size: 12px; white-space: nowrap; }
+			.cs-detail tbody tr { cursor: pointer; }
+			.cs-detail tbody tr:hover { background: var(--highlight-color); }
+			@media (max-width: 900px) {
+				.cs-layout { flex-direction: column; }
+				.cs-side { width: 100%; flex: 1 1 auto; position: static; }
+			}
+		</style>
+		<div class="cs-layout">
+			<div class="cs-side">
+				<div style="border:1px solid var(--border-color);border-radius:8px;padding:12px;background:var(--fg-color)">
+					<h5 style="margin:0 0 10px">${__("Filter")}</h5>
+					<label class="small text-muted" for="cs-farm">${__("Farm")}</label>
+					<select id="cs-farm" class="form-control input-sm" style="margin-bottom:8px"><option value="">${__("Semua Farm")}</option></select>
+					<label class="small text-muted" for="cs-plot">${__("Farm Plot")}</label>
+					<select id="cs-plot" class="form-control input-sm" style="margin-bottom:8px"><option value="">${__("Semua Plot")}</option></select>
+					<label class="small text-muted" for="cs-planting">${__("Planting Record")}</label>
+					<select id="cs-planting" class="form-control input-sm" style="margin-bottom:8px"><option value="">${__("Semua Planting")}</option></select>
+					<label class="small text-muted" for="cs-season">${__("Season")}</label>
+					<select id="cs-season" class="form-control input-sm" style="margin-bottom:8px"><option value="">${__("Semua Season")}</option></select>
+					<label style="display:block;margin:8px 0"><input id="cs-draft" type="checkbox" checked> ${__("Include Draft")}</label>
+					<button id="cs-refresh" class="btn btn-sm btn-primary btn-block">${__("Hitung Ulang")}</button>
+				</div>
+			</div>
+			<div class="cs-main">
+				<div id="cs-context" class="cs-context"></div>
+				<div id="cs-revenue" class="cs-card-group"></div>
+				<div id="cs-cost" class="cs-card-group"></div>
+				<div id="cs-production" class="cs-card-group"></div>
+				<div id="cs-pl-wrap"></div>
+				<div id="cs-detail-wrap"></div>
+			</div>
 		</div>
-		<div id="cs-cards" class="row" style="margin-bottom:12px"></div>
-		<div class="text-muted small" style="margin-bottom:8px">
-			${__("Dihitung langsung dari Planting Record (Worker/Input/Equipment), Equipment Maintenance, Farm Expense, Harvest Record, dan Farm Sales Line.")}
-		</div>
-		<div id="cs-table" style="overflow-x:auto"></div>
 	`);
 
 	const esc = (v) =>
@@ -43,6 +85,7 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 		frappe.format(v || 0, { fieldtype: "Currency" }, { inline: 1 });
 	const num = (v, digits = 2) =>
 		frappe.format(Number(v || 0), { fieldtype: "Float", precision: digits }, { inline: 1 });
+	const pct = (v) => `${num(v, 2)} %`;
 
 	function options(rows, labelFn) {
 		return rows
@@ -50,13 +93,41 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 			.join("");
 	}
 
-	function fill_select($el, rows, labelFn, keep) {
+	function fill_select($el, rows, labelFn, placeholder, keep) {
 		const current = keep ? $el.val() : "";
-		$el.html(
-			`<option value="">${$el.data("placeholder") || __("Semua")}</option>` +
-				options(rows, labelFn)
-		);
+		$el.html(`<option value="">${esc(placeholder)}</option>` + options(rows, labelFn));
 		if (current && rows.some((row) => row.name === current)) $el.val(current);
+	}
+
+	function refresh_cascade() {
+		const farm = $body.find("#cs-farm").val();
+		const plots = state.plots.filter((row) => !farm || row.farm === farm);
+		fill_select(
+			$body.find("#cs-plot"),
+			plots,
+			(row) => row.plot_name || row.name,
+			__("Semua Plot"),
+			true
+		);
+		const selected_plot = $body.find("#cs-plot").val();
+		const plantings = state.plantings.filter(
+			(row) => (!farm || row.farm === farm) && (!selected_plot || row.farm_plot === selected_plot)
+		);
+		fill_select(
+			$body.find("#cs-planting"),
+			plantings,
+			(row) => `${row.name}${row.judul ? " · " + row.judul : ""}`,
+			__("Semua Planting"),
+			true
+		);
+		const seasons = state.seasons.filter((row) => !farm || row.farm === farm);
+		fill_select(
+			$body.find("#cs-season"),
+			seasons,
+			(row) => row.season_name || row.name,
+			__("Semua Season"),
+			true
+		);
 	}
 
 	function load_options() {
@@ -86,31 +157,20 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 			state.plots = plots || [];
 			state.plantings = plantings || [];
 			state.seasons = seasons || [];
+			fill_select(
+				$body.find("#cs-farm"),
+				state.farms,
+				(row) => row.farm_name || row.name,
+				__("Semua Farm"),
+				true
+			);
 			refresh_cascade();
 			load();
 		});
 	}
 
-	function refresh_cascade() {
-		const farm = $body.find("#cs-farm").val();
-		const plot = $body.find("#cs-plot").val();
-		const plots = state.plots.filter((row) => !farm || row.farm === farm);
-		fill_select($body.find("#cs-plot"), plots, (row) => row.plot_name || row.name, true);
-		const selected_plot = $body.find("#cs-plot").val();
-		const plantings = state.plantings.filter(
-			(row) => (!farm || row.farm === farm) && (!selected_plot || row.farm_plot === selected_plot)
-		);
-		fill_select(
-			$body.find("#cs-planting"),
-			plantings,
-			(row) => `${row.name}${row.judul ? " · " + row.judul : ""}`,
-			true
-		);
-		const seasons = state.seasons.filter((row) => !farm || row.farm === farm);
-		fill_select($body.find("#cs-season"), seasons, (row) => row.season_name || row.name, true);
-	}
-
 	function load() {
+		$body.find("#cs-pl-wrap").html(`<div class="text-muted">${__("Memuat laporan…")}</div>`);
 		frappe.call({
 			method: "agriculture_management.cost_sheet.get_cost_sheet_data",
 			args: {
@@ -120,90 +180,172 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 				season: $body.find("#cs-season").val() || null,
 				include_draft: $body.find("#cs-draft").is(":checked") ? 1 : 0,
 			},
-			freeze: true,
 			callback: (r) => render(r.message || { rows: [], totals: {} }),
+			error: () =>
+				$body
+					.find("#cs-pl-wrap")
+					.html(`<div class="text-danger">${__("Gagal memuat data Cost Sheet.")}</div>`),
 		});
 	}
 
-	function render(data) {
-		const totals = data.totals || {};
-		const tones = {
-			cost: { bg: "#fef2f2", border: "#fca5a5", label: "#b91c1c", text: "#991b1b" },
-			revenue: { bg: "#f0fdf4", border: "#86efac", label: "#15803d", text: "#166534" },
-			profit: { bg: "#ecfdf5", border: "#34d399", label: "#047857", text: "#065f46" },
-			neutral: { bg: "#eff6ff", border: "#93c5fd", label: "#1d4ed8", text: "#1e40af" },
-		};
-		const budgetTone = (totals.budget_variance || 0) < 0 ? "cost" : "revenue";
-		const cards = [
-			[__("Total Biaya"), money(totals.total_cost), "cost"],
-			[__("Total Pendapatan"), money(totals.total_revenue), "revenue"],
-			[__("Gross Profit"), money(totals.gross_profit), (totals.gross_profit || 0) < 0 ? "cost" : "profit"],
-			[__("Margin"), `${num(totals.profit_margin)} %`, (totals.profit_margin || 0) < 0 ? "cost" : "profit"],
-			[__("ROI"), `${num(totals.roi)} %`, (totals.roi || 0) < 0 ? "cost" : "profit"],
-			[__("Biaya / Ha"), money(totals.cost_per_ha), "cost"],
-			[__("Biaya / Kg"), money(totals.cost_per_kg), "cost"],
-			[__("Total Hasil (Kg)"), num(totals.total_yield), "neutral"],
-			[__("Sisa Budget"), money(totals.budget_variance), budgetTone],
-		];
-		$body.find("#cs-cards").html(
-			cards
-				.map(([label, value, tone]) => {
-					const t = tones[tone] || tones.neutral;
-					return `<div class="col-sm-4 col-md-3" style="margin-bottom:8px"><div style="background:${t.bg};border:1px solid ${t.border};border-left:5px solid ${t.border};border-radius:8px;padding:10px">
-						<div class="small" style="color:${t.label};font-weight:600">${esc(label)}</div>
-						<div style="font-size:18px;font-weight:700;color:${t.text}">${esc(value)}</div>
-					</div></div>`;
-				})
-				.join("")
-		);
+	function card_html(label, value, tone) {
+		return `<div class="cs-card ${tone}"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div></div>`;
+	}
 
+	function render(data) {
 		const rows = data.rows || [];
+		const totals = data.totals || {};
+		const focus = rows.length === 1 ? rows[0] : null;
+		const use = focus || totals;
+
+		render_context(focus, rows, totals);
+		render_cards(use);
+		render_pl(focus, rows, use);
+		render_detail(rows);
+	}
+
+	function render_context(focus, rows, totals) {
 		if (!rows.length) {
-			$body.find("#cs-table").html(
-				`<div class="text-muted">${__("Belum ada Planting Record sesuai filter.")}</div>`
+			$body.find("#cs-context").html(
+				`<div class="text-muted">${__("Tidak ada Planting Record untuk filter ini. Ubah filter atau tambah Planting Record.")}</div>`
 			);
 			return;
 		}
-		const columns = [
-			[__("Season"), (r) => esc(r.season_name || r.season), ""],
-			[__("Farm"), (r) => esc(r.farm_name || r.farm), ""],
-			[__("Plot"), (r) => esc(r.plot_name || r.farm_plot), ""],
-			[__("Planting"), (r) => `<a href="/app/planting-record/${encodeURIComponent(r.name)}">${esc(r.name)}</a>`, ""],
-			[__("Crop"), (r) => esc(r.crop_name || r.crop), ""],
-			[__("Area (Ha)"), (r) => num(r.total_area), ""],
-			[__("Labor"), (r) => money(r.labor_cost), "cs-cost-col"],
-			[__("Input"), (r) => money(r.input_cost), "cs-cost-col"],
-			[__("Equipment"), (r) => money(r.equipment_cost), "cs-cost-col"],
-			[__("Maintenance"), (r) => money(r.maintenance_cost), "cs-cost-col"],
-			[__("Overhead"), (r) => money(r.overhead_cost), "cs-cost-col"],
-			[__("Total Cost"), (r) => money(r.total_cost), "cs-cost-col"],
-			[__("Cost / Ha"), (r) => money(r.cost_per_ha), "cs-cost-col"],
-			[__("Yield (Kg)"), (r) => num(r.total_yield), "cs-yield-col"],
-			[__("Cost / Kg"), (r) => money(r.cost_per_kg), "cs-cost-col"],
-			[__("Revenue"), (r) => money(r.total_revenue), "cs-revenue-col"],
-			[__("Gross Profit"), (r) => money(r.gross_profit), "cs-revenue-col"],
-			[__("Margin %"), (r) => num(r.profit_margin), "cs-revenue-col"],
-			[__("ROI %"), (r) => num(r.roi), "cs-revenue-col"],
-			[__("Budget"), (r) => money(r.budget), "cs-budget-col"],
-			[__("Budget Var"), (r) => money(r.budget_variance), "cs-budget-col"],
+		const items = focus
+			? [
+					[__("Season"), focus.season_name || focus.season],
+					[__("Farm"), focus.farm_name || focus.farm],
+					[__("Farm Plot"), focus.plot_name || focus.farm_plot],
+					[__("Planting Record"), focus.name],
+					[__("Crop"), focus.crop_name || focus.crop],
+					[__("Luas (Ha)"), num(focus.total_area)],
+					[__("Status"), focus.status],
+				]
+			: [
+					[__("Cakupan"), __("Semua Planting sesuai filter")],
+					[__("Jumlah Planting"), String(totals.count || rows.length)],
+					[__("Total Luas (Ha)"), num(totals.total_area)],
+				];
+		$body.find("#cs-context").html(
+			`<div style="font-weight:700;margin-bottom:8px">${__("Konteks Laporan")}</div>` +
+				`<div class="cs-context-grid">${items
+					.filter(([, value]) => value !== undefined && value !== null && value !== "")
+					.map(([label, value]) => `<div><b>${esc(label)}</b>${esc(value)}</div>`)
+					.join("")}</div>`
+		);
+	}
+
+	function render_cards(use) {
+		const revenueTone = (use.gross_profit || 0) < 0 ? "cost" : "revenue";
+		$body.find("#cs-revenue").html(
+			`<h5>${__("Pendapatan & Laba")}</h5><div class="cs-cards">` +
+				card_html(__("Total Pendapatan"), money(use.total_revenue), "revenue") +
+				card_html(__("Laba Kotor"), money(use.gross_profit), revenueTone) +
+				card_html(__("Margin"), pct(use.profit_margin), revenueTone) +
+				card_html(__("ROI"), pct(use.roi), revenueTone) +
+				card_html(__("Pendapatan / Ha"), money(use.revenue_per_ha), "revenue") +
+				`</div>`
+		);
+		$body.find("#cs-cost").html(
+			`<h5>${__("Biaya")}</h5><div class="cs-cards">` +
+				card_html(__("Total Biaya"), money(use.total_cost), "cost") +
+				card_html(__("Tenaga Kerja"), money(use.labor_cost), "cost") +
+				card_html(__("Input"), money(use.input_cost), "cost") +
+				card_html(__("Alat"), money(use.equipment_cost), "cost") +
+				card_html(__("Pemeliharaan"), money(use.maintenance_cost), "cost") +
+				card_html(__("Overhead"), money(use.overhead_cost), "cost") +
+				card_html(__("Biaya / Ha"), money(use.cost_per_ha), "cost") +
+				card_html(__("Biaya / Kg"), money(use.cost_per_kg), "cost") +
+				`</div>`
+		);
+		const budgetTone = (use.budget_variance || 0) < 0 ? "cost" : "budget";
+		$body.find("#cs-production").html(
+			`<h5>${__("Produksi & Budget")}</h5><div class="cs-cards">` +
+				card_html(__("Total Hasil (Kg)"), num(use.total_yield), "production") +
+				card_html(__("Hasil / Ha (Kg)"), num(use.yield_per_ha), "production") +
+				card_html(__("Budget"), money(use.budget), "budget") +
+				card_html(__("Sisa Budget"), money(use.budget_variance), budgetTone) +
+				card_html(__("Budget Terpakai"), pct(use.budget_used_pct), "budget") +
+				`</div>`
+		);
+	}
+
+	function render_pl(focus, rows, use) {
+		if (!rows.length) {
+			$body.find("#cs-pl-wrap").html("");
+			return;
+		}
+		const title = focus
+			? `${__("Laporan Laba Rugi")}: ${focus.name}`
+			: `${__("Laporan Laba Rugi")}: ${__("Total")} (${rows.length} ${__("Planting")})`;
+		const row = (label, value, cls = "") =>
+			`<tr class="${cls}"><td>${esc(label)}</td><td class="text-right">${esc(value)}</td></tr>`;
+		const group = (label) => `<tr class="group"><td colspan="2">${esc(label)}</td></tr>`;
+		const profitClass = (use.gross_profit || 0) < 0 ? "cost-row" : "revenue-row";
+		$body.find("#cs-pl-wrap").html(
+			`<h5 style="margin:4px 0 8px">${esc(title)}</h5>` +
+				`<table class="table table-bordered table-condensed cs-pl">
+					<thead><tr><th>${__("Keterangan")}</th><th class="text-right">${__("Nilai")}</th></tr></thead>
+					<tbody>
+						${group(__("Pendapatan"))}
+						${row(__("Total Pendapatan"), money(use.total_revenue), "revenue-row")}
+						${group(__("Biaya"))}
+						${row(__("Biaya Tenaga Kerja"), money(use.labor_cost), "cost-row")}
+						${row(__("Biaya Input"), money(use.input_cost), "cost-row")}
+						${row(__("Biaya Alat"), money(use.equipment_cost), "cost-row")}
+						${row(__("Biaya Pemeliharaan"), money(use.maintenance_cost), "cost-row")}
+						${row(__("Overhead"), money(use.overhead_cost), "cost-row")}
+						${row(__("Total Biaya"), money(use.total_cost), "total cost-row")}
+						${group(__("Laba & Efisiensi"))}
+						${row(__("Laba Kotor"), money(use.gross_profit), `total ${profitClass}`)}
+						${row(__("Margin"), pct(use.profit_margin))}
+						${row(__("ROI"), pct(use.roi))}
+						${row(__("Biaya per Ha"), money(use.cost_per_ha))}
+						${row(__("Biaya per Kg"), money(use.cost_per_kg))}
+						${row(__("Pendapatan per Ha"), money(use.revenue_per_ha))}
+						${group(__("Produksi & Budget"))}
+						${row(__("Total Hasil (Kg)"), num(use.total_yield))}
+						${row(__("Hasil per Ha (Kg)"), num(use.yield_per_ha))}
+						${row(__("Budget"), money(use.budget))}
+						${row(__("Sisa Budget"), money(use.budget_variance))}
+						${row(__("Budget Terpakai"), pct(use.budget_used_pct))}
+					</tbody>
+				</table>`
+		);
+	}
+
+	function render_detail(rows) {
+		if (rows.length <= 1) {
+			$body.find("#cs-detail-wrap").html("");
+			return;
+		}
+		const cols = [
+			[__("Planting"), (r) => `<a href="#" data-pick="${esc(r.name)}">${esc(r.name)}</a>`],
+			[__("Season"), (r) => esc(r.season_name || r.season)],
+			[__("Farm / Plot"), (r) => esc(`${r.farm_name || r.farm} / ${r.plot_name || r.farm_plot}`)],
+			[__("Pendapatan"), (r) => money(r.total_revenue)],
+			[__("Biaya"), (r) => money(r.total_cost)],
+			[__("Laba Kotor"), (r) => money(r.gross_profit)],
+			[__("Margin"), (r) => pct(r.profit_margin)],
+			[__("ROI"), (r) => pct(r.roi)],
 		];
-		const html =
-			`<style>
-				.cs-cost-col{background:#fef2f2}
-				.cs-revenue-col{background:#f0fdf4}
-				.cs-budget-col{background:#fffbeb}
-				.cs-yield-col{background:#eff6ff}
-			</style>
-			<table class="table table-bordered table-condensed" style="font-size:12px;white-space:nowrap">
-				<thead><tr>${columns.map(([label, , cls]) => `<th class="${cls}">${esc(label)}</th>`).join("")}</tr></thead>
-				<tbody>${rows
-					.map(
-						(row) =>
-							`<tr>${columns.map(([, renderer, cls]) => `<td class="${cls}">${renderer(row)}</td>`).join("")}</tr>`
-					)
-					.join("")}</tbody>
-			</table>`;
-		$body.find("#cs-table").html(html);
+		$body.find("#cs-detail-wrap").html(
+			`<h5 style="margin:16px 0 8px">${__("Rincian per Planting")}</h5>` +
+				`<div style="overflow-x:auto"><table class="table table-bordered table-condensed cs-detail">
+					<thead><tr>${cols.map(([label]) => `<th>${esc(label)}</th>`).join("")}</tr></thead>
+					<tbody>${rows
+						.map(
+							(r) =>
+								`<tr>${cols.map(([, renderer]) => `<td>${renderer(r)}</td>`).join("")}</tr>`
+						)
+						.join("")}</tbody>
+				</table></div>`
+		);
+		$body.find("[data-pick]").on("click", function (e) {
+			e.preventDefault();
+			$body.find("#cs-planting").val($(this).data("pick"));
+			load();
+		});
 	}
 
 	$body.find("#cs-farm").on("change", () => {
@@ -219,20 +361,6 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 	$body.find("#cs-planting, #cs-season").on("change", load);
 	$body.find("#cs-draft").on("change", load);
 	$body.find("#cs-refresh").on("click", load);
-
-	// Isi opsi farm dulu (select lain menyusul setelah data siap).
-	frappe.db
-		.get_list("Farm", {
-			fields: ["name", "farm_name"],
-			limit_page_length: 0,
-			order_by: "farm_name asc",
-		})
-		.then((farms) => {
-			state.farms = farms || [];
-			$body
-				.find("#cs-farm")
-				.append(options(state.farms, (row) => row.farm_name || row.name));
-		});
 
 	load_options();
 };

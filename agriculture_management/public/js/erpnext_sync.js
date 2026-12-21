@@ -20,7 +20,23 @@ frappe.provide("frappe.agriculture");
 				const target = frm.doc.erpnext_target;
 				const message = frm.doc.erpnext_sync_message;
 
-				if (status === "Terkirim") {
+				let changed = false;
+				if (status === "Terkirim" && frm.doc.erpnext_sync_time && frm.doc.modified) {
+					try {
+						changed =
+							frappe.datetime.str_to_obj(frm.doc.modified) >
+							frappe.datetime.str_to_obj(frm.doc.erpnext_sync_time);
+					} catch (e) {
+						changed = false;
+					}
+				}
+
+				if (status === "Terkirim" && changed) {
+					frm.set_intro(
+						__("Ada perubahan setelah sync terakhir. Klik Update ke ERPNext."),
+						"orange"
+					);
+				} else if (status === "Terkirim") {
 					frm.set_intro(
 						__("Sudah terkirim ke ERPNext") + (target ? `: ${target}` : ""),
 						"green"
@@ -37,11 +53,19 @@ frappe.provide("frappe.agriculture");
 				const meta = frappe.get_meta(doctype);
 				const submittable = !!meta.is_submittable;
 				const can_send = !submittable || frm.doc.docstatus === 1;
-				if (can_send && status !== "Terkirim" && status !== "Menunggu") {
-					frm.add_custom_button(
+				const can_button =
+					status === "Belum Terkirim" ||
+					status === "Gagal" ||
+					(status === "Terkirim" && changed);
+				if (can_send && can_button) {
+					const label =
 						status === "Gagal"
 							? __("Retry Kirim ke ERPNext")
-							: __("Kirim ke ERPNext"),
+							: status === "Terkirim"
+							? __("Update ke ERPNext")
+							: __("Kirim ke ERPNext");
+					frm.add_custom_button(
+						label,
 						() => {
 							frappe.call({
 								method: "agriculture_management.agriculture_integration.api.send_document",
