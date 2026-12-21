@@ -4,8 +4,8 @@
 """Perhitungan Cost Sheet langsung dari Planting Record & dokumen sumber.
 
 Hierarki: Farm -> Farm Plot -> Planting Record.
-Sumber: Activity Worker, Activity Input, Activity Equipment, Equipment Maintenance,
-Farm Expense, Harvest Record, dan Farm Sales Line (via Harvest Record).
+Sumber: Planting Activity (biaya aktivitas), Equipment Maintenance, Farm Expense,
+Harvest Record, dan Farm Sales Line (via Harvest Record).
 """
 
 import frappe
@@ -31,6 +31,24 @@ def _group(sql, names):
         return {}
     rows = frappe.db.sql(sql, {"names": tuple(names)}, as_dict=True)
     return {row["parent"]: flt(row["total"]) for row in rows}
+
+
+def _activity_cost_map(names):
+    if not names:
+        return {}
+    rows = frappe.db.sql(
+        """select pa.parent,
+                  sum(case when pa.cost_type = 'Tenaga Kerja' then ifnull(pa.total_cost, 0) else 0 end) as labor_cost,
+                  sum(case when pa.cost_type = 'Input' then ifnull(pa.total_cost, 0) else 0 end) as input_cost,
+                  sum(case when pa.cost_type = 'Alat' then ifnull(pa.total_cost, 0) else 0 end) as equipment_cost,
+                  sum(case when pa.cost_type = 'Kontraktor & Lainnya' then ifnull(pa.total_cost, 0) else 0 end) as other_cost
+           from `tabPlanting Activity` pa
+           where pa.parent in %(names)s and pa.parenttype = 'Planting Record'
+           group by pa.parent""",
+        {"names": tuple(names)},
+        as_dict=True,
+    )
+    return {row["parent"]: row for row in rows}
 
 
 def _label_map(doctype, names, field):
@@ -72,28 +90,7 @@ def get_cost_sheet(farm=None, farm_plot=None, planting_record=None, season=None,
     if not names:
         return {"rows": [], "totals": _totals([]), "activity_costs": []}
 
-    labor = _group(
-        """select aw.parent, sum(ifnull(aw.total_wage, 0)) as total
-           from `tabActivity Worker` aw
-           where aw.parent in %(names)s and aw.parenttype = 'Planting Record'
-           group by aw.parent""",
-        names,
-    )
-    inputs = _group(
-        """select ai.parent, sum(ifnull(ai.total_amount, 0)) as total
-           from `tabActivity Input` ai
-           where ai.parent in %(names)s and ai.parenttype = 'Planting Record'
-           group by ai.parent""",
-        names,
-    )
-    equipment = _group(
-        """select ae.parent,
-                  sum(ifnull(ae.usage_cost, 0) + ifnull(ae.fuel_cost, 0)) as total
-           from `tabActivity Equipment` ae
-           where ae.parent in %(names)s and ae.parenttype = 'Planting Record'
-           group by ae.parent""",
-        names,
-    )
+    activity_costs = _activity_cost_map(names)
     maintenance = _group(
         f"""select em.planting_record as parent, sum(ifnull(em.maintenance_cost, 0)) as total
             from `tabEquipment Maintenance` em
@@ -136,11 +133,12 @@ def get_cost_sheet(farm=None, farm_plot=None, planting_record=None, season=None,
     for p in plantings:
         name = p["name"]
         area = flt(p.get("area_planted"))
-        labor_cost = flt(labor.get(name))
-        input_cost = flt(inputs.get(name))
-        equipment_cost = flt(equipment.get(name))
+        activity_row = activity_costs.get(name) or {}
+        labor_cost = flt(activity_row.get("labor_cost"))
+        input_cost = flt(activity_row.get("input_cost"))
+        equipment_cost = flt(activity_row.get("equipment_cost"))
         maintenance_cost = flt(maintenance.get(name))
-        overhead_cost = flt(overhead.get(name))
+        overhead_cost = flt(overhead.get(name)) + flt(activity_row.get("other_cost"))
         total_cost = labor_cost + input_cost + equipment_cost + maintenance_cost + overhead_cost
         total_yield = flt(yields.get(name))
         total_revenue = flt(revenue.get(name))

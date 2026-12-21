@@ -137,9 +137,10 @@
     <h4>Plan — rencana</h4>
     <ol class="docs-steps">
       <li>AG Manager melengkapi master: Crop, Farm, Farm Plot, Worker, Input, Activity Type, Harvest Grade.</li>
-      <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak — satu halaman 4 tab
-        (Tanam, Rencana &amp; Budget, Aktivitas, Pembelian &amp; Biaya), termasuk estimasi hasil &amp; tanggal panen.</li>
-      <li>Activity Plan (di dalam Planting Record) bisa diisi manual atau <b>Isi dari Tanaman</b> (template Crop Growth Stage + pupuk);
+      <li>Buat <b>Crop Season</b> (budget, target) lalu <b>Planting Record</b> per petak — satu halaman 3 tab
+        (Tanam, Rencana &amp; Budget, Pembelian &amp; Biaya), termasuk estimasi hasil &amp; tanggal panen.</li>
+      <li>Activity Plan di tab <b>Rencana &amp; Budget</b> bisa diisi manual atau <b>Isi dari Tanaman</b> (template Crop Growth Stage + pupuk).
+        Pilih <b>Jenis Biaya</b> pada baris aktivitas dan field rincian biaya yang relevan langsung muncul;
         <b>Production Plan</b> &amp; <b>Agronomy plan</b> tetap bisa disusun terpisah.</li>
       <li>Field officer melihat jadwal aktivitas di Planting Record; pengingat/notifikasi dapat ditambahkan
         lewat API atau integrasi notifikasi.</li>
@@ -171,7 +172,7 @@
       <tbody>
         <tr><td><b>AG Manager</b> (owner/atasan)</td><td>Memantau biaya/hasil, <b>validasi/approve</b>, memberi instruksi, mengatur integrasi &amp; pengguna</td><td>Workspace, Cost &amp; KPI, Reporting, WebGIS, Integration Dashboard</td></tr>
         <tr><td><b>AG Officer</b> (operator data)</td><td>Input &amp; kelola <b>seluruh data pertanian</b> (master, musim, aktivitas, agronomi, panen, pasca-panen) dan <b>membuat tugas</b> untuk field officer</td><td>Semua modul pertanian (kecuali Settings/Integrasi)</td></tr>
-        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) via mobile</td><td>Mobile (Geotag/Catat), Planting Record (Aktivitas), WebGIS</td></tr>
+        <tr><td><b>AG Field Officer</b> (staf lapangan)</td><td>Capture geotag, catat aktivitas/panen/biaya, cek kondisi (observasi, uji tanah, kesehatan tanaman, hama) via mobile</td><td>Mobile (Geotag/Catat), Planting Record (Rencana &amp; Budget), WebGIS</td></tr>
         <tr><td><b>System Manager</b></td><td>Administrator teknis Frappe (setup, role, integrasi)</td><td>Semua + Pengaturan</td></tr>
       </tbody>
     </table>
@@ -198,14 +199,14 @@
     <h3>Aktivitas di Planting Record</h3>
     <p><b>Semua rencana kegiatan ada di Planting Record</b> — dari persiapan lahan sampai panen.
       AG Field Officer membuka Planting Record yang menjadi tanggung jawabnya dan memperbarui
-      aktivitas di tab <b>Aktivitas</b>.</p>
+      aktivitas di tab <b>Rencana &amp; Budget</b>.</p>
     <table>
       <thead><tr><th>Tahap</th><th>Di mana</th><th>Siapa</th></tr></thead>
       <tbody>
         <tr><td>Tetapkan area kerja</td><td><code>AG Field Officer → Penugasan</code> (farm, wilayah, mulai/selesai, status)</td><td>AG Officer / Manager</td></tr>
-        <tr><td>Rencanakan aktivitas</td><td><code>Planting Record</code> → tab <b>Aktivitas</b> (activity_type, worker, planned_date)</td><td>AG Officer / Manager</td></tr>
-        <tr><td>Eksekusi / update</td><td><code>Planting Record</code> → status, tanggal realisasi, worker, catatan, lampiran</td><td>AG Field Officer</td></tr>
-        <tr><td>Pemakaian aktual</td><td><code>Planting Record</code> → tabel Worker / Input / Equipment</td><td>AG Field Officer</td></tr>
+        <tr><td>Rencanakan aktivitas</td><td><code>Planting Record</code> → tab <b>Rencana &amp; Budget</b> (Activity Plan: jenis kegiatan, tanggal, jenis biaya, rincian)</td><td>AG Officer / Manager</td></tr>
+        <tr><td>Eksekusi / update</td><td><code>Planting Record</code> → status, tanggal realisasi, catatan, lampiran</td><td>AG Field Officer</td></tr>
+        <tr><td>Pemakaian aktual</td><td><code>Planting Record</code> → baris Activity Plan (Jenis Biaya + rincian biaya)</td><td>AG Field Officer</td></tr>
         <tr><td>Validasi</td><td><code>Plant Geotag.status_validasi</code>, <code>Harvest Quality Inspection.result</code></td><td>AG Manager</td></tr>
         <tr><td>Progres &amp; rekap</td><td><b>Planting Register</b> · report <b>Input by Officer</b></td><td>otomatis</td></tr>
       </tbody>
@@ -214,19 +215,20 @@
       <b>planting record</b>-nya — tidak ada lagi dokumen <code>Rencana Kegiatan</code> atau
       <code>Farm Activity</code> terpisah.</p>
     <div class="docs-callout note"><b>Mulai dari mana?</b> Buka <b>Planting Record</b> yang aktif →
-      tab <b>Aktivitas</b> → pilih baris kegiatan → ubah status/tanggal realisasi. Ringkasan
-      rencana, realisasi biaya, dan hasil panen tampil di halaman yang sama.</div>
+      tab <b>Rencana &amp; Budget</b> → pilih baris kegiatan → ubah status/tanggal realisasi atau
+      pilih Jenis Biaya untuk mengisi rincian biaya. Ringkasan rencana, realisasi biaya, dan hasil
+      panen tampil di halaman yang sama.</div>
 
 
     <h3>Urutan Input Data</h3>
     <ol class="docs-steps">
       <li><b>Mapping &amp; Area</b>: buat <b>Farm</b> lalu <b>Farm Plot</b>.</li>
       <li><b>Master</b>: Crop, Crop Season, Farm Input, Farm Worker, Farm Equipment, Activity Type, Harvest Grade.</li>
-      <li><b>Planting Record</b> (4 tab) dulu — plot harus <i>Available</i>. Isi Rencana &amp; Budget dan
+      <li><b>Planting Record</b> (3 tab) dulu — plot harus <i>Available</i>. Isi Rencana &amp; Budget dan
         Activity Plan (bisa <b>Isi dari Tanaman</b>); setelah submit plot menjadi <i>Planted</i>.</li>
-      <li><b>Pembelian</b> (opsional): dari tab Pembelian &amp; Biaya → <b>Buat Purchase Order</b> (draft per supplier).</li>
-      <li><b>Eksekusi</b>: AG Field Officer membuka Planting Record → tab Aktivitas → update status/tanggal
-        realisasi; catat pemakaian aktual di tabel Worker/Input/Equipment. Panen &amp; agronomi tetap di
+      <li><b>Pembelian</b> (opsional): dari tab Pembelian &amp; Biaya → <b>Buat Purchase Order</b> (draft per supplier dari baris aktivitas Jenis Biaya Input).</li>
+      <li><b>Eksekusi</b>: AG Field Officer membuka Planting Record → tab Rencana &amp; Budget → update status/tanggal
+        realisasi; isi Jenis Biaya dan rincian biaya pada baris aktivitas. Panen &amp; agronomi tetap di
         Harvest Record / Crop Observation / Soil Test.</li>
       <li><b>Pasca-panen</b>: Post Harvest Batch (pilih Harvest) → Quality Inspection → Packaging → Storage Movement.</li>
     </ol>
@@ -278,7 +280,7 @@
         <tr><td><b>Production Planning</b></td><td>Production Plan · Yield Forecast · Harvest Schedule · Production Variance</td></tr>
         <tr><td><b>Agronomy</b></td><td>Crop Observation · Soil Test · Plant Health Assessment · Crop Nutrient Plan · Crop Treatment Plan</td></tr>
         <tr><td><b>Field Team</b></td><td>AG Field Officer (termasuk tabel Penugasan) · Device</td></tr>
-        <tr><td><b>Field Activities &amp; Labor</b></td><td>Planting Record (Aktivitas) · Labor Attendance</td></tr>
+        <tr><td><b>Field Activities &amp; Labor</b></td><td>Planting Record (Rencana &amp; Budget) · Labor Attendance</td></tr>
         <tr><td><b>Inputs &amp; Procurement</b></td><td>Farm Purchase Order · Input Stock Record · Input Stock Balance</td></tr>
         <tr><td><b>Equipment, Irrigation &amp; Pest</b></td><td>Equipment Maintenance · Irrigation Log · Pest and Disease Log</td></tr>
         <tr><td><b>Cost &amp; KPI</b></td><td>Farm Expense · Farm Cost Sheet (Page)</td></tr>
@@ -340,19 +342,25 @@
       Realisasi &amp; progres tidak disimpan di sini — dihitung di laporan
       <b>Crop Season Progress</b> dari <code>Plant Geotag</code>.</p>
 
-    <h4>Planting Record — satu halaman Rencana Tanam (4 tab)</h4>
+    <h4>Planting Record — satu halaman Rencana Tanam (3 tab)</h4>
     <p class="docs-meta">Plan · AG Officer / AG Manager</p>
     <ul>
       <li><b>Tab Tanam</b>: farm, plot (hanya yang <i>Available</i>), crop, season, tanggal tanam, luas, metode, kepadatan, status, estimasi &amp; aktual panen, catatan.</li>
-      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, <b>estimasi hasil</b> (otomatis &amp; read-only: <code>Crop.expected_yield × area_planted</code>, atau <b>Yield Forecast terbaru</b> untuk planting ini; satuan Kg/Ton/Quintal/Bag dikonversi ke Kg), <b>budget</b> (plafon), serta tabel <b>Worker</b>, <b>Input</b>, dan <b>Equipment</b> sebagai rincian biaya. Cara utama mencatat biaya adalah tombol <b>Catat Biaya</b> di tab Aktivitas; kolom <b>Aktivitas</b> pada tabel-tabel ini terisi otomatis. Satuan, harga, dan jenis input terisi otomatis; <b>Usage Cost = usage hours × biaya/jam</b> (bisa dikoreksi), total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
-      <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase (Jenis Kegiatan, <b>Worker</b>, Tanggal Rencana, Status, <b>Biaya Rencana</b>, tombol <b>Catat Biaya</b>, Tanggal Realisasi, Catatan). Klik <b>Catat Biaya</b> pada baris aktivitas, pilih jenis biaya (Tenaga Kerja, Input, Alat, atau Kontraktor &amp; Lainnya), isi qty/tarif, lalu simpan. Aktivitas terisi otomatis: Tenaga Kerja/Input/Alat masuk ke tabel masing-masing, sedangkan Kontraktor &amp; Lainnya membuat draft <code>Farm Expense</code>. Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. Di bawah Activity Plan tampil ringkasan <b>Biaya per Aktivitas</b> (Rencana, Aktual, Selisih); biaya tanpa aktivitas masuk <b>Belum dialokasikan</b> sehingga total biaya planting tidak berubah. AG Field Officer memperbarui status/tanggal di sini, tidak ada DocType aktivitas terpisah.</li>
-      <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari tabel <b>Input</b>, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO dan Farm Expense dibanding budget, serta ringkasan <b>hasil panen</b>.</li>
+      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, <b>estimasi hasil</b> (otomatis &amp; read-only: <code>Crop.expected_yield × area_planted</code>, atau <b>Yield Forecast terbaru</b> untuk planting ini; satuan Kg/Ton/Quintal/Bag dikonversi ke Kg), <b>budget</b> (plafon), ringkasan <b>Biaya Tenaga Kerja</b>, <b>Biaya Input</b>, <b>Biaya Alat</b>, <b>Total Biaya Aktivitas</b>, dan <b>Sisa Budget</b>, lalu <b>Activity Plan</b> per fase. Tidak ada tabel Worker/Input/Equipment terpisah.</li>
+      <li><b>Activity Plan</b> (di tab Rencana &amp; Budget): Jenis Kegiatan, Tanggal Rencana, Status, <b>Jenis Biaya</b>, field rincian yang muncul otomatis sesuai Jenis Biaya, <b>Total Biaya</b> otomatis, <b>Biaya Rencana</b>, Tanggal Realisasi, dan Catatan. Pilihan Jenis Biaya:
+        <b>Tenaga Kerja</b> (Worker, Peran, Jam Kerja, Upah/Jam, Lembur, Total Upah),
+        <b>Input</b> (Input Item, Jenis Input, Jumlah, Satuan, Harga Satuan, Batch, Kedaluwarsa, Total Input),
+        <b>Alat</b> (Alat, Jam Pakai, Biaya/Jam, BBM, Biaya Alat), dan
+        <b>Kontraktor &amp; Lainnya</b> (Kategori Biaya, Jumlah Biaya, Keterangan).
+        Satu baris aktivitas berisi satu Jenis Biaya; bila satu kegiatan punya beberapa komponen biaya, tambahkan baris dengan Jenis Kegiatan sama dan Jenis Biaya berbeda.</li>
+      <li>Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code> sebagai baris aktivitas Jenis Biaya Input); tanggal rencana = tanggal tanam + <code>days_from</code>. Di bawah Activity Plan tampil ringkasan <b>Biaya per Aktivitas</b> (Rencana, Aktual, Selisih); biaya lain tanpa aktivitas masuk <b>Belum dialokasikan</b> sehingga total biaya planting tetap utuh. AG Field Officer memperbarui status/tanggal di sini, tidak ada DocType aktivitas terpisah.</li>
+      <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari baris aktivitas ber-Jenis Biaya Input, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO dan Farm Expense dibanding budget, serta ringkasan <b>hasil panen</b>.</li>
       <li>Saat submit: plot menjadi <b>Planted</b> dan status Planting Record <b>Active</b>; pembatalan mengembalikan plot ke <b>Available</b>.</li>
     </ul>
     <div class="docs-callout tip"><b>Alur Rencana Tanam</b><br/>
-      Isi Planting Record (4 tab) → <b>Submit</b> → <b>Buat Purchase Order</b> dari tab Pembelian &amp; Biaya →
-      PO disetujui/di-submit → stok masuk → AG Field Officer update status aktivitas + pemakaian aktual di
-      Planting Record → realisasi vs budget &amp; hasil panen terlihat di halaman yang sama.
+      Isi Planting Record (3 tab) → <b>Submit</b> → <b>Buat Purchase Order</b> dari tab Pembelian &amp; Biaya →
+      PO disetujui/di-submit → stok masuk → AG Field Officer update status aktivitas + rincian biaya di
+      Activity Plan → realisasi vs budget &amp; hasil panen terlihat di halaman yang sama.
       Jika masih ada draft PO untuk planting yang sama, tombol akan menolak agar tidak dobel — selesaikan/hapus draft dulu.</div>
     <div class="docs-callout note"><b>Template per Crop</b> diatur sekali di master <b>Crop</b>:
       isi <code>Crop Growth Stage</code> (nama fase, hari ke-, key activities, dan <b>Jenis Kegiatan</b>/<code>activity_type</code>)
@@ -373,7 +381,7 @@
     <p class="docs-meta">Plan · AG Manager</p>
     <ul>
       <li><b>Crop Nutrient Plan</b> &amp; <b>Crop Treatment Plan</b>: rencana pemupukan/nutrisi dan penanganan hama/penyakit (bisa berbasis Soil Test).</li>
-      <li><b>Activity Plan</b> kini berada di dalam <b>Planting Record</b> (tab Aktivitas): jenis kegiatan, worker, tanggal rencana, status, biaya rencana, tanggal realisasi; biaya aktual per aktivitas di-rollup dari baris biaya yang ditautkan.</li>
+      <li><b>Activity Plan</b> kini berada di dalam <b>Planting Record</b> (tab Rencana &amp; Budget): jenis kegiatan, tanggal rencana, status, jenis biaya + rinciannya, total biaya otomatis, biaya rencana, tanggal realisasi; biaya aktual per aktivitas di-rollup dari baris Activity Plan.</li>
       <li><b>Weather &amp; Advisory</b>: prakiraan cuaca + rekomendasi risiko (mis. hujan → tunda semprot). Provider diatur di Agriculture Settings.</li>
     </ul>
 
@@ -390,9 +398,9 @@
     <h4>Aktivitas Lapangan (di Planting Record)</h4>
     <p class="docs-meta">Do · AG Field Officer</p>
     <ul>
-      <li>Tidak ada DocType aktivitas terpisah. Semua aktivitas ada di <b>Planting Record</b> (tab <b>Aktivitas</b>): jenis kegiatan, worker, tanggal rencana, status, tanggal realisasi, catatan, lampiran.</li>
-      <li>Tabel <b>Worker</b>, <b>Input</b>, dan <b>Equipment</b> di Planting Record mencatat rencana &amp; pemakaian aktual (jam/upah, jumlah/tarif, jam pakai/BBM/biaya). Untuk input sehari-hari, gunakan tombol <b>Catat Biaya</b> di baris Activity Plan; kolom <b>Aktivitas</b> terisi otomatis sehingga biaya per aktivitas bisa di-rollup.</li>
-      <li><b>Biaya per Aktivitas</b>: setiap baris Activity Plan punya <b>Biaya Rencana</b> opsional; ringkasan di bawah Activity Plan membandingkan Rencana vs Aktual (dari Worker/Input/Equipment/Farm Expense yang ditautkan) dan menampilkan Selisih. Biaya yang belum ditautkan masuk <b>Belum dialokasikan</b>.</li>
+      <li>Tidak ada DocType aktivitas terpisah. Semua aktivitas dan biayanya ada di <b>Planting Record</b> tab <b>Rencana &amp; Budget</b>: Activity Plan berisi jenis kegiatan, tanggal rencana, status, jenis biaya, rincian biaya, total biaya, tanggal realisasi, catatan, dan lampiran.</li>
+      <li>Pilih <b>Jenis Biaya</b> pada baris aktivitas, lalu field yang relevan muncul otomatis: Tenaga Kerja (worker, jam, upah, lembur), Input (item, jumlah, satuan, harga), Alat (equipment, jam pakai, biaya/jam, BBM), atau Kontraktor &amp; Lainnya (kategori, jumlah, keterangan). Total upah/input/alat dan total biaya dihitung otomatis.</li>
+      <li><b>Biaya per Aktivitas</b>: setiap baris Activity Plan punya <b>Biaya Rencana</b> opsional; ringkasan di bawah Activity Plan membandingkan Rencana vs Aktual (dari total biaya baris Activity Plan dan Farm Expense yang ditautkan ke aktivitas) dan menampilkan Selisih. Biaya lain, termasuk Equipment Maintenance, masuk <b>Belum dialokasikan</b>.</li>
       <li>Karena baris aktivitas berada di dalam Planting Record, setiap kegiatan otomatis terkait ke planting/musim yang benar.</li>
     </ul>
 
@@ -415,10 +423,10 @@
       <tbody>
         <tr><td><b>Input Stock Record</b></td><td>Mutasi stok: In (Purchase/Transfer), Out (Activity/Disposal), Adjustment; referensi dokumen sumber, batch, expiry, saldo setelah</td></tr>
         <tr><td><b>Input Stock Balance</b></td><td>Saldo stok per kebun+item, min stok, status (Normal/Low/Out of Stock)</td></tr>
-        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk. Bisa dibuat otomatis dari <b>Planting Record</b> (tabel Input per supplier); field <code>planting_record</code> menautkan ke rencana tanam</td></tr>
+        <tr><td><b>Farm Purchase Order</b></td><td>Pembelian input; supplier, tanggal, PO Lines (item, qty, harga), status; dapat menambah stok masuk. Bisa dibuat otomatis dari <b>Planting Record</b> (baris Activity Plan ber-Jenis Biaya Input, per supplier); field <code>planting_record</code> menautkan ke rencana tanam</td></tr>
       </tbody>
     </table>
-    <p>Pemakaian input/alat dicatat di tabel <b>Input</b>/<b>Equipment</b> pada Planting Record.
+    <p>Pemakaian input/alat dicatat pada baris <b>Activity Plan</b> dengan Jenis Biaya Input atau Alat.
       Stok keluar dapat dicatat lewat <b>Input Stock Record</b> (Out/Activity) atau tombol buatan sendiri.</p>
 
     <h4>Alat &amp; Pemeliharaan</h4>
@@ -440,7 +448,7 @@
     <ul>
       <li>Biaya overhead (Land Rent, Electricity, Water Fee, Tax, Insurance, Transport, Miscellaneous) + pajak &amp; total.</li>
       <li>Field <code>planting_record</code> menautkan biaya ke rencana tanam; ikut dihitung di ringkasan realisasi Planting Record.</li>
-      <li>Field <code>activity_type</code> opsional menautkan biaya ke aktivitas, misalnya biaya kontraktor buka lahan; nilai masuk ke kolom Aktual pada ringkasan Biaya per Aktivitas. Tombol <b>Catat Biaya</b> pada Activity Plan mengisi field ini otomatis saat memilih Kontraktor &amp; Lainnya.</li>
+      <li>Field <code>activity_type</code> opsional menautkan biaya Farm Expense ke aktivitas; nilai masuk ke kolom Aktual pada ringkasan Biaya per Aktivitas. Biaya aktivitas sehari-hari seperti kontraktor dan lain-lain sebaiknya diisi langsung di baris Activity Plan dengan Jenis Biaya Kontraktor &amp; Lainnya.</li>
       <li>Dari mobile: “Catat Biaya” (tanggal, kategori, jumlah, keterangan, foto struk).</li>
     </ul>
 
@@ -448,7 +456,7 @@
     <p class="docs-meta">Check · Admin/Manajer</p>
     <ul>
       <li><b>Farm Cost Sheet</b> sekarang <b>Desk Page</b> <code>/desk/agriculture-cost-sheet</code> — tidak ada DocType tersimpan;
-        angka dihitung langsung dari <b>Planting Record</b> (Worker/Input/Equipment), Equipment Maintenance,
+        angka dihitung langsung dari <b>Planting Record</b> (baris Activity Plan), Equipment Maintenance,
         Farm Expense, Harvest Record, dan Farm Sales Line.</li>
       <li>Filter cascading: <b>Farm → Farm Plot → Planting Record</b> + Season + Include Draft.</li>
       <li>KPI bisnis: total cost, revenue, gross profit, profit margin, ROI, cost/ha, cost/kg,
@@ -649,7 +657,7 @@
       <thead><tr><th>Layar</th><th>Data inti</th><th>Doctype server</th></tr></thead>
       <tbody>
         <tr><td><b>Geotag Tanaman</b></td><td>foto + koordinat + akurasi + watermark</td><td><code>Plant Geotag</code> + <code>Foto Tanaman</code></td></tr>
-        <tr><td><b>Update Aktivitas</b></td><td>status, tanggal realisasi, worker, catatan; tenaga/input/alat aktual</td><td><code>Planting Record</code> → tab Aktivitas + tabel Worker/Input/Equipment</td></tr>
+        <tr><td><b>Update Aktivitas</b></td><td>status, tanggal realisasi, catatan; tenaga/input/alat aktual</td><td><code>Planting Record</code> → tab Rencana &amp; Budget → Activity Plan (Jenis Biaya + rincian)</td></tr>
         <tr><td><b>Catat Panen</b></td><td>tanggal, petak, grade + berat kotor/tara/bersih, harga, foto</td><td><code>Harvest Record</code> + <code>Harvest Line</code></td></tr>
         <tr><td><b>Catat Biaya</b></td><td>tanggal, kategori, jumlah, keterangan, foto struk</td><td><code>Farm Expense</code></td></tr>
         <tr><td><b>Lapor Hama/Penyakit</b></td><td>tanggal, petak, jenis, tingkat serangan, foto gejala, catatan; hasil AI (label/keyakinan/rekomendasi)</td><td><code>Pest and Disease Log</code></td></tr>

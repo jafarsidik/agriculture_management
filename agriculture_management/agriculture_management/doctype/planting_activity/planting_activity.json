@@ -7,11 +7,35 @@
  "engine": "InnoDB",
  "field_order": [
   "activity_type",
-  "worker",
+  "cost_type",
   "planned_date",
   "status",
+  "worker",
+  "role",
+  "hours_worked",
+  "wage_rate",
+  "overtime_hours",
+  "overtime_rate",
+  "total_wage",
+  "input_item",
+  "input_type",
+  "quantity",
+  "unit",
+  "rate",
+  "total_amount",
+  "batch_no",
+  "expiry_date",
+  "equipment",
+  "usage_hours",
+  "usage_rate",
+  "fuel_used",
+  "fuel_cost",
+  "usage_cost",
+  "expense_category",
+  "amount",
+  "cost_description",
+  "total_cost",
   "planned_cost",
-  "cost_btn",
   "actual_date",
   "attachment",
   "notes"
@@ -24,14 +48,6 @@
    "label": "Jenis Kegiatan",
    "options": "Farm Activity Type",
    "reqd": 1,
-   "allow_on_submit": 1
-  },
-  {
-   "fieldname": "worker",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Worker",
-   "options": "Farm Worker",
    "allow_on_submit": 1
   },
   {
@@ -52,6 +68,209 @@
    "allow_on_submit": 1
   },
   {
+   "fieldname": "cost_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Jenis Biaya",
+   "options": "\nTenaga Kerja\nInput\nAlat\nKontraktor & Lainnya",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "worker",
+   "fieldtype": "Link",
+   "label": "Worker",
+   "options": "Farm Worker",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Tenaga Kerja'"
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "label": "Peran",
+   "options": "\nLead\nHelper\nDriver\nSupervisor\nGeneral",
+   "default": "General",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Tenaga Kerja'"
+  },
+  {
+   "fieldname": "hours_worked",
+   "fieldtype": "Float",
+   "label": "Jam Kerja",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Tenaga Kerja'"
+  },
+  {
+   "fieldname": "wage_rate",
+   "fieldtype": "Currency",
+   "label": "Upah / Jam",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Tenaga Kerja'"
+  },
+  {
+   "fieldname": "overtime_hours",
+   "fieldtype": "Float",
+   "label": "Lembur (Jam)",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Tenaga Kerja'"
+  },
+  {
+   "fieldname": "overtime_rate",
+   "fieldtype": "Currency",
+   "label": "Upah Lembur / Jam",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Tenaga Kerja'"
+  },
+  {
+   "fieldname": "total_wage",
+   "fieldtype": "Currency",
+   "label": "Total Upah",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Tenaga Kerja'"
+  },
+  {
+   "fieldname": "input_item",
+   "fieldtype": "Link",
+   "label": "Input Item",
+   "options": "Farm Input",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "input_type",
+   "fieldtype": "Data",
+   "label": "Jenis Input",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Jumlah",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Link",
+   "label": "Satuan",
+   "options": "UOM",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "label": "Harga Satuan",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total Input",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "batch_no",
+   "fieldtype": "Data",
+   "label": "Batch / Lot No",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "label": "Kedaluwarsa",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Input'"
+  },
+  {
+   "fieldname": "equipment",
+   "fieldtype": "Link",
+   "label": "Alat",
+   "options": "Farm Equipment",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Alat'"
+  },
+  {
+   "fieldname": "usage_hours",
+   "fieldtype": "Float",
+   "label": "Jam Pakai",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Alat'"
+  },
+  {
+   "fieldname": "usage_rate",
+   "fieldtype": "Currency",
+   "label": "Biaya / Jam",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Alat'"
+  },
+  {
+   "fieldname": "fuel_used",
+   "fieldtype": "Float",
+   "label": "BBM (L)",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Alat'"
+  },
+  {
+   "fieldname": "fuel_cost",
+   "fieldtype": "Currency",
+   "label": "Biaya BBM",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Alat'"
+  },
+  {
+   "fieldname": "usage_cost",
+   "fieldtype": "Currency",
+   "label": "Biaya Alat",
+   "read_only": 1,
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Alat'"
+  },
+  {
+   "fieldname": "expense_category",
+   "fieldtype": "Select",
+   "label": "Kategori Biaya",
+   "options": "\nLand Rent\nElectricity\nWater Fee\nTax\nInsurance\nTransport\nMiscellaneous",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Kontraktor & Lainnya'"
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Jumlah Biaya",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Kontraktor & Lainnya'"
+  },
+  {
+   "fieldname": "cost_description",
+   "fieldtype": "Small Text",
+   "label": "Keterangan Biaya",
+   "allow_on_submit": 1,
+   "depends_on": "eval:doc.cost_type=='Kontraktor & Lainnya'"
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total Biaya",
+   "read_only": 1,
+   "in_list_view": 1,
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "planned_cost",
+   "fieldtype": "Currency",
+   "label": "Biaya Rencana",
+   "in_list_view": 1,
+   "allow_on_submit": 1,
+   "description": "Anggaran biaya untuk aktivitas ini (opsional)."
+  },
+  {
    "fieldname": "actual_date",
    "fieldtype": "Date",
    "in_list_view": 1,
@@ -69,29 +288,13 @@
    "fieldtype": "Small Text",
    "label": "Catatan",
    "allow_on_submit": 1
-  },
-  {
-   "fieldname": "planned_cost",
-   "fieldtype": "Currency",
-   "label": "Biaya Rencana",
-   "in_list_view": 1,
-   "allow_on_submit": 1,
-   "description": "Anggaran biaya untuk aktivitas ini (opsional)."
-  },
-  {
-   "fieldname": "cost_btn",
-   "fieldtype": "Button",
-   "label": "Catat Biaya",
-   "in_list_view": 1,
-   "button_color": "Primary",
-   "allow_on_submit": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-21 19:00:00",
+ "modified": "2026-12-21 20:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Planting Activity",

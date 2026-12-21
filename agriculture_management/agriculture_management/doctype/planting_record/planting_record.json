@@ -35,13 +35,6 @@
   "estimated_equipment_cost",
   "estimated_total_cost",
   "budget_remaining",
-  "section_workers",
-  "workers",
-  "section_inputs",
-  "inputs",
-  "section_equipment",
-  "equipment",
-  "tab_aktivitas",
   "section_activity_plan",
   "activity_plan",
   "section_activity_cost",
@@ -219,21 +212,21 @@
    "fieldname": "estimated_labor_cost",
    "fieldtype": "Currency",
    "read_only": 1,
-   "label": "Estimasi Tenaga Kerja",
+   "label": "Biaya Tenaga Kerja",
    "allow_on_submit": 1
   },
   {
    "fieldname": "estimated_input_cost",
    "fieldtype": "Currency",
    "read_only": 1,
-   "label": "Estimasi Input",
+   "label": "Biaya Input",
    "allow_on_submit": 1
   },
   {
    "fieldname": "estimated_equipment_cost",
    "fieldtype": "Currency",
    "read_only": 1,
-   "label": "Estimasi Alat",
+   "label": "Biaya Alat",
    "allow_on_submit": 1
   },
   {
@@ -241,7 +234,7 @@
    "fieldtype": "Currency",
    "read_only": 1,
    "bold": 1,
-   "label": "Total Estimasi Biaya",
+   "label": "Total Biaya Aktivitas",
    "allow_on_submit": 1
   },
   {
@@ -252,50 +245,9 @@
    "allow_on_submit": 1
   },
   {
-   "fieldname": "section_workers",
-   "fieldtype": "Section Break",
-   "label": "Worker"
-  },
-  {
-   "fieldname": "workers",
-   "fieldtype": "Table",
-   "label": "Worker",
-   "options": "Activity Worker",
-   "allow_on_submit": 1
-  },
-  {
-   "fieldname": "section_inputs",
-   "fieldtype": "Section Break",
-   "label": "Input (Bibit / Pupuk / Pestisida)"
-  },
-  {
-   "fieldname": "inputs",
-   "fieldtype": "Table",
-   "label": "Input",
-   "options": "Activity Input",
-   "allow_on_submit": 1
-  },
-  {
-   "fieldname": "section_equipment",
-   "fieldtype": "Section Break",
-   "label": "Equipment (Alat)"
-  },
-  {
-   "fieldname": "equipment",
-   "fieldtype": "Table",
-   "label": "Equipment",
-   "options": "Activity Equipment",
-   "allow_on_submit": 1
-  },
-  {
-   "fieldname": "tab_aktivitas",
-   "fieldtype": "Tab Break",
-   "label": "Aktivitas"
-  },
-  {
    "fieldname": "section_activity_plan",
    "fieldtype": "Section Break",
-   "label": "Rencana & Realisasi Aktivitas"
+   "label": "Rencana Kegiatan & Biaya"
   },
   {
    "fieldname": "activity_plan",
@@ -345,7 +297,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-21 18:00:00",
+ "modified": "2026-12-21 20:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Planting Record",

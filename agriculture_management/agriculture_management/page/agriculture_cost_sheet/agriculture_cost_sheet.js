@@ -255,7 +255,7 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 				card_html(__("Input"), money(use.input_cost), "cost") +
 				card_html(__("Alat"), money(use.equipment_cost), "cost") +
 				card_html(__("Pemeliharaan"), money(use.maintenance_cost), "cost") +
-				card_html(__("Overhead"), money(use.overhead_cost), "cost") +
+				card_html(__("Overhead & Lainnya"), money(use.overhead_cost), "cost") +
 				card_html(__("Biaya / Ha"), money(use.cost_per_ha), "cost") +
 				card_html(__("Biaya / Kg"), money(use.cost_per_kg), "cost") +
 				`</div>`
@@ -296,7 +296,7 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 						${row(__("Biaya Input"), money(use.input_cost), "cost-row")}
 						${row(__("Biaya Alat"), money(use.equipment_cost), "cost-row")}
 						${row(__("Biaya Pemeliharaan"), money(use.maintenance_cost), "cost-row")}
-						${row(__("Overhead"), money(use.overhead_cost), "cost-row")}
+						${row(__("Overhead & Biaya Lainnya"), money(use.overhead_cost), "cost-row")}
 						${row(__("Total Biaya"), money(use.total_cost), "total cost-row")}
 						${group(__("Laba & Efisiensi"))}
 						${row(__("Laba Kotor"), money(use.gross_profit), `total ${profitClass}`)}

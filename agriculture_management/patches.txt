@@ -24,3 +24,4 @@ agriculture_management.patches.v1_0.remove_waypoint
 agriculture_management.patches.v1_0.sync_agriculture_sidebar_v2
 agriculture_management.patches.v1_0.remove_integration_configuration
 agriculture_management.patches.v1_0.remove_farm_cost_sheet
+agriculture_management.patches.v1_0.migrate_activity_costs_to_activity_plan

@@ -1,16 +1,48 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # For license information, please see license.txt
 
-"""Rollup biaya per Aktivitas (Farm Activity Type).
+"""Helper biaya aktivitas dan rollup per Aktivitas (Farm Activity Type).
 
-Sumber biaya tetap satu: Activity Worker, Activity Input, Activity Equipment,
-Farm Expense, dan Equipment Maintenance. Baris biaya dapat ditautkan ke
-Aktivitas lewat field ``activity_type``; biaya yang belum ditautkan masuk
-kelompok "Belum dialokasikan".
+Sumber biaya aktivitas ada di baris Planting Activity (kolom cost_type dan
+field rinciannya). Farm Expense yang ditautkan ke activity_type serta
+Equipment Maintenance tetap dihitung di Cost Sheet.
 """
 
 import frappe
 from frappe.utils import flt
+
+COST_TYPES = ("Tenaga Kerja", "Input", "Alat", "Kontraktor & Lainnya")
+
+
+def compute_activity_costs(row):
+    """Hitung total upah/input/alat dan total biaya satu baris aktivitas."""
+    cost_type = row.get("cost_type") or ""
+    total_wage = 0.0
+    total_amount = 0.0
+    usage_cost = 0.0
+    if cost_type == "Tenaga Kerja":
+        wage_rate = flt(row.get("wage_rate"))
+        total_wage = flt(row.get("hours_worked")) * wage_rate
+        total_wage += flt(row.get("overtime_hours")) * flt(
+            row.get("overtime_rate") or wage_rate
+        )
+        total_cost = total_wage
+    elif cost_type == "Input":
+        total_amount = flt(row.get("quantity")) * flt(row.get("rate"))
+        total_cost = total_amount
+    elif cost_type == "Alat":
+        usage_cost = flt(row.get("usage_hours")) * flt(row.get("usage_rate"))
+        total_cost = usage_cost + flt(row.get("fuel_cost"))
+    elif cost_type == "Kontraktor & Lainnya":
+        total_cost = flt(row.get("amount"))
+    else:
+        total_cost = 0.0
+    return {
+        "total_wage": round(total_wage, 2),
+        "total_amount": round(total_amount, 2),
+        "usage_cost": round(usage_cost, 2),
+        "total_cost": round(total_cost, 2),
+    }
 
 
 def _docstatus_cond(alias, include_draft):
@@ -21,13 +53,7 @@ def _activity_map(rows):
     return {row["activity_type"]: flt(row["total"]) for row in rows if row.get("activity_type")}
 
 
-def _group_by_activity(sql, names):
-    return _activity_map(
-        frappe.db.sql(sql, {"names": tuple(names)}, as_dict=True)
-    )
-
-
-def _blank_activity_total(sql, names):
+def _blank_total(sql, names):
     rows = frappe.db.sql(sql, {"names": tuple(names)}, as_dict=True)
     return flt(rows[0]["total"]) if rows else 0
 
@@ -56,64 +82,39 @@ def get_activity_costs(planting_names, include_draft=1):
             as_dict=True,
         )
     )
-    labor = _group_by_activity(
-        """select activity_type, sum(ifnull(total_wage, 0)) as total
-           from `tabActivity Worker`
-           where parent in %(names)s and parenttype = 'Planting Record'
-             and ifnull(activity_type, '') != ''
-           group by activity_type""",
-        names,
+    activity_actual = _activity_map(
+        frappe.db.sql(
+            """select activity_type, sum(ifnull(total_cost, 0)) as total
+               from `tabPlanting Activity`
+               where parent in %(names)s and parenttype = 'Planting Record'
+                 and ifnull(activity_type, '') != ''
+               group by activity_type""",
+            params,
+            as_dict=True,
+        )
     )
-    inputs = _group_by_activity(
-        """select activity_type, sum(ifnull(total_amount, 0)) as total
-           from `tabActivity Input`
-           where parent in %(names)s and parenttype = 'Planting Record'
-             and ifnull(activity_type, '') != ''
-           group by activity_type""",
-        names,
-    )
-    equipment = _group_by_activity(
-        """select activity_type,
-                  sum(ifnull(usage_cost, 0) + ifnull(fuel_cost, 0)) as total
-           from `tabActivity Equipment`
-           where parent in %(names)s and parenttype = 'Planting Record'
-             and ifnull(activity_type, '') != ''
-           group by activity_type""",
-        names,
-    )
-    other = _group_by_activity(
-        f"""select activity_type, sum(ifnull(grand_total, 0)) as total
-            from `tabFarm Expense`
-            where planting_record in %(names)s
-              and ifnull(activity_type, '') != ''
-              and {_docstatus_cond('`tabFarm Expense`', include_draft)}
-            group by activity_type""",
-        names,
+    expense_actual = _activity_map(
+        frappe.db.sql(
+            f"""select activity_type, sum(ifnull(grand_total, 0)) as total
+                from `tabFarm Expense`
+                where planting_record in %(names)s
+                  and ifnull(activity_type, '') != ''
+                  and {_docstatus_cond('`tabFarm Expense`', include_draft)}
+                group by activity_type""",
+            params,
+            as_dict=True,
+        )
     )
 
     unallocated = (
-        _blank_activity_total(
-            """select sum(ifnull(total_wage, 0)) as total
-               from `tabActivity Worker`
+        _blank_total(
+            """select sum(ifnull(total_cost, 0)) as total
+               from `tabPlanting Activity`
                where parent in %(names)s and parenttype = 'Planting Record'
                  and ifnull(activity_type, '') = ''""",
             names,
         )
-        + _blank_activity_total(
-            """select sum(ifnull(total_amount, 0)) as total
-               from `tabActivity Input`
-               where parent in %(names)s and parenttype = 'Planting Record'
-                 and ifnull(activity_type, '') = ''""",
-            names,
-        )
-        + _blank_activity_total(
-            """select sum(ifnull(usage_cost, 0) + ifnull(fuel_cost, 0)) as total
-               from `tabActivity Equipment`
-               where parent in %(names)s and parenttype = 'Planting Record'
-                 and ifnull(activity_type, '') = ''""",
-            names,
-        )
-        + _blank_activity_total(
+        + _blank_total(
             f"""select sum(ifnull(grand_total, 0)) as total
                 from `tabFarm Expense`
                 where planting_record in %(names)s
@@ -121,7 +122,7 @@ def get_activity_costs(planting_names, include_draft=1):
                   and {_docstatus_cond('`tabFarm Expense`', include_draft)}""",
             names,
         )
-        + _blank_activity_total(
+        + _blank_total(
             f"""select sum(ifnull(maintenance_cost, 0)) as total
                 from `tabEquipment Maintenance`
                 where planting_record in %(names)s
@@ -130,7 +131,7 @@ def get_activity_costs(planting_names, include_draft=1):
         )
     )
 
-    keys = set(planned) | set(labor) | set(inputs) | set(equipment) | set(other)
+    keys = set(planned) | set(activity_actual) | set(expense_actual)
     names_map = {}
     if keys:
         names_map = {
@@ -146,12 +147,7 @@ def get_activity_costs(planting_names, include_draft=1):
     rows = []
     for key in keys:
         plan = flt(planned.get(key))
-        actual = (
-            flt(labor.get(key))
-            + flt(inputs.get(key))
-            + flt(equipment.get(key))
-            + flt(other.get(key))
-        )
+        actual = flt(activity_actual.get(key)) + flt(expense_actual.get(key))
         rows.append(
             {
                 "activity_type": key,

@@ -6,7 +6,10 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, flt, getdate, today
 
-from agriculture_management.activity_costs import get_activity_costs
+from agriculture_management.activity_costs import (
+    compute_activity_costs,
+    get_activity_costs,
+)
 
 # Kata kunci -> kategori Farm Activity Type. Dipakai saat mengisi Activity Plan
 # otomatis dari Crop Growth Stage yang tidak punya `activity_type` eksplisit.
@@ -175,28 +178,29 @@ class PlantingRecord(Document):
                 )
 
     def _calc_budget(self):
-        """Hitung estimasi tenaga kerja, input, alat, dan sisa budget."""
+        """Hitung total biaya tenaga kerja, input, alat, dan sisa budget."""
         labor = 0
-        for row in self.get("workers") or []:
-            overtime = flt(row.overtime_hours) * flt(row.overtime_rate or row.wage_rate)
-            row.total_wage = flt(row.hours_worked) * flt(row.wage_rate) + overtime
-            labor += flt(row.total_wage)
-
         input_cost = 0
-        for row in self.get("inputs") or []:
-            row.total_amount = flt(row.quantity) * flt(row.rate)
-            input_cost += flt(row.total_amount)
-
         equipment_cost = 0
-        for row in self.get("equipment") or []:
-            if flt(row.usage_rate):
-                row.usage_cost = flt(row.usage_hours) * flt(row.usage_rate)
-            equipment_cost += flt(row.usage_cost) + flt(row.fuel_cost)
+        total = 0
+        for row in self.get("activity_plan") or []:
+            costs = compute_activity_costs(row)
+            row.total_wage = costs["total_wage"]
+            row.total_amount = costs["total_amount"]
+            row.usage_cost = costs["usage_cost"]
+            row.total_cost = costs["total_cost"]
+            total += flt(row.total_cost)
+            if row.cost_type == "Tenaga Kerja":
+                labor += flt(row.total_cost)
+            elif row.cost_type == "Input":
+                input_cost += flt(row.total_cost)
+            elif row.cost_type == "Alat":
+                equipment_cost += flt(row.total_cost)
 
         self.estimated_labor_cost = labor
         self.estimated_input_cost = input_cost
         self.estimated_equipment_cost = equipment_cost
-        self.estimated_total_cost = labor + input_cost + equipment_cost
+        self.estimated_total_cost = total
         self.budget_remaining = flt(self.budget) - flt(self.estimated_total_cost)
 
     # ── Submit / Cancel ─────────────────────────────────────
@@ -232,11 +236,10 @@ class PlantingRecord(Document):
     # ── Prefill dari Crop ───────────────────────────────────
     @frappe.whitelist()
     def get_crop_prefill(self):
-        """Kembalikan baris activity plan & input dari master Crop."""
+        """Kembalikan baris activity plan, termasuk rekomendasi pupuk, dari master Crop."""
         activity_rows = []
-        input_rows = []
         if not self.crop:
-            return {"activities": activity_rows, "inputs": input_rows}
+            return {"activities": activity_rows}
 
         types, by_category = _activity_type_lookup()
         stages = frappe.get_all(
@@ -255,6 +258,12 @@ class PlantingRecord(Document):
             order_by="stage_order asc, idx asc",
             ignore_permissions=True,
         )
+        fertilizer_type = (
+            by_category.get("Fertilizing")
+            or by_category.get("Other")
+            or (types[0].get("name") if types else None)
+        )
+        fertilizer_date = None
 
         seen = set()
         for stage in stages:
@@ -264,6 +273,8 @@ class PlantingRecord(Document):
                 if key in seen:
                     continue
                 seen.add(key)
+                if fertilizer_date is None and activity_type == fertilizer_type:
+                    fertilizer_date = planned_date
                 note_parts = [stage.get("stage_name") or ""]
                 if stage.get("days_from") is not None or stage.get("days_to") is not None:
                     note_parts.append(
@@ -283,7 +294,8 @@ class PlantingRecord(Document):
                     }
                 )
 
-        # Pupuk dari Crop Fertilizer Rec, digabung per item.
+        # Pupuk dari Crop Fertilizer Rec, digabung per item dan menjadi baris
+        # Activity Plan dengan Jenis Biaya Input.
         area = flt(self.area_planted) or 1
         aggregated = {}
         records = frappe.get_all(
@@ -324,16 +336,32 @@ class PlantingRecord(Document):
                 },
             )
             row["quantity"] = flt(row["quantity"]) + quantity
-        for row in aggregated.values():
-            row["total_amount"] = flt(row["quantity"]) * flt(row["rate"])
-            input_rows.append(row)
+        if fertilizer_type:
+            for row in aggregated.values():
+                total = flt(row["quantity"]) * flt(row["rate"])
+                activity_rows.append(
+                    {
+                        "activity_type": fertilizer_type,
+                        "planned_date": fertilizer_date or self.planting_date,
+                        "status": "Rencana",
+                        "cost_type": "Input",
+                        "input_item": row["input_item"],
+                        "input_type": row.get("input_type"),
+                        "quantity": flt(row["quantity"]),
+                        "unit": row.get("unit"),
+                        "rate": flt(row["rate"]),
+                        "total_amount": total,
+                        "total_cost": total,
+                        "notes": "Pupuk dari Crop Fertilizer Rec",
+                    }
+                )
 
-        return {"activities": activity_rows, "inputs": input_rows}
+        return {"activities": activity_rows}
 
     # ── Purchase Order ──────────────────────────────────────
     @frappe.whitelist()
     def create_purchase_orders(self):
-        """Buat draft Farm Purchase Order dari tabel Input, per supplier."""
+        """Buat draft Farm Purchase Order dari baris aktivitas ber-Jenis Biaya Input, per supplier."""
         if self.is_new():
             frappe.throw(_("Simpan Planting Record dulu sebelum membuat Purchase Order."))
         if not frappe.has_permission("Farm Purchase Order", "create"):
@@ -357,7 +385,9 @@ class PlantingRecord(Document):
             )
 
         lines = []
-        for row in doc.get("inputs") or []:
+        for row in doc.get("activity_plan") or []:
+            if row.cost_type != "Input":
+                continue
             if not row.input_item or flt(row.quantity) <= 0:
                 continue
             defaults = (
@@ -383,7 +413,10 @@ class PlantingRecord(Document):
 
         if not lines:
             frappe.throw(
-                _("Belum ada Input dengan jumlah > 0 untuk dibuatkan Purchase Order.")
+                _(
+                    "Belum ada aktivitas dengan Jenis Biaya Input dan jumlah > 0 "
+                    "untuk dibuatkan Purchase Order."
+                )
             )
 
         grouped = {}
@@ -515,65 +548,6 @@ def get_planting_summary(planting_record):
     doc = frappe.get_doc("Planting Record", planting_record)
     doc.check_permission("read")
     return doc.get_summary()
-
-
-@frappe.whitelist()
-def create_activity_expense(
-    planting_record,
-    activity_type,
-    amount,
-    expense_category="Miscellaneous",
-    expense_date=None,
-    description=None,
-):
-    """Buat draft Farm Expense dari dialog Catat Biaya aktivitas."""
-    if not planting_record:
-        frappe.throw(_("Planting Record wajib diisi."))
-    doc = frappe.get_doc("Planting Record", planting_record)
-    doc.check_permission("read")
-    if doc.docstatus == 2:
-        frappe.throw(_("Planting Record sudah dibatalkan."))
-    if not frappe.has_permission("Farm Expense", "create"):
-        frappe.throw(
-            _("Tidak punya akses membuat Farm Expense."),
-            frappe.PermissionError,
-        )
-    if not activity_type or not frappe.db.exists("Farm Activity Type", activity_type):
-        frappe.throw(_("Aktivitas tidak valid."))
-    amount = flt(amount)
-    if amount <= 0:
-        frappe.throw(_("Jumlah biaya harus lebih dari 0."))
-
-    expense_meta = frappe.get_meta("Farm Expense")
-    categories = [
-        option
-        for option in (expense_meta.get_field("expense_category").options or "").splitlines()
-        if option
-    ]
-    if expense_category not in categories:
-        expense_category = "Miscellaneous" if "Miscellaneous" in categories else categories[0]
-
-    activity_name = (
-        frappe.db.get_value("Farm Activity Type", activity_type, "activity_name")
-        or activity_type
-    )
-    expense = frappe.get_doc(
-        {
-            "doctype": "Farm Expense",
-            "farm": doc.farm,
-            "season": doc.season,
-            "planting_record": doc.name,
-            "activity_type": activity_type,
-            "assigned_officer": doc.assigned_officer or frappe.session.user,
-            "expense_date": expense_date or today(),
-            "expense_category": expense_category,
-            "description": description or activity_name,
-            "amount": amount,
-            "tax": 0,
-        }
-    )
-    expense.insert()
-    return {"name": expense.name, "grand_total": flt(expense.grand_total)}
 
 
 @frappe.whitelist()
