@@ -736,6 +736,15 @@
       <code>Crop.erpnext_item → Item</code>, Supplier/Customer langsung ke master ERPNext.
       UOM otomatis fallback. Satu sumber boleh punya beberapa rule (mis. Sales Order lalu Sales Invoice).</p>
 
+    <div class="docs-callout tip"><b>Status &amp; retry per dokumen</b><br/>
+      Doctype yang terintegrasi (Farm Purchase Order, Farm Sales Order, Farm Expense, Input Stock Record,
+      Farm Equipment) punya field <code>erpnext_sync_status</code> (Belum Terkirim / Menunggu / Terkirim / Gagal),
+      <code>erpnext_sync_time</code>, <code>erpnext_target</code>, dan <code>erpnext_sync_message</code>.
+      Tombol <b>Kirim ke ERPNext</b> / <b>Retry Kirim ke ERPNext</b> muncul di form untuk mengirim ulang.
+      <b>Integration Log</b>, <b>Integration Queue</b>, dan <b>External Reference Mapping</b> bersifat read-only
+      (tidak bisa dibuat manual). <code>External Reference Mapping</code> menyimpan relasi dokumen sumber ↔
+      dokumen ERPNext agar tidak dobel dan mudah dilacak.</div>
+
     <h3>Mengaktifkan integrasi</h3>
     <ol class="docs-steps">
       <li>Buka <b>Agriculture Settings</b> → centang <b>Enable Integrations ERPNext</b> → Simpan.</li>

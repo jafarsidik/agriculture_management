@@ -87,6 +87,29 @@ def get_dashboard():
 
 
 @frappe.whitelist()
+def send_document(doctype, docname):
+    """Kirim satu dokumen ke ERPNext memakai rule pertama untuk doctype tersebut."""
+    frappe.only_for(("System Manager", "AG Manager", "AG Officer"))
+    settings = frappe.get_single(SETTINGS)
+    if not safe_get(settings, "enable_erpnext_integration"):
+        frappe.throw("Centang Enable Integrations ERPNext di Agriculture Settings terlebih dahulu.")
+    matches = [rule for rule in get_builtin_rules() if rule.get("source_doctype") == doctype]
+    if not matches:
+        frappe.throw(f"Belum ada rule integrasi untuk {doctype}.")
+    matches.sort(key=lambda rule: 0 if rule.get("execution_mode") == "Automatic" else 1)
+    rule = matches[0]
+    doc = frappe.get_doc(doctype, docname)
+    meta = frappe.get_meta(doctype)
+    if doc.docstatus == 2:
+        frappe.throw("Dokumen yang dibatalkan tidak bisa dikirim.")
+    if meta.is_submittable and doc.docstatus != 1:
+        frappe.throw("Submit dokumen terlebih dahulu sebelum dikirim ke ERPNext.")
+    queue = engine.enqueue(rule["integration_name"], doctype, docname, "Manual")
+    engine.set_source_sync_status(doctype, docname, "Menunggu", message="")
+    return {"queue": queue, "rule": rule["integration_name"]}
+
+
+@frappe.whitelist()
 def get_rules():
     """Daftar rule bawaan untuk dialog Sync Now."""
     frappe.only_for(ADMIN_ROLES)

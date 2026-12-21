@@ -39,9 +39,10 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 
 	const esc = (v) =>
 		frappe.utils.escape_html(v === undefined || v === null ? "" : String(v));
-	const money = (v) => frappe.format(v || 0, { fieldtype: "Currency" });
+	const money = (v) =>
+		frappe.format(v || 0, { fieldtype: "Currency" }, { inline: 1 });
 	const num = (v, digits = 2) =>
-		frappe.format(Number(v || 0), { fieldtype: "Float", precision: digits });
+		frappe.format(Number(v || 0), { fieldtype: "Float", precision: digits }, { inline: 1 });
 
 	function options(rows, labelFn) {
 		return rows
@@ -126,26 +127,33 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 
 	function render(data) {
 		const totals = data.totals || {};
+		const tones = {
+			cost: { bg: "#fef2f2", border: "#fca5a5", label: "#b91c1c", text: "#991b1b" },
+			revenue: { bg: "#f0fdf4", border: "#86efac", label: "#15803d", text: "#166534" },
+			profit: { bg: "#ecfdf5", border: "#34d399", label: "#047857", text: "#065f46" },
+			neutral: { bg: "#eff6ff", border: "#93c5fd", label: "#1d4ed8", text: "#1e40af" },
+		};
+		const budgetTone = (totals.budget_variance || 0) < 0 ? "cost" : "revenue";
 		const cards = [
-			[__("Total Biaya"), money(totals.total_cost)],
-			[__("Total Pendapatan"), money(totals.total_revenue)],
-			[__("Gross Profit"), money(totals.gross_profit)],
-			[__("Margin"), `${num(totals.profit_margin)} %`],
-			[__("ROI"), `${num(totals.roi)} %`],
-			[__("Biaya / Ha"), money(totals.cost_per_ha)],
-			[__("Biaya / Kg"), money(totals.cost_per_kg)],
-			[__("Total Hasil (Kg)"), num(totals.total_yield)],
-			[__("Sisa Budget"), money(totals.budget_variance)],
+			[__("Total Biaya"), money(totals.total_cost), "cost"],
+			[__("Total Pendapatan"), money(totals.total_revenue), "revenue"],
+			[__("Gross Profit"), money(totals.gross_profit), (totals.gross_profit || 0) < 0 ? "cost" : "profit"],
+			[__("Margin"), `${num(totals.profit_margin)} %`, (totals.profit_margin || 0) < 0 ? "cost" : "profit"],
+			[__("ROI"), `${num(totals.roi)} %`, (totals.roi || 0) < 0 ? "cost" : "profit"],
+			[__("Biaya / Ha"), money(totals.cost_per_ha), "cost"],
+			[__("Biaya / Kg"), money(totals.cost_per_kg), "cost"],
+			[__("Total Hasil (Kg)"), num(totals.total_yield), "neutral"],
+			[__("Sisa Budget"), money(totals.budget_variance), budgetTone],
 		];
 		$body.find("#cs-cards").html(
 			cards
-				.map(
-					([label, value]) =>
-						`<div class="col-sm-4 col-md-3" style="margin-bottom:8px"><div style="border:1px solid var(--border-color);border-radius:8px;padding:10px">
-							<div class="text-muted small">${esc(label)}</div>
-							<div style="font-size:18px;font-weight:700">${esc(value)}</div>
-						</div></div>`
-				)
+				.map(([label, value, tone]) => {
+					const t = tones[tone] || tones.neutral;
+					return `<div class="col-sm-4 col-md-3" style="margin-bottom:8px"><div style="background:${t.bg};border:1px solid ${t.border};border-left:5px solid ${t.border};border-radius:8px;padding:10px">
+						<div class="small" style="color:${t.label};font-weight:600">${esc(label)}</div>
+						<div style="font-size:18px;font-weight:700;color:${t.text}">${esc(value)}</div>
+					</div></div>`;
+				})
 				.join("")
 		);
 
@@ -157,35 +165,41 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 			return;
 		}
 		const columns = [
-			[__("Season"), (r) => esc(r.season_name || r.season)],
-			[__("Farm"), (r) => esc(r.farm_name || r.farm)],
-			[__("Plot"), (r) => esc(r.plot_name || r.farm_plot)],
-			[__("Planting"), (r) => `<a href="/app/planting-record/${encodeURIComponent(r.name)}">${esc(r.name)}</a>`],
-			[__("Crop"), (r) => esc(r.crop_name || r.crop)],
-			[__("Area (Ha)"), (r) => num(r.total_area)],
-			[__("Labor"), (r) => money(r.labor_cost)],
-			[__("Input"), (r) => money(r.input_cost)],
-			[__("Equipment"), (r) => money(r.equipment_cost)],
-			[__("Maintenance"), (r) => money(r.maintenance_cost)],
-			[__("Overhead"), (r) => money(r.overhead_cost)],
-			[__("Total Cost"), (r) => money(r.total_cost)],
-			[__("Cost / Ha"), (r) => money(r.cost_per_ha)],
-			[__("Yield (Kg)"), (r) => num(r.total_yield)],
-			[__("Cost / Kg"), (r) => money(r.cost_per_kg)],
-			[__("Revenue"), (r) => money(r.total_revenue)],
-			[__("Gross Profit"), (r) => money(r.gross_profit)],
-			[__("Margin %"), (r) => num(r.profit_margin)],
-			[__("ROI %"), (r) => num(r.roi)],
-			[__("Budget"), (r) => money(r.budget)],
-			[__("Budget Var"), (r) => money(r.budget_variance)],
+			[__("Season"), (r) => esc(r.season_name || r.season), ""],
+			[__("Farm"), (r) => esc(r.farm_name || r.farm), ""],
+			[__("Plot"), (r) => esc(r.plot_name || r.farm_plot), ""],
+			[__("Planting"), (r) => `<a href="/app/planting-record/${encodeURIComponent(r.name)}">${esc(r.name)}</a>`, ""],
+			[__("Crop"), (r) => esc(r.crop_name || r.crop), ""],
+			[__("Area (Ha)"), (r) => num(r.total_area), ""],
+			[__("Labor"), (r) => money(r.labor_cost), "cs-cost-col"],
+			[__("Input"), (r) => money(r.input_cost), "cs-cost-col"],
+			[__("Equipment"), (r) => money(r.equipment_cost), "cs-cost-col"],
+			[__("Maintenance"), (r) => money(r.maintenance_cost), "cs-cost-col"],
+			[__("Overhead"), (r) => money(r.overhead_cost), "cs-cost-col"],
+			[__("Total Cost"), (r) => money(r.total_cost), "cs-cost-col"],
+			[__("Cost / Ha"), (r) => money(r.cost_per_ha), "cs-cost-col"],
+			[__("Yield (Kg)"), (r) => num(r.total_yield), "cs-yield-col"],
+			[__("Cost / Kg"), (r) => money(r.cost_per_kg), "cs-cost-col"],
+			[__("Revenue"), (r) => money(r.total_revenue), "cs-revenue-col"],
+			[__("Gross Profit"), (r) => money(r.gross_profit), "cs-revenue-col"],
+			[__("Margin %"), (r) => num(r.profit_margin), "cs-revenue-col"],
+			[__("ROI %"), (r) => num(r.roi), "cs-revenue-col"],
+			[__("Budget"), (r) => money(r.budget), "cs-budget-col"],
+			[__("Budget Var"), (r) => money(r.budget_variance), "cs-budget-col"],
 		];
 		const html =
-			`<table class="table table-bordered table-condensed" style="font-size:12px;white-space:nowrap">
-				<thead><tr>${columns.map(([label]) => `<th>${esc(label)}</th>`).join("")}</tr></thead>
+			`<style>
+				.cs-cost-col{background:#fef2f2}
+				.cs-revenue-col{background:#f0fdf4}
+				.cs-budget-col{background:#fffbeb}
+				.cs-yield-col{background:#eff6ff}
+			</style>
+			<table class="table table-bordered table-condensed" style="font-size:12px;white-space:nowrap">
+				<thead><tr>${columns.map(([label, , cls]) => `<th class="${cls}">${esc(label)}</th>`).join("")}</tr></thead>
 				<tbody>${rows
 					.map(
 						(row) =>
-							`<tr>${columns.map(([, renderer]) => `<td>${renderer(row)}</td>`).join("")}</tr>`
+							`<tr>${columns.map(([, renderer, cls]) => `<td class="${cls}">${renderer(row)}</td>`).join("")}</tr>`
 					)
 					.join("")}</tbody>
 			</table>`;

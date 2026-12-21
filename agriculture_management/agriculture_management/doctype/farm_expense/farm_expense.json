@@ -25,7 +25,12 @@
   "column_break_jpqk",
   "paid_by",
   "receipt",
-  "client_uuid"
+  "client_uuid",
+  "section_erpnext",
+  "erpnext_sync_status",
+  "erpnext_sync_time",
+  "erpnext_target",
+  "erpnext_sync_message"
  ],
  "fields": [
   {
@@ -161,6 +166,39 @@
    "label": "Planting Record",
    "options": "Planting Record",
    "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_erpnext",
+   "fieldtype": "Section Break",
+   "label": "Integrasi ERPNext"
+  },
+  {
+   "fieldname": "erpnext_sync_status",
+   "fieldtype": "Select",
+   "label": "Status ERPNext",
+   "options": "\nBelum Terkirim\nMenunggu\nTerkirim\nGagal",
+   "default": "Belum Terkirim",
+   "read_only": 1,
+   "in_list_view": 0,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "erpnext_sync_time",
+   "fieldtype": "Datetime",
+   "label": "Waktu Sync ERPNext",
+   "read_only": 1
+  },
+  {
+   "fieldname": "erpnext_target",
+   "fieldtype": "Data",
+   "label": "Dokumen ERPNext",
+   "read_only": 1
+  },
+  {
+   "fieldname": "erpnext_sync_message",
+   "fieldtype": "Small Text",
+   "label": "Pesan Sync ERPNext",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

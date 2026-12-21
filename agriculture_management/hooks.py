@@ -26,7 +26,10 @@ add_to_apps_screen = [
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/agriculture_management/css/agriculture_management.css"
-app_include_js = "/assets/agriculture_management/js/map_picker.js"
+app_include_js = [
+	"/assets/agriculture_management/js/map_picker.js",
+	"/assets/agriculture_management/js/erpnext_sync.js",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/agriculture_management/css/agriculture_management.css"

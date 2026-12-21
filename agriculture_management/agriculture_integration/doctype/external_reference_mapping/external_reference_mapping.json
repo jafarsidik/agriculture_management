@@ -108,30 +108,20 @@
   {
    "role": "System Manager",
    "read": true,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
    "report": true,
    "export": true,
    "email": 1,
    "print": 1,
-   "share": 1,
-   "submit": 0,
-   "cancel": 0
+   "share": 1
   },
   {
    "role": "AG Manager",
    "read": true,
-   "write": 1,
-   "create": 1,
-   "delete": 1,
    "report": true,
    "export": true,
    "email": 1,
    "print": 1,
-   "share": 1,
-   "submit": 0,
-   "cancel": 0
+   "share": 1
   },
   {
    "role": "AG Officer",

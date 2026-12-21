@@ -72,6 +72,27 @@ def _migrating():
     return False
 
 
+def set_source_sync_status(doctype, name, status, target=None, message=None):
+    """Tulis status integrasi ERPNext pada dokumen sumber (bila field tersedia)."""
+    try:
+        meta = frappe.get_meta(doctype)
+    except Exception:
+        return
+    if not meta.has_field("erpnext_sync_status"):
+        return
+    values = {"erpnext_sync_status": status}
+    if meta.has_field("erpnext_sync_time"):
+        values["erpnext_sync_time"] = now_datetime() if status != "Belum Terkirim" else None
+    if target is not None and meta.has_field("erpnext_target"):
+        values["erpnext_target"] = target
+    if message is not None and meta.has_field("erpnext_sync_message"):
+        values["erpnext_sync_message"] = (message or "")[:2000]
+    try:
+        frappe.db.set_value(doctype, name, values, update_modified=False)
+    except Exception:
+        frappe.log_error(frappe.get_traceback(), "set_source_sync_status failed")
+
+
 # --- events -----------------------------------------------------------------
 
 
@@ -126,6 +147,7 @@ def enqueue(config_name, source_doctype, source_name, execution_type, operation=
         }
     )
     queue.insert(ignore_permissions=True)
+    set_source_sync_status(source_doctype, source_name, "Menunggu", message="")
     frappe.enqueue(
         "agriculture_management.agriculture_integration.engine.process_queue_item",
         queue="long",
@@ -149,6 +171,7 @@ def process_queue_item(queue_name):
         queue.status = "Dead"
         queue.error_message = f"Rule integrasi tidak ditemukan: {queue.integration_configuration}"
         queue.save(ignore_permissions=True)
+        set_source_sync_status(queue.source_doctype, queue.source_document, "Gagal", message=queue.error_message)
         return
     config_name = queue.integration_configuration
     source_doc = frappe.get_doc(queue.source_doctype, queue.source_document)
@@ -159,6 +182,10 @@ def process_queue_item(queue_name):
             queue.status = "Success"
             queue.completed_at = now_datetime()
             queue.save(ignore_permissions=True)
+            set_source_sync_status(
+                queue.source_doctype, queue.source_document, "Terkirim",
+                target=reference.get("target_document"), message="",
+            )
             log_event(
                 config_name, queue.execution_type, "Skipped",
                 queue.source_doctype, queue.source_document,
@@ -179,6 +206,10 @@ def process_queue_item(queue_name):
         queue.error_message = None
         queue.completed_at = now_datetime()
         queue.save(ignore_permissions=True)
+        set_source_sync_status(
+            queue.source_doctype, queue.source_document, "Terkirim",
+            target=target_name, message="",
+        )
         log_event(
             config_name, queue.execution_type, "Success",
             queue.source_doctype, queue.source_document,
@@ -200,6 +231,10 @@ def _handle_failure(queue, config, error):
     else:
         queue.status = "Dead"
     queue.save(ignore_permissions=True)
+    set_source_sync_status(
+        queue.source_doctype, queue.source_document, "Gagal",
+        message=str(error)[:2000],
+    )
     log_event(
         queue.integration_configuration, queue.execution_type, "Failed",
         queue.source_doctype, queue.source_document, error=str(error),
