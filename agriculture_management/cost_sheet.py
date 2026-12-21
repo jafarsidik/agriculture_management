@@ -11,6 +11,8 @@ Farm Expense, Harvest Record, dan Farm Sales Line (via Harvest Record).
 import frappe
 from frappe.utils import flt
 
+from agriculture_management.activity_costs import get_activity_costs
+
 
 def _flag(value, default=1):
     if value in (None, ""):
@@ -68,7 +70,7 @@ def get_cost_sheet(farm=None, farm_plot=None, planting_record=None, season=None,
     )
     names = [row["name"] for row in plantings]
     if not names:
-        return {"rows": [], "totals": _totals([])}
+        return {"rows": [], "totals": _totals([]), "activity_costs": []}
 
     labor = _group(
         """select aw.parent, sum(ifnull(aw.total_wage, 0)) as total
@@ -182,7 +184,11 @@ def get_cost_sheet(farm=None, farm_plot=None, planting_record=None, season=None,
         }
         rows.append(row)
 
-    return {"rows": rows, "totals": _totals(rows)}
+    return {
+        "rows": rows,
+        "totals": _totals(rows),
+        "activity_costs": get_activity_costs(names, include_draft=include_draft),
+    }
 
 
 def _totals(rows):

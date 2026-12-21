@@ -6,6 +6,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, flt, getdate, today
 
+from agriculture_management.activity_costs import get_activity_costs
+
 # Kata kunci -> kategori Farm Activity Type. Dipakai saat mengisi Activity Plan
 # otomatis dari Crop Growth Stage yang tidak punya `activity_type` eksplisit.
 ACTIVITY_KEYWORDS = (
@@ -466,6 +468,7 @@ class PlantingRecord(Document):
             "plans": plans,
             "done": done,
             "pending": len(plans) - done,
+            "activity_costs": get_activity_costs([self.name], include_draft=True),
             "harvest": {
                 "count": harvest.get("harvest_count") or 0,
                 "weight": flt(harvest.get("total_weight")),

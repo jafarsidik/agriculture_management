@@ -11,6 +11,7 @@
   "farm",
   "season",
   "planting_record",
+  "activity_type",
   "expense_date",
   "expense_category",
   "status",
@@ -168,6 +169,13 @@
    "in_standard_filter": 1
   },
   {
+   "fieldname": "activity_type",
+   "fieldtype": "Link",
+   "label": "Aktivitas",
+   "options": "Farm Activity Type",
+   "description": "Opsional: kaitkan biaya ke aktivitas pada Planting Record."
+  },
+  {
    "fieldname": "section_erpnext",
    "fieldtype": "Section Break",
    "label": "Integrasi ERPNext"
@@ -205,7 +213,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-20 10:00:00",
+ "modified": "2026-12-21 18:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Farm Expense",

@@ -44,6 +44,8 @@
   "tab_aktivitas",
   "section_activity_plan",
   "activity_plan",
+  "section_activity_cost",
+  "activity_cost_html",
   "tab_pembelian",
   "section_realisasi",
   "realisasi_html",
@@ -303,6 +305,16 @@
    "allow_on_submit": 1
   },
   {
+   "fieldname": "section_activity_cost",
+   "fieldtype": "Section Break",
+   "label": "Biaya per Aktivitas"
+  },
+  {
+   "fieldname": "activity_cost_html",
+   "fieldtype": "HTML",
+   "label": "Biaya per Aktivitas"
+  },
+  {
    "fieldname": "tab_pembelian",
    "fieldtype": "Tab Break",
    "label": "Pembelian & Biaya"
@@ -333,7 +345,7 @@
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-20 12:00:00",
+ "modified": "2026-12-21 18:00:00",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Planting Record",

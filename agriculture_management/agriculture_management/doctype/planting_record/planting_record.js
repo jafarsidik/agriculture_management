@@ -68,6 +68,52 @@ function _pr_render_summary(frm, data) {
 		);
 	}
 
+	const activity_costs = data.activity_costs || [];
+	if (frm.fields_dict.activity_cost_html) {
+		if (!activity_costs.length) {
+			frm.fields_dict.activity_cost_html.$wrapper.html(
+				'<p class="text-muted">' +
+					__("Belum ada biaya aktivitas. Tautkan Aktivitas pada baris Worker, Input, Equipment, atau Farm Expense.") +
+					"</p>"
+			);
+		} else {
+			const rows = activity_costs
+				.map((r) => {
+					const variance = r.variance || 0;
+					const varianceClass =
+						variance > 0 ? "text-danger" : variance < 0 ? "text-success" : "";
+					return (
+						"<tr><td>" +
+						_pr_esc(r.activity_name) +
+						"</td><td class='text-right'>" +
+						_pr_money(r.planned_cost) +
+						"</td><td class='text-right'>" +
+						_pr_money(r.actual_cost) +
+						"</td><td class='text-right " +
+						varianceClass +
+						"'>" +
+						_pr_money(r.variance) +
+						"</td></tr>"
+					);
+				})
+				.join("");
+			frm.fields_dict.activity_cost_html.$wrapper.html(
+				'<table class="table table-bordered table-sm"><thead><tr>' +
+					"<th>" +
+					__("Aktivitas") +
+					"</th><th class='text-right'>" +
+					__("Rencana") +
+					"</th><th class='text-right'>" +
+					__("Aktual") +
+					"</th><th class='text-right'>" +
+					__("Selisih") +
+					"</th></tr></thead><tbody>" +
+					rows +
+					"</tbody></table>"
+			);
+		}
+	}
+
 	const remaining = data.remaining || 0;
 	const realisasi_html =
 		'<table class="table table-bordered table-sm"><tbody>' +
@@ -107,6 +153,11 @@ function _pr_load_summary(frm) {
 		if (frm.fields_dict.harvest_html) {
 			frm.fields_dict.harvest_html.$wrapper.html(
 				'<p class="text-muted">Simpan Planting Record untuk melihat hasil panen.</p>'
+			);
+		}
+		if (frm.fields_dict.activity_cost_html) {
+			frm.fields_dict.activity_cost_html.$wrapper.html(
+				'<p class="text-muted">Simpan Planting Record untuk melihat biaya per aktivitas.</p>'
 			);
 		}
 		return;

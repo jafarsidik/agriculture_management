@@ -74,6 +74,7 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 				<div id="cs-cost" class="cs-card-group"></div>
 				<div id="cs-production" class="cs-card-group"></div>
 				<div id="cs-pl-wrap"></div>
+				<div id="cs-activity-wrap"></div>
 				<div id="cs-detail-wrap"></div>
 			</div>
 		</div>
@@ -201,6 +202,7 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 		render_context(focus, rows, totals);
 		render_cards(use);
 		render_pl(focus, rows, use);
+		render_activity_costs(data.activity_costs || [], rows);
 		render_detail(rows);
 	}
 
@@ -311,6 +313,42 @@ frappe.pages["agriculture-cost-sheet"].on_page_load = function (wrapper) {
 						${row(__("Budget Terpakai"), pct(use.budget_used_pct))}
 					</tbody>
 				</table>`
+		);
+	}
+
+	function render_activity_costs(activityCosts, rows) {
+		if (!rows.length || !activityCosts.length) {
+			$body.find("#cs-activity-wrap").html("");
+			return;
+		}
+		const body = activityCosts
+			.map((r) => {
+				const variance = r.variance || 0;
+				const varianceClass =
+					variance > 0 ? "text-danger" : variance < 0 ? "text-success" : "";
+				return (
+					`<tr><td>${esc(r.activity_name)}</td>` +
+					`<td class="text-right">${esc(money(r.planned_cost))}</td>` +
+					`<td class="text-right">${esc(money(r.actual_cost))}</td>` +
+					`<td class="text-right ${varianceClass}">${esc(money(r.variance))}</td></tr>`
+				);
+			})
+			.join("");
+		const title =
+			rows.length > 1
+				? __("Biaya per Aktivitas (Total sesuai filter)")
+				: __("Biaya per Aktivitas");
+		$body.find("#cs-activity-wrap").html(
+			`<h5 style="margin:16px 0 8px">${esc(title)}</h5>` +
+				`<div style="overflow-x:auto"><table class="table table-bordered table-condensed cs-detail">
+					<thead><tr>
+						<th>${esc(__("Aktivitas"))}</th>
+						<th class="text-right">${esc(__("Rencana"))}</th>
+						<th class="text-right">${esc(__("Aktual"))}</th>
+						<th class="text-right">${esc(__("Selisih"))}</th>
+					</tr></thead>
+					<tbody>${body}</tbody>
+				</table></div>`
 		);
 	}
 

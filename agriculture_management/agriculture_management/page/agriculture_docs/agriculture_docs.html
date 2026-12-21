@@ -344,8 +344,8 @@
     <p class="docs-meta">Plan · AG Officer / AG Manager</p>
     <ul>
       <li><b>Tab Tanam</b>: farm, plot (hanya yang <i>Available</i>), crop, season, tanggal tanam, luas, metode, kepadatan, status, estimasi &amp; aktual panen, catatan.</li>
-      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, <b>estimasi hasil</b> (otomatis &amp; read-only: <code>Crop.expected_yield × area_planted</code>, atau <b>Yield Forecast terbaru</b> untuk planting ini; satuan Kg/Ton/Quintal/Bag dikonversi ke Kg), <b>budget</b> (plafon), tabel <b>Worker</b> (jam &amp; upah), <b>Input</b> (bibit/pupuk/pestisida), dan <b>Equipment</b> (alat). Satuan, harga, dan jenis input terisi otomatis; <b>Usage Cost = usage hours × biaya/jam</b> (bisa dikoreksi), total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
-      <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase (Jenis Kegiatan, <b>Worker</b>, Tanggal Rencana, Status, Tanggal Realisasi, Catatan). Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. AG Field Officer memperbarui status/tanggal di sini — tidak ada DocType aktivitas terpisah.</li>
+      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, <b>estimasi hasil</b> (otomatis &amp; read-only: <code>Crop.expected_yield × area_planted</code>, atau <b>Yield Forecast terbaru</b> untuk planting ini; satuan Kg/Ton/Quintal/Bag dikonversi ke Kg), <b>budget</b> (plafon), tabel <b>Worker</b> (jam &amp; upah), <b>Input</b> (bibit/pupuk/pestisida), dan <b>Equipment</b> (alat). Kolom <b>Aktivitas</b> pada Worker/Input/Equipment menautkan biaya ke jenis kegiatan di tab Aktivitas. Satuan, harga, dan jenis input terisi otomatis; <b>Usage Cost = usage hours × biaya/jam</b> (bisa dikoreksi), total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
+      <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase (Jenis Kegiatan, <b>Worker</b>, Tanggal Rencana, Status, <b>Biaya Rencana</b>, Tanggal Realisasi, Catatan). Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. Di bawah Activity Plan tampil ringkasan <b>Biaya per Aktivitas</b> (Rencana, Aktual, Selisih): Aktual dihitung otomatis dari Worker/Input/Equipment/Farm Expense yang ditautkan ke aktivitas; biaya tanpa aktivitas masuk <b>Belum dialokasikan</b> sehingga total biaya planting tidak berubah. AG Field Officer memperbarui status/tanggal di sini, tidak ada DocType aktivitas terpisah.</li>
       <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari tabel <b>Input</b>, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO dan Farm Expense dibanding budget, serta ringkasan <b>hasil panen</b>.</li>
       <li>Saat submit: plot menjadi <b>Planted</b> dan status Planting Record <b>Active</b>; pembatalan mengembalikan plot ke <b>Available</b>.</li>
     </ul>
@@ -373,7 +373,7 @@
     <p class="docs-meta">Plan · AG Manager</p>
     <ul>
       <li><b>Crop Nutrient Plan</b> &amp; <b>Crop Treatment Plan</b>: rencana pemupukan/nutrisi dan penanganan hama/penyakit (bisa berbasis Soil Test).</li>
-      <li><b>Activity Plan</b> kini berada di dalam <b>Planting Record</b> (tab Aktivitas): jenis kegiatan, worker, tanggal rencana, status, tanggal realisasi.</li>
+      <li><b>Activity Plan</b> kini berada di dalam <b>Planting Record</b> (tab Aktivitas): jenis kegiatan, worker, tanggal rencana, status, biaya rencana, tanggal realisasi; biaya aktual per aktivitas di-rollup dari baris biaya yang ditautkan.</li>
       <li><b>Weather &amp; Advisory</b>: prakiraan cuaca + rekomendasi risiko (mis. hujan → tunda semprot). Provider diatur di Agriculture Settings.</li>
     </ul>
 
@@ -391,7 +391,8 @@
     <p class="docs-meta">Do · AG Field Officer</p>
     <ul>
       <li>Tidak ada DocType aktivitas terpisah. Semua aktivitas ada di <b>Planting Record</b> (tab <b>Aktivitas</b>): jenis kegiatan, worker, tanggal rencana, status, tanggal realisasi, catatan, lampiran.</li>
-      <li>Tabel <b>Worker</b>, <b>Input</b>, dan <b>Equipment</b> di Planting Record mencatat rencana &amp; pemakaian aktual (jam/upah, jumlah/tarif, jam pakai/BBM/biaya).</li>
+      <li>Tabel <b>Worker</b>, <b>Input</b>, dan <b>Equipment</b> di Planting Record mencatat rencana &amp; pemakaian aktual (jam/upah, jumlah/tarif, jam pakai/BBM/biaya). Kolom <b>Aktivitas</b> menautkan baris biaya ke jenis kegiatan sehingga biaya per aktivitas bisa di-rollup.</li>
+      <li><b>Biaya per Aktivitas</b>: setiap baris Activity Plan punya <b>Biaya Rencana</b> opsional; ringkasan di bawah Activity Plan membandingkan Rencana vs Aktual (dari Worker/Input/Equipment/Farm Expense yang ditautkan) dan menampilkan Selisih. Biaya yang belum ditautkan masuk <b>Belum dialokasikan</b>.</li>
       <li>Karena baris aktivitas berada di dalam Planting Record, setiap kegiatan otomatis terkait ke planting/musim yang benar.</li>
     </ul>
 
@@ -439,6 +440,7 @@
     <ul>
       <li>Biaya overhead (Land Rent, Electricity, Water Fee, Tax, Insurance, Transport, Miscellaneous) + pajak &amp; total.</li>
       <li>Field <code>planting_record</code> menautkan biaya ke rencana tanam; ikut dihitung di ringkasan realisasi Planting Record.</li>
+      <li>Field <code>activity_type</code> opsional menautkan biaya ke aktivitas, misalnya biaya kontraktor buka lahan; nilai masuk ke kolom Aktual pada ringkasan Biaya per Aktivitas.</li>
       <li>Dari mobile: “Catat Biaya” (tanggal, kategori, jumlah, keterangan, foto struk).</li>
     </ul>
 
@@ -451,6 +453,7 @@
       <li>Filter cascading: <b>Farm → Farm Plot → Planting Record</b> + Season + Include Draft.</li>
       <li>KPI bisnis: total cost, revenue, gross profit, profit margin, ROI, cost/ha, cost/kg,
         revenue/ha, profit/ha, yield/ha, budget variance, budget used %.</li>
+      <li>Tabel <b>Biaya per Aktivitas</b> menampilkan Rencana, Aktual, dan Selisih per jenis kegiatan untuk planting yang dipilih, termasuk baris <b>Belum dialokasikan</b> untuk biaya yang belum ditautkan.</li>
       <li>Laporan <b>Budget vs Actual, Cost Breakdown Analysis, Farm Profitability, Cost per Ha Kg Trend,
         Farm Management Summary</b> memakai perhitungan live yang sama.</li>
     </ul>
