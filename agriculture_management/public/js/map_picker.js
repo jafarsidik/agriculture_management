@@ -41,8 +41,8 @@ frappe.agriculture.render_map_picker = function (frm, opts) {
 			L.Icon.Default.imagePath = defaults.image_path;
 		}
 
-		let center = defaults.center || [-2.5, 118];
-		let zoom = defaults.zoom || 5;
+		let center = [-2.5, 118];
+		let zoom = 5;
 		const lat = _agri_to_num(frm.doc[opts.lat_field]);
 		const lon = _agri_to_num(frm.doc[opts.lon_field]);
 		if (lat && lon) {

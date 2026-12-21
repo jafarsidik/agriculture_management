@@ -118,10 +118,8 @@ frappe.pages["agriculture-webgis"].on_page_load = function (wrapper) {
 	frappe.require(["leaflet.bundle.js", "leaflet.bundle.css"], () => {
 		const defaults = frappe.utils.map_defaults || {};
 		if (window.L && defaults.image_path) L.Icon.Default.imagePath = defaults.image_path;
-		const map = L.map("agri-webgis-map", { zoomControl: true }).setView(
-			defaults.center || [-2.5, 118],
-			defaults.zoom || 5
-		);
+		// Selalu mulai di Indonesia; pengguna bisa zoom/geser sendiri.
+		const map = L.map("agri-webgis-map", { zoomControl: true }).setView([-2.5, 118], 5);
 		state.map = map;
 		wrapper._agri_webgis_map = map;
 

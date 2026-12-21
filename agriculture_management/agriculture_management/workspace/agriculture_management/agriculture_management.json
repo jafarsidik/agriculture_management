@@ -398,11 +398,10 @@
    "is_query_report": 0,
    "label": "WebGIS",
    "link_count": 0,
-   "link_to": "/desk/agriculture-webgis",
-   "link_type": "URL",
+   "link_to": "agriculture-webgis",
+   "link_type": "Page",
    "onboard": 0,
-   "type": "Link",
-   "url": "/desk/agriculture-webgis"
+   "type": "Link"
   },
   {
    "hidden": 0,
@@ -661,7 +660,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-17 11:00:00",
+ "modified": "2026-12-21 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",
