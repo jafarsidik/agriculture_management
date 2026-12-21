@@ -95,11 +95,37 @@ def _stage_activity_types(stage, types, by_category):
     return found
 
 
+UNIT_TO_KG = {"Kg": 1, "Ton": 1000, "Quintal": 100, "Bag": 50}
+
+
+def compute_estimated_yield(crop=None, area_planted=None, planting_record=None):
+    """Estimasi hasil (Kg): Yield Forecast terbaru bila ada, else Crop x luas."""
+    if planting_record:
+        forecast = frappe.get_all(
+            "Yield Forecast",
+            filters={"planting_record": planting_record},
+            fields=["forecast_qty", "unit"],
+            order_by="forecast_date desc, creation desc",
+            limit_page_length=1,
+            ignore_permissions=True,
+        )
+        if forecast and flt(forecast[0].get("forecast_qty")):
+            factor = UNIT_TO_KG.get(forecast[0].get("unit") or "Kg")
+            if factor:
+                return flt(forecast[0].get("forecast_qty")) * factor
+    if crop and area_planted:
+        expected = frappe.db.get_value("Crop", crop, "expected_yield")
+        if expected:
+            return flt(expected) * flt(area_planted)
+    return None
+
+
 class PlantingRecord(Document):
     # ── Validate ─────────────────────────────────────────────
     def validate(self):
         self._set_judul()
         self._set_expected_harvest()
+        self._set_estimated_yield()
         self._validate_plot_availability()
         self._validate_area()
         self._calc_budget()
@@ -110,6 +136,14 @@ class PlantingRecord(Document):
             growth_days = frappe.db.get_value("Crop", self.crop, "growth_duration")
             if growth_days:
                 self.expected_harvest = add_days(self.planting_date, int(growth_days))
+
+    def _set_estimated_yield(self):
+        value = compute_estimated_yield(
+            crop=self.crop,
+            area_planted=self.area_planted,
+            planting_record=self.name if self.name and not self.is_new() else None,
+        )
+        self.estimated_yield = flt(value)
 
     def _validate_plot_availability(self):
         """Block submit if plot is already Planted by another active record"""

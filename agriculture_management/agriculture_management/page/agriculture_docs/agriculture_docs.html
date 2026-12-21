@@ -344,7 +344,7 @@
     <p class="docs-meta">Plan · AG Officer / AG Manager</p>
     <ul>
       <li><b>Tab Tanam</b>: farm, plot (hanya yang <i>Available</i>), crop, season, tanggal tanam, luas, metode, kepadatan, status, estimasi &amp; aktual panen, catatan.</li>
-      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, estimasi hasil, <b>budget</b> (plafon), tabel <b>Worker</b> (jam &amp; upah), <b>Input</b> (bibit/pupuk/pestisida), dan <b>Equipment</b> (alat). Satuan, harga, dan jenis input terisi otomatis; <b>Usage Cost = usage hours × biaya/jam</b> (bisa dikoreksi), total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
+      <li><b>Tab Rencana &amp; Budget</b>: AG Field Officer, <b>estimasi hasil</b> (otomatis &amp; read-only: <code>Crop.expected_yield × area_planted</code>, atau <b>Yield Forecast terbaru</b> untuk planting ini; satuan Kg/Ton/Quintal/Bag dikonversi ke Kg), <b>budget</b> (plafon), tabel <b>Worker</b> (jam &amp; upah), <b>Input</b> (bibit/pupuk/pestisida), dan <b>Equipment</b> (alat). Satuan, harga, dan jenis input terisi otomatis; <b>Usage Cost = usage hours × biaya/jam</b> (bisa dikoreksi), total estimasi tenaga + input + alat serta sisa/over budget dihitung otomatis.</li>
       <li><b>Tab Aktivitas</b>: <b>Activity Plan</b> per fase (Jenis Kegiatan, <b>Worker</b>, Tanggal Rencana, Status, Tanggal Realisasi, Catatan). Tombol <b>Isi dari Tanaman</b> mengambil template dari <code>Crop Growth Stage</code> (dan pupuk dari <code>Crop Fertilizer Rec</code>); tanggal rencana = tanggal tanam + <code>days_from</code>. AG Field Officer memperbarui status/tanggal di sini — tidak ada DocType aktivitas terpisah.</li>
       <li><b>Tab Pembelian &amp; Biaya</b>: tombol <b>Buat Purchase Order</b> membuat draft <code>Farm Purchase Order</code> dari tabel <b>Input</b>, dikelompokkan per supplier. Ringkasan realisasi menampilkan total PO dan Farm Expense dibanding budget, serta ringkasan <b>hasil panen</b>.</li>
       <li>Saat submit: plot menjadi <b>Planted</b> dan status Planting Record <b>Active</b>; pembatalan mengembalikan plot ke <b>Available</b>.</li>
@@ -364,7 +364,7 @@
     <p class="docs-meta">Plan · Admin/Manajer</p>
     <ul>
       <li><b>Production Plan</b>: target hasil per petak (<code>Production Plan Item</code>) per musim; status Draft/Approved/Completed.</li>
-      <li><b>Yield Forecast</b>: perkiraan hasil per <code>Planting Record</code> (metode Historical/Expert/Model + keyakinan).</li>
+      <li><b>Yield Forecast</b>: perkiraan hasil per <code>Planting Record</code> (metode Historical/Expert/Model + keyakinan). Forecast terbaru otomatis menjadi <code>estimated_yield</code> di Planting Record (dikonversi ke Kg: Kg=1, Ton=1000, Quintal=100, Bag=50); jika forecast dihapus, nilai kembali ke <code>Crop.expected_yield × area_planted</code>.</li>
       <li><b>Harvest Schedule</b>: jadwal &amp; jendela panen per planting (status Planned/Confirmed/Done).</li>
       <li>Bandingkan target vs realisasi di laporan <b>Production Variance</b> (lihat bagian <a href="#laporan" data-target="laporan">Membaca Laporan</a>).</li>
     </ul>

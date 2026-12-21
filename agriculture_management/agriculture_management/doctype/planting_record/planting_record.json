@@ -200,7 +200,9 @@
    "fieldname": "estimated_yield",
    "fieldtype": "Float",
    "in_list_view": 0,
-   "label": "Estimasi Hasil (Kg)"
+   "label": "Estimasi Hasil (Kg)",
+   "read_only": 1,
+   "description": "Otomatis: Crop.expected_yield x luas tanam, atau Yield Forecast terbaru."
   },
   {
    "fieldname": "budget",
