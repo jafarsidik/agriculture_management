@@ -107,16 +107,25 @@ def find_item_code(code, name, items):
     return None
 
 
+def _row_get(row, key, default=None):
+    if isinstance(row, dict):
+        return row.get(key, default)
+    return getattr(row, key, default)
+
+
 def apply_field_mapping(config, source_doc):
     """Return {target_field: value} from the configuration's field mappings."""
     mapped = {}
     for row in config.get("field_mapping") or []:
-        value = resolve_field(source_doc, row.source_field)
-        if value in (None, "") and row.default_value:
-            value = row.default_value
-        if row.mandatory and value in (None, ""):
+        source_field = _row_get(row, "source_field")
+        target_field = _row_get(row, "target_field")
+        value = resolve_field(source_doc, source_field)
+        default_value = _row_get(row, "default_value")
+        if value in (None, "") and default_value:
+            value = default_value
+        if _row_get(row, "mandatory") and value in (None, ""):
             import frappe
 
-            frappe.throw(f"Field wajib '{row.source_field}' kosong untuk mapping ke '{row.target_field}'.")
-        mapped[row.target_field] = transform(value, row.transformation_rule)
+            frappe.throw(f"Field wajib '{source_field}' kosong untuk mapping ke '{target_field}'.")
+        mapped[target_field] = transform(value, _row_get(row, "transformation_rule"))
     return mapped

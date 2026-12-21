@@ -18,7 +18,7 @@
  "name": "Cost Breakdown Analysis",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "Farm Cost Sheet",
+ "ref_doctype": "Planting Record",
  "report_name": "Cost Breakdown Analysis",
  "report_type": "Script Report",
  "roles": [

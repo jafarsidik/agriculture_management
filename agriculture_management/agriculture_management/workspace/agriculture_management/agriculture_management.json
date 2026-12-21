@@ -369,8 +369,8 @@
    "is_query_report": 0,
    "label": "Farm Cost Sheet",
    "link_count": 0,
-   "link_to": "Farm Cost Sheet",
-   "link_type": "DocType",
+   "link_to": "agriculture-cost-sheet",
+   "link_type": "Page",
    "onboard": 0,
    "type": "Link"
   },
@@ -660,7 +660,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-12-21 10:00:00.000000",
+ "modified": "2026-12-21 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Agriculture Management",
  "name": "Agriculture Management",

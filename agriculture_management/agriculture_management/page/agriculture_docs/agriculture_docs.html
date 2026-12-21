@@ -281,7 +281,7 @@
         <tr><td><b>Field Activities &amp; Labor</b></td><td>Planting Record (Aktivitas) · Labor Attendance</td></tr>
         <tr><td><b>Inputs &amp; Procurement</b></td><td>Farm Purchase Order · Input Stock Record · Input Stock Balance</td></tr>
         <tr><td><b>Equipment, Irrigation &amp; Pest</b></td><td>Equipment Maintenance · Irrigation Log · Pest and Disease Log</td></tr>
-        <tr><td><b>Cost &amp; KPI</b></td><td>Farm Expense · Farm Cost Sheet</td></tr>
+        <tr><td><b>Cost &amp; KPI</b></td><td>Farm Expense · Farm Cost Sheet (Page)</td></tr>
         <tr><td><b>WebGIS &amp; Legal</b></td><td>WebGIS (Desk Page) · Share WebGIS · Permits</td></tr>
         <tr><td><b>Harvest &amp; Sales</b></td><td>Harvest Record · Farm Sales Order</td></tr>
         <tr><td><b>Post-Harvest &amp; Traceability</b></td><td>Post Harvest Batch · Harvest Quality Inspection · Packaging Record · Storage Location · Storage Movement · Product Traceability</td></tr>
@@ -442,13 +442,17 @@
       <li>Dari mobile: “Catat Biaya” (tanggal, kategori, jumlah, keterangan, foto struk).</li>
     </ul>
 
-    <h4>Cost Sheet &amp; KPI</h4>
+    <h4>Farm Cost Sheet (Page) &amp; KPI</h4>
     <p class="docs-meta">Check · Admin/Manajer</p>
     <ul>
-      <li><b>Farm Cost Sheet</b> mengagregasi biaya tenaga, input, alat, pemeliharaan, overhead, serta revenue/yield.</li>
-      <li>KPI otomatis: total cost, <code>cost_per_ha</code>, <code>cost_per_kg</code>, gross profit, profit margin, ROI.</li>
-      <li>Tombol <b>Refresh Data</b> menarik ulang angka dari dokumen sumber.</li>
-      <li>Budget vs realisasi per penanaman juga tampil langsung di <b>Planting Record</b> (tab Pembelian &amp; Biaya).</li>
+      <li><b>Farm Cost Sheet</b> sekarang <b>Desk Page</b> <code>/desk/agriculture-cost-sheet</code> — tidak ada DocType tersimpan;
+        angka dihitung langsung dari <b>Planting Record</b> (Worker/Input/Equipment), Equipment Maintenance,
+        Farm Expense, Harvest Record, dan Farm Sales Line.</li>
+      <li>Filter cascading: <b>Farm → Farm Plot → Planting Record</b> + Season + Include Draft.</li>
+      <li>KPI bisnis: total cost, revenue, gross profit, profit margin, ROI, cost/ha, cost/kg,
+        revenue/ha, profit/ha, yield/ha, budget variance, budget used %.</li>
+      <li>Laporan <b>Budget vs Actual, Cost Breakdown Analysis, Farm Profitability, Cost per Ha Kg Trend,
+        Farm Management Summary</b> memakai perhitungan live yang sama.</li>
     </ul>
 
     <h2 id="agronomi">8. Agronomi &amp; Pemantauan</h2>
@@ -656,9 +660,9 @@
 
     <h2 id="integrasi">13. Integrasi ERPNext &amp; GreenCore</h2>
     <p>Integrasi ERPNext diaktifkan cukup dengan <b>centang “Enable Integrations ERPNext”</b> di
-      Agriculture Settings. Mapping sudah disiapkan otomatis oleh app (tidak perlu membuat
-      Integration Configuration). Prinsipnya <b>non-blocking</b>, <b>idempoten</b>, <b>retry</b>,
-      dan <b>tercatat</b> di Integration Log/Queue.</p>
+      Agriculture Settings. Semua rule &amp; mapping sudah ada di kode aplikasi (tidak ada DocType
+      konfigurasi yang perlu diisi user). Prinsipnya <b>non-blocking</b>, <b>idempoten</b>,
+      <b>retry</b>, dan <b>tercatat</b> di Integration Log/Queue.</p>
 
     <figure class="docs-diagram">
       <svg viewBox="0 0 760 150" role="img" aria-label="Alur data Agriculture ke ERPNext dan GreenCore">
@@ -688,7 +692,6 @@
       <thead><tr><th>Komponen</th><th>Peran</th></tr></thead>
       <tbody>
         <tr><td><b>Enable Integrations ERPNext</b></td><td>Saklar utama di Agriculture Settings.</td></tr>
-        <tr><td><b>Integration Configuration</b></td><td>Rule internal yang sudah disiapkan app (tidak perlu diubah user).</td></tr>
         <tr><td><b>Integration Log</b></td><td>Riwayat eksekusi (status, error, correlation_id).</td></tr>
         <tr><td><b>Integration Queue</b></td><td>Antrean async + <code>idempotency_key</code> + retry.</td></tr>
         <tr><td><b>External Reference Mapping</b></td><td>Relasi source↔target (cegah dobel).</td></tr>

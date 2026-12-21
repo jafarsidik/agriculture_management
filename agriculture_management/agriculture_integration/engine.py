@@ -16,12 +16,12 @@ from frappe.utils import add_to_date, now_datetime
 
 from . import providers
 from .mapping import parse_json, safe_get
+from .rules import automatic_rules, get_rule, get_rules
 
 SETTINGS_DOCTYPE = "Agriculture Settings"
 QUEUE = "Integration Queue"
 LOG = "Integration Log"
 REFERENCE = "External Reference Mapping"
-CONFIG = "Integration Configuration"
 
 EVENT_TRIGGERS = {
     "after_insert": "On Create",
@@ -37,7 +37,7 @@ def _automatic_sources():
     """Cached set of source DocTypes that have at least one Automatic rule.
 
     `doc_events("*")` fires for every doctype; without this cache each save would
-    query Integration Configuration. Invalidated when a rule is saved.
+    query the built-in rule registry.
     """
     cached = None
     try:
@@ -46,10 +46,7 @@ def _automatic_sources():
         cached = None
     if cached is not None:
         return set(cached)
-    rows = frappe.get_all(
-        CONFIG, filters={"execution_mode": "Automatic"}, pluck="source_doctype"
-    )
-    sources = set(rows)
+    sources = {rule["source_doctype"] for rule in automatic_rules()}
     try:
         frappe.cache.set_value(AUTOMATIC_SOURCES_KEY, list(sources), expires_in_sec=300)
     except Exception:  # noqa: BLE001
@@ -88,22 +85,13 @@ def on_document_event(doc, method=None):
         return
     if doc.doctype not in _automatic_sources():
         return
-    configs = frappe.get_all(
-        CONFIG,
-        filters={
-            "source_doctype": doc.doctype,
-            "trigger_event": trigger,
-            "execution_mode": "Automatic",
-        },
-        pluck="name",
-    )
-    for name in configs:
-        provider = frappe.db.get_value(CONFIG, name, "integration_provider")
+    for rule in automatic_rules(doc.doctype, trigger):
+        provider = rule.get("integration_provider")
         if provider == "ERPNext" and not safe_get(settings, "enable_erpnext_integration"):
             continue
         if provider == "GreenCore" and not safe_get(settings, "enable_greencore_integration"):
             continue
-        enqueue(name, doc.doctype, doc.name, "Automatic")
+        enqueue(rule["integration_name"], doc.doctype, doc.name, "Automatic")
 
 
 # --- queue ------------------------------------------------------------------
@@ -122,11 +110,12 @@ def enqueue(config_name, source_doctype, source_name, execution_type, operation=
     if existing:
         return existing
 
+    rule = get_rule(config_name) or {}
     queue = frappe.get_doc(
         {
             "doctype": QUEUE,
             "integration_configuration": config_name,
-            "provider": frappe.db.get_value(CONFIG, config_name, "integration_provider"),
+            "provider": rule.get("integration_provider"),
             "operation": operation,
             "execution_type": execution_type,
             "status": "Queued",
@@ -155,17 +144,23 @@ def process_queue_item(queue_name):
     queue.save(ignore_permissions=True)
     frappe.db.commit()
 
-    config = frappe.get_doc(CONFIG, queue.integration_configuration)
+    config = get_rule(queue.integration_configuration)
+    if not config:
+        queue.status = "Dead"
+        queue.error_message = f"Rule integrasi tidak ditemukan: {queue.integration_configuration}"
+        queue.save(ignore_permissions=True)
+        return
+    config_name = queue.integration_configuration
     source_doc = frappe.get_doc(queue.source_doctype, queue.source_document)
 
     try:
-        reference = get_reference(queue.source_doctype, queue.source_document, config.get("integration_provider"), config.name)
+        reference = get_reference(queue.source_doctype, queue.source_document, config.get("integration_provider"), config_name)
         if reference and reference.get("target_document"):
             queue.status = "Success"
             queue.completed_at = now_datetime()
             queue.save(ignore_permissions=True)
             log_event(
-                config.name, queue.execution_type, "Skipped",
+                config_name, queue.execution_type, "Skipped",
                 queue.source_doctype, queue.source_document,
                 target_doctype=reference.get("target_doctype"),
                 target_document=reference.get("target_document"),
@@ -178,16 +173,14 @@ def process_queue_item(queue_name):
 
         upsert_reference(
             queue.source_doctype, queue.source_document,
-            config.get("integration_provider"), target_doctype, target_name, config.name,
+            config.get("integration_provider"), target_doctype, target_name, config_name,
         )
         queue.status = "Success"
         queue.error_message = None
         queue.completed_at = now_datetime()
         queue.save(ignore_permissions=True)
-        config.db_set("last_sync", now_datetime())
-        config.db_set("status", "Active")
         log_event(
-            config.name, queue.execution_type, "Success",
+            config_name, queue.execution_type, "Success",
             queue.source_doctype, queue.source_document,
             target_doctype=target_doctype, target_document=target_name,
             correlation_id=queue.idempotency_key,
@@ -207,9 +200,8 @@ def _handle_failure(queue, config, error):
     else:
         queue.status = "Dead"
     queue.save(ignore_permissions=True)
-    config.db_set("status", "Error")
     log_event(
-        config.name, queue.execution_type, "Failed",
+        queue.integration_configuration, queue.execution_type, "Failed",
         queue.source_doctype, queue.source_document, error=str(error),
         retry_count=queue.retry_count, correlation_id=queue.idempotency_key,
     )
@@ -275,11 +267,12 @@ def log_event(config_name, execution_type, status, source_doctype, source_docume
               correlation_id=None):
     if not safe_get(get_settings(), "enable_integration_logging", 1):
         return
+    rule = get_rule(config_name) or {}
     frappe.get_doc(
         {
             "doctype": LOG,
             "integration_configuration": config_name,
-            "provider": frappe.db.get_value(CONFIG, config_name, "integration_provider"),
+            "provider": rule.get("integration_provider"),
             "execution_type": execution_type,
             "execution_status": status,
             "source_doctype": source_doctype,
@@ -320,7 +313,9 @@ def _notify(config, queue, error):
 
 
 def run_manual(config_name, source_document):
-    config = frappe.get_doc(CONFIG, config_name)
+    config = get_rule(config_name)
+    if not config:
+        frappe.throw(f"Rule integrasi tidak ditemukan: {config_name}")
     return enqueue(config_name, config.get("source_doctype"), source_document, "Manual")
 
 
@@ -354,18 +349,22 @@ def retry_failed():
 
 
 def run_scheduled_rules():
-    """Scheduler: enqueue source documents modified since the rule's last sync."""
-    rules = frappe.get_all(
-        CONFIG,
-        filters={"enabled": 1, "execution_mode": "Scheduled"},
-        fields=["name", "source_doctype", "last_sync"],
-    )
-    for rule in rules:
-        filters = {}
-        if rule.last_sync:
-            filters["modified"] = [">", rule.last_sync]
+    """Scheduler: enqueue source documents modified since last successful sync."""
+    for rule in get_rules():
+        if rule.get("execution_mode") != "Scheduled":
+            continue
+        last_sync = frappe.db.sql(
+            """select max(execution_timestamp) from `tabIntegration Log`
+               where integration_configuration=%s and execution_status='Success'""",
+            rule["integration_name"],
+        )[0][0]
+        filters = {"modified": [">", last_sync]} if last_sync else {}
         docs = frappe.get_all(
-            rule.source_doctype, filters=filters, pluck="name", limit=200, ignore_permissions=True
+            rule["source_doctype"],
+            filters=filters,
+            pluck="name",
+            limit=200,
+            ignore_permissions=True,
         )
         for name in docs:
-            enqueue(rule.name, rule.source_doctype, name, "Scheduled")
+            enqueue(rule["integration_name"], rule["source_doctype"], name, "Scheduled")

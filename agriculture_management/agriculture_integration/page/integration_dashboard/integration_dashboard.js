@@ -99,13 +99,7 @@ frappe.pages["integration-dashboard"].on_page_load = function (wrapper) {
 
   function openRunDialog() {
     frappe.call({
-      method: "frappe.client.get_list",
-      args: {
-        doctype: "Integration Configuration",
-        filters: { enabled: 1 },
-        fields: ["name", "integration_name", "source_doctype"],
-        limit_page_length: 100,
-      },
+      method: "agriculture_management.agriculture_integration.api.get_rules",
       callback: (r) => {
         const rules = r.message || [];
         if (!rules.length) {

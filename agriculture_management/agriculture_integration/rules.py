@@ -1,24 +1,19 @@
 # Copyright (c) 2026, Jafar Sidik and Contributors
 # For license information, please see license.txt
 
-"""Lengkapi mapping ERPNext untuk buying, selling, accounting, stock, dan asset.
-
-Semua rule dibuat Nonaktif agar aman sampai parameter (company/warehouse/akun)
-diisi. Setelah parameter diisi, aktifkan rule sesuai kebutuhan lalu
-`bench --site <site> export-fixtures` untuk menyimpan acuan mapping.
-"""
-
-import json
-
-import frappe
+"""Registry rule integrasi bawaan (pengganti DocType Integration Configuration)."""
 
 RULES = [
     {
         "integration_name": "Farm Purchase Order -> ERPNext Purchase Order",
-        "source_doctype": "Farm Purchase Order",
-        "target_doctype": "Purchase Order",
+        "integration_provider": "ERPNext",
+        "direction": "Push",
         "execution_mode": "Automatic",
         "trigger_event": "On Submit",
+        "approval_required": 0,
+        "auto_submit": 0,
+        "source_doctype": "Farm Purchase Order",
+        "target_doctype": "Purchase Order",
         "parameters": {"company": "", "warehouse": "", "workflow": "purchase_order"},
         "field_mapping": [
             {"source_field": "supplier", "target_field": "supplier", "mandatory": 1},
@@ -33,10 +28,14 @@ RULES = [
     },
     {
         "integration_name": "Farm Sales Order -> ERPNext Sales Order",
-        "source_doctype": "Farm Sales Order",
-        "target_doctype": "Sales Order",
+        "integration_provider": "ERPNext",
+        "direction": "Push",
         "execution_mode": "Automatic",
         "trigger_event": "On Submit",
+        "approval_required": 0,
+        "auto_submit": 0,
+        "source_doctype": "Farm Sales Order",
+        "target_doctype": "Sales Order",
         "parameters": {"company": "", "warehouse": "", "workflow": "sales_order"},
         "field_mapping": [
             {"source_field": "customer", "target_field": "customer", "mandatory": 1},
@@ -51,10 +50,14 @@ RULES = [
     },
     {
         "integration_name": "Farm Sales Order -> ERPNext Sales Invoice",
-        "source_doctype": "Farm Sales Order",
-        "target_doctype": "Sales Invoice",
+        "integration_provider": "ERPNext",
+        "direction": "Push",
         "execution_mode": "Manual",
         "trigger_event": "Manual",
+        "approval_required": 0,
+        "auto_submit": 0,
+        "source_doctype": "Farm Sales Order",
+        "target_doctype": "Sales Invoice",
         "parameters": {"company": ""},
         "field_mapping": [
             {"source_field": "customer", "target_field": "customer", "mandatory": 1},
@@ -68,10 +71,14 @@ RULES = [
     },
     {
         "integration_name": "Farm Expense -> ERPNext Journal Entry",
-        "source_doctype": "Farm Expense",
-        "target_doctype": "Journal Entry",
+        "integration_provider": "ERPNext",
+        "direction": "Push",
         "execution_mode": "Automatic",
         "trigger_event": "On Submit",
+        "approval_required": 0,
+        "auto_submit": 0,
+        "source_doctype": "Farm Expense",
+        "target_doctype": "Journal Entry",
         "parameters": {
             "company": "",
             "expense_account": "",
@@ -84,15 +91,19 @@ RULES = [
         ],
         "notes": (
             "Accounting. Debit ke expense_account sebesar grand_total/amount, "
-            "credit ke credit_account. Isi parameter akun sebelum mengaktifkan."
+            "credit ke credit_account. Default memakai akun Company."
         ),
     },
     {
         "integration_name": "Input Stock Record -> ERPNext Stock Entry",
-        "source_doctype": "Input Stock Record",
-        "target_doctype": "Stock Entry",
+        "integration_provider": "ERPNext",
+        "direction": "Push",
         "execution_mode": "Automatic",
         "trigger_event": "On Submit",
+        "approval_required": 0,
+        "auto_submit": 0,
+        "source_doctype": "Input Stock Record",
+        "target_doctype": "Stock Entry",
         "parameters": {"company": "", "warehouse": "", "stock_entry_type": ""},
         "field_mapping": [
             {"source_field": "transaction_date", "target_field": "posting_date"},
@@ -100,15 +111,19 @@ RULES = [
         "notes": (
             "Stock. In (Purchase/Transfer) -> Material Receipt, Out (Activity/Disposal) "
             "-> Material Issue. Baris: input_item -> item_code "
-            "(Farm Input.erpnext_item), quantity -> qty, unit -> uom, warehouse parameter."
+            "(Farm Input.erpnext_item), quantity -> qty, unit -> uom."
         ),
     },
     {
         "integration_name": "Farm Equipment -> ERPNext Asset",
-        "source_doctype": "Farm Equipment",
-        "target_doctype": "Asset",
+        "integration_provider": "ERPNext",
+        "direction": "Push",
         "execution_mode": "Manual",
         "trigger_event": "Manual",
+        "approval_required": 0,
+        "auto_submit": 0,
+        "source_doctype": "Farm Equipment",
+        "target_doctype": "Asset",
         "parameters": {
             "company": "",
             "item_code": "",
@@ -122,37 +137,31 @@ RULES = [
             {"source_field": "purchase_value", "target_field": "gross_purchase_amount"},
         ],
         "notes": (
-            "Asset. item_code adalah Item bertipe fixed asset, location adalah "
-            "Location ERPNext, asset_category opsional. Isi parameter sebelum mengaktifkan."
+            "Asset. Fallback item/location/asset_category dari field "
+            "Farm Equipment (erpnext_asset_item, erpnext_location, erpnext_asset_category)."
         ),
     },
 ]
 
+_BY_NAME = {rule["integration_name"]: rule for rule in RULES}
 
-def execute():
-    if not frappe.db.exists("DocType", "Integration Configuration"):
-        return
 
+def get_rule(name):
+    return _BY_NAME.get(name)
+
+
+def get_rules():
+    return list(RULES)
+
+
+def automatic_rules(doctype=None, trigger=None):
+    result = []
     for rule in RULES:
-        name = rule["integration_name"]
-        if frappe.db.exists("Integration Configuration", name):
-            doc = frappe.get_doc("Integration Configuration", name)
-        else:
-            doc = frappe.new_doc("Integration Configuration")
-            doc.integration_name = name
-            doc.integration_provider = "ERPNext"
-            doc.direction = "Push"
-            doc.enabled = 0
-
-        doc.source_doctype = rule["source_doctype"]
-        doc.target_doctype = rule["target_doctype"]
-        doc.execution_mode = rule["execution_mode"]
-        doc.trigger_event = rule["trigger_event"]
-        doc.parameters = json.dumps(rule["parameters"], ensure_ascii=False)
-        doc.notes = rule["notes"]
-        doc.set("field_mapping", [])
-        for row in rule["field_mapping"]:
-            doc.append("field_mapping", row)
-        doc.save(ignore_permissions=True)
-
-    frappe.clear_cache()
+        if rule.get("execution_mode") != "Automatic":
+            continue
+        if doctype and rule.get("source_doctype") != doctype:
+            continue
+        if trigger and rule.get("trigger_event") != trigger:
+            continue
+        result.append(rule)
+    return result

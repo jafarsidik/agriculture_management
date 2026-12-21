@@ -16,7 +16,7 @@
  "name": "Farm Profitability",
  "owner": "Administrator",
  "prepared_report": 0,
- "ref_doctype": "Farm Cost Sheet",
+ "ref_doctype": "Planting Record",
  "report_name": "Farm Profitability",
  "report_type": "Script Report",
  "roles": [

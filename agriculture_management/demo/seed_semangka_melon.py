@@ -774,26 +774,6 @@ def run():
 				}
 			)
 
-		# Cost sheet (KPI dihitung oleh controller dari field manual).
-		ins(
-			{
-				"doctype": "Farm Cost Sheet",
-				"season": season.name,
-				"farm": farm.name,
-				"farm_plot": plots[0][0].name,
-				"crop": crop,
-				"total_area": 10,
-				"labor_cost": 15000000,
-				"input_cost": 8000000,
-				"equipment_cost": 3000000,
-				"maintenance_cost": 1500000,
-				"overhead_cost": 5750000,
-				"total_yield": 7800,
-				"total_revenue": 62400000,
-				"status": "Final",
-			}
-		)
-
 		# Survei + device.
 		field_officer, field_user = demo_field_officer(region, idx)
 		ins(

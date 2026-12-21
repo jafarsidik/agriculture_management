@@ -22,9 +22,8 @@
  "fields": [
   {
    "fieldname": "integration_configuration",
-   "fieldtype": "Link",
-   "label": "Configuration",
-   "options": "Integration Configuration",
+   "fieldtype": "Data",
+   "label": "Rule Integrasi",
    "in_list_view": 1
   },
   {

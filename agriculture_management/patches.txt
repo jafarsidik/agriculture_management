@@ -6,8 +6,6 @@ agriculture_management.patches.v1_0.rename_surveyor_to_ag_field_officer
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 agriculture_management.patches.v1_0.consolidate_rehab_into_agriculture
-agriculture_management.patches.v1_0.setup_integration_defaults
-agriculture_management.patches.v1_0.setup_integration_defaults_v2
 agriculture_management.patches.v1_0.fix_integration_dashboard_page
 agriculture_management.patches.v1_0.ensure_agronomy_doctypes
 agriculture_management.patches.v1_0.ensure_production_doctypes
@@ -22,6 +20,7 @@ agriculture_management.patches.v1_0.migrate_planting_plan
 agriculture_management.patches.v1_0.sync_agriculture_sidebar
 agriculture_management.patches.v1_0.migrate_labor_attendance_daily
 agriculture_management.patches.v1_0.migrate_penugasan_to_child
-agriculture_management.patches.v1_0.setup_integration_mappings_v3
 agriculture_management.patches.v1_0.remove_waypoint
 agriculture_management.patches.v1_0.sync_agriculture_sidebar_v2
+agriculture_management.patches.v1_0.remove_integration_configuration
+agriculture_management.patches.v1_0.remove_farm_cost_sheet

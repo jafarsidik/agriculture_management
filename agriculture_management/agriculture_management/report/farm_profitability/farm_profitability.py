@@ -1,8 +1,9 @@
 # Copyright (c) 2026, Jafar Sidik and contributors
 # For license information, please see license.txt
 
-import frappe
 from frappe import _
+
+from agriculture_management.cost_sheet import get_cost_sheet
 
 
 def execute(filters=None):
@@ -34,44 +35,25 @@ def get_columns():
 	]
 
 
-def _conditions(filters):
-	cond = []
-	params = {}
-	for key, col in (("farm", "fcs.farm"), ("season", "fcs.season"), ("crop", "fcs.crop"), ("farm_plot", "fcs.farm_plot")):
-		if filters.get(key):
-			cond.append(f"{col} = %({key})s")
-			params[key] = filters[key]
-	cond.append("fcs.docstatus < 2" if filters.get("include_draft", 1) else "fcs.docstatus = 1")
-	return (" AND ".join(cond)) if cond else "1=1", params
-
-
 def get_data(filters):
-	cond, params = _conditions(filters)
-	rows = frappe.db.sql(
-		"""
-		SELECT fcs.season, fcs.farm, fcs.farm_plot, fcs.crop, fcs.total_area,
-		       fcs.total_revenue, fcs.labor_cost, fcs.input_cost, fcs.equipment_cost,
-		       fcs.maintenance_cost, fcs.overhead_cost, fcs.total_cost,
-		       fcs.gross_profit, fcs.profit_margin, fcs.roi, fcs.cost_per_ha
-		FROM `tabFarm Cost Sheet` fcs
-		WHERE """ + cond + """
-		ORDER BY fcs.season, fcs.farm
-		""",
-		params,
-		as_dict=True,
+	sheet = get_cost_sheet(
+		farm=filters.get("farm"),
+		farm_plot=filters.get("farm_plot"),
+		season=filters.get("season"),
+		include_draft=filters.get("include_draft", 1),
 	)
-	for r in rows:
-		area = r.total_area or 1
-		r.revenue_per_ha = round((r.total_revenue or 0) / area, 2)
+	rows = sheet["rows"]
+	if filters.get("crop"):
+		rows = [row for row in rows if row.get("crop") == filters["crop"]]
 
-	labels = [f"{r.farm} / {r.crop}" for r in rows]
+	labels = [f"{r.get('farm_name') or r.get('farm')} / {r.get('crop_name') or r.get('crop')}" for r in rows]
 	chart = {
 		"data": {
 			"labels": labels,
 			"datasets": [
-				{"name": _("Revenue"), "values": [r.total_revenue or 0 for r in rows]},
-				{"name": _("Total Cost"), "values": [r.total_cost or 0 for r in rows]},
-				{"name": _("Gross Profit"), "values": [r.gross_profit or 0 for r in rows]},
+				{"name": _("Revenue"), "values": [r.get("total_revenue") or 0 for r in rows]},
+				{"name": _("Total Cost"), "values": [r.get("total_cost") or 0 for r in rows]},
+				{"name": _("Gross Profit"), "values": [r.get("gross_profit") or 0 for r in rows]},
 			],
 		},
 		"type": "bar",

@@ -7,6 +7,7 @@ from frappe.utils import now_datetime
 
 from . import engine, providers
 from .mapping import find_item_code, safe_get
+from .rules import get_rules as get_builtin_rules
 
 SETTINGS = "Agriculture Settings"
 ADMIN_ROLES = ("System Manager", "AG Manager")
@@ -74,15 +75,25 @@ def get_dashboard():
             "last_test": safe_get(settings, "greencore_last_test"),
         },
         "configurations": {
-            "total": frappe.db.count("Integration Configuration"),
-            "enabled": frappe.db.count("Integration Configuration", {"enabled": 1}),
-            "automatic": frappe.db.count("Integration Configuration", {"enabled": 1, "execution_mode": "Automatic"}),
+            "total": len(get_builtin_rules()),
+            "enabled": len(get_builtin_rules()) if safe_get(settings, "enable_erpnext_integration") else 0,
+            "automatic": len([r for r in get_builtin_rules() if r.get("execution_mode") == "Automatic"]),
         },
         "queue": counts,
         "logs": logs,
         "references": frappe.db.count("External Reference Mapping"),
         "recent_errors": recent_errors,
     }
+
+
+@frappe.whitelist()
+def get_rules():
+    """Daftar rule bawaan untuk dialog Sync Now."""
+    frappe.only_for(ADMIN_ROLES)
+    return [
+        {"name": rule["integration_name"], "source_doctype": rule["source_doctype"]}
+        for rule in get_builtin_rules()
+    ]
 
 
 @frappe.whitelist()
