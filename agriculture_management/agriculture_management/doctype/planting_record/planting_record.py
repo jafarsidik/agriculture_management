@@ -518,6 +518,65 @@ def get_planting_summary(planting_record):
 
 
 @frappe.whitelist()
+def create_activity_expense(
+    planting_record,
+    activity_type,
+    amount,
+    expense_category="Miscellaneous",
+    expense_date=None,
+    description=None,
+):
+    """Buat draft Farm Expense dari dialog Catat Biaya aktivitas."""
+    if not planting_record:
+        frappe.throw(_("Planting Record wajib diisi."))
+    doc = frappe.get_doc("Planting Record", planting_record)
+    doc.check_permission("read")
+    if doc.docstatus == 2:
+        frappe.throw(_("Planting Record sudah dibatalkan."))
+    if not frappe.has_permission("Farm Expense", "create"):
+        frappe.throw(
+            _("Tidak punya akses membuat Farm Expense."),
+            frappe.PermissionError,
+        )
+    if not activity_type or not frappe.db.exists("Farm Activity Type", activity_type):
+        frappe.throw(_("Aktivitas tidak valid."))
+    amount = flt(amount)
+    if amount <= 0:
+        frappe.throw(_("Jumlah biaya harus lebih dari 0."))
+
+    expense_meta = frappe.get_meta("Farm Expense")
+    categories = [
+        option
+        for option in (expense_meta.get_field("expense_category").options or "").splitlines()
+        if option
+    ]
+    if expense_category not in categories:
+        expense_category = "Miscellaneous" if "Miscellaneous" in categories else categories[0]
+
+    activity_name = (
+        frappe.db.get_value("Farm Activity Type", activity_type, "activity_name")
+        or activity_type
+    )
+    expense = frappe.get_doc(
+        {
+            "doctype": "Farm Expense",
+            "farm": doc.farm,
+            "season": doc.season,
+            "planting_record": doc.name,
+            "activity_type": activity_type,
+            "assigned_officer": doc.assigned_officer or frappe.session.user,
+            "expense_date": expense_date or today(),
+            "expense_category": expense_category,
+            "description": description or activity_name,
+            "amount": amount,
+            "tax": 0,
+        }
+    )
+    expense.insert()
+    return {"name": expense.name, "grand_total": flt(expense.grand_total)}
+
+
+@frappe.whitelist()
 def make_purchase_orders(planting_record):
     doc = frappe.get_doc("Planting Record", planting_record)
     doc.check_permission("read")

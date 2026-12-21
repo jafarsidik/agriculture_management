@@ -73,7 +73,7 @@ function _pr_render_summary(frm, data) {
 		if (!activity_costs.length) {
 			frm.fields_dict.activity_cost_html.$wrapper.html(
 				'<p class="text-muted">' +
-					__("Belum ada biaya aktivitas. Tautkan Aktivitas pada baris Worker, Input, Equipment, atau Farm Expense.") +
+					__("Belum ada biaya aktivitas. Klik Catat Biaya pada baris aktivitas.") +
 					"</p>"
 			);
 		} else {
@@ -381,6 +381,342 @@ function _pr_recalc_equipment_row(frm, cdt, cdn) {
 	frappe.model.set_value(cdt, cdn, "usage_cost", usage_cost);
 	_pr_recalc_budget(frm);
 }
+
+function _pr_open_activity_cost_dialog(frm, cdt, cdn) {
+	const row = locals[cdt][cdn];
+	if (frm.is_new()) {
+		frappe.msgprint(__("Simpan Planting Record dulu sebelum mencatat biaya aktivitas."));
+		return;
+	}
+	if (frm.doc.docstatus === 2) {
+		frappe.msgprint(__("Planting Record yang dibatalkan tidak bisa diberi biaya."));
+		return;
+	}
+	if (!row || !row.activity_type) {
+		frappe.msgprint(__("Pilih Jenis Kegiatan dulu."));
+		return;
+	}
+
+	frappe.db.get_value("Farm Activity Type", row.activity_type, "activity_name", (r) => {
+		const activity_label = (r && r.activity_name) || row.activity_type;
+		let dialog;
+		let input_type = "";
+		const warn = (message) =>
+			frappe.msgprint({ message, indicator: "orange" });
+
+		const update_preview = () => {
+			if (!dialog) return;
+			const cost_type = dialog.get_value("cost_type") || "Tenaga Kerja";
+			const num = (field) => flt(dialog.get_value(field) || 0);
+			let total = 0;
+			if (cost_type === "Tenaga Kerja") {
+				total = num("worker_hours") * num("worker_rate");
+			} else if (cost_type === "Input") {
+				total = num("input_qty") * num("input_rate");
+			} else if (cost_type === "Alat") {
+				total = num("equipment_hours") * num("equipment_rate") + num("fuel_cost");
+			} else {
+				total = num("amount");
+			}
+			if (dialog.fields_dict.total_preview) {
+				dialog.fields_dict.total_preview.$wrapper.html(
+					'<div class="text-muted" style="padding-top:8px">' +
+						__("Total") +
+						": <b>" +
+						_pr_esc(_pr_money(total)) +
+						"</b></div>"
+				);
+			}
+		};
+
+		const fields = [
+			{
+				fieldtype: "HTML",
+				fieldname: "activity_info",
+				options:
+					'<div class="text-muted" style="margin-bottom:8px">' +
+					__("Aktivitas") +
+					": <b>" +
+					_pr_esc(activity_label) +
+					"</b>" +
+					(row.planned_date ? " · " + _pr_esc(row.planned_date) : "") +
+					"</div>",
+			},
+			{
+				fieldname: "cost_type",
+				fieldtype: "Select",
+				label: __("Jenis Biaya"),
+				options: "Tenaga Kerja\nInput\nAlat\nKontraktor & Lainnya",
+				default: "Tenaga Kerja",
+				reqd: 1,
+				onchange: update_preview,
+			},
+			{
+				fieldname: "worker",
+				fieldtype: "Link",
+				label: __("Worker"),
+				options: "Farm Worker",
+				depends_on: "eval:doc.cost_type=='Tenaga Kerja'",
+				onchange() {
+					const worker = dialog.get_value("worker");
+					if (!worker) return;
+					frappe.db.get_value(
+						"Farm Worker",
+						worker,
+						["hourly_rate", "daily_wage_rate"],
+						(res) => {
+							if (!res) return;
+							dialog
+								.set_value(
+									"worker_rate",
+									res.hourly_rate || res.daily_wage_rate || 0
+								)
+								.then(update_preview);
+						}
+					);
+				},
+			},
+			{
+				fieldname: "worker_hours",
+				fieldtype: "Float",
+				label: __("Jam Kerja"),
+				default: 1,
+				depends_on: "eval:doc.cost_type=='Tenaga Kerja'",
+				onchange: update_preview,
+			},
+			{
+				fieldname: "worker_rate",
+				fieldtype: "Currency",
+				label: __("Upah / Jam"),
+				depends_on: "eval:doc.cost_type=='Tenaga Kerja'",
+				onchange: update_preview,
+			},
+			{
+				fieldname: "input_item",
+				fieldtype: "Link",
+				label: __("Input Item"),
+				options: "Farm Input",
+				depends_on: "eval:doc.cost_type=='Input'",
+				onchange() {
+					const input_item = dialog.get_value("input_item");
+					if (!input_item) return;
+					frappe.db.get_value(
+						"Farm Input",
+						input_item,
+						["default_uom", "unit_price", "input_type"],
+						(res) => {
+							if (!res) return;
+							input_type = res.input_type || "";
+							Promise.all([
+								dialog.set_value("input_unit", res.default_uom || ""),
+								dialog.set_value("input_rate", res.unit_price || 0),
+							]).then(update_preview);
+						}
+					);
+				},
+			},
+			{
+				fieldname: "input_qty",
+				fieldtype: "Float",
+				label: __("Jumlah"),
+				default: 1,
+				depends_on: "eval:doc.cost_type=='Input'",
+				onchange: update_preview,
+			},
+			{
+				fieldname: "input_unit",
+				fieldtype: "Link",
+				label: __("Satuan"),
+				options: "UOM",
+				depends_on: "eval:doc.cost_type=='Input'",
+			},
+			{
+				fieldname: "input_rate",
+				fieldtype: "Currency",
+				label: __("Harga Satuan"),
+				depends_on: "eval:doc.cost_type=='Input'",
+				onchange: update_preview,
+			},
+			{
+				fieldname: "equipment",
+				fieldtype: "Link",
+				label: __("Alat"),
+				options: "Farm Equipment",
+				depends_on: "eval:doc.cost_type=='Alat'",
+				onchange() {
+					const equipment = dialog.get_value("equipment");
+					if (!equipment) return;
+					frappe.db.get_value(
+						"Farm Equipment",
+						equipment,
+						"usage_rate",
+						(res) => {
+							if (!res) return;
+							dialog
+								.set_value("equipment_rate", res.usage_rate || 0)
+								.then(update_preview);
+						}
+					);
+				},
+			},
+			{
+				fieldname: "equipment_hours",
+				fieldtype: "Float",
+				label: __("Jam Pakai"),
+				default: 1,
+				depends_on: "eval:doc.cost_type=='Alat'",
+				onchange: update_preview,
+			},
+			{
+				fieldname: "equipment_rate",
+				fieldtype: "Currency",
+				label: __("Biaya / Jam"),
+				depends_on: "eval:doc.cost_type=='Alat'",
+				onchange: update_preview,
+			},
+			{
+				fieldname: "fuel_cost",
+				fieldtype: "Currency",
+				label: __("Biaya BBM (opsional)"),
+				depends_on: "eval:doc.cost_type=='Alat'",
+				onchange: update_preview,
+			},
+			{
+				fieldname: "expense_date",
+				fieldtype: "Date",
+				label: __("Tanggal Biaya"),
+				default: "today",
+				depends_on: "eval:doc.cost_type=='Kontraktor & Lainnya'",
+			},
+			{
+				fieldname: "expense_category",
+				fieldtype: "Select",
+				label: __("Kategori Biaya"),
+				options:
+					"Land Rent\nElectricity\nWater Fee\nTax\nInsurance\nTransport\nMiscellaneous",
+				default: "Miscellaneous",
+				depends_on: "eval:doc.cost_type=='Kontraktor & Lainnya'",
+			},
+			{
+				fieldname: "description",
+				fieldtype: "Small Text",
+				label: __("Keterangan"),
+				depends_on: "eval:doc.cost_type=='Kontraktor & Lainnya'",
+			},
+			{
+				fieldname: "amount",
+				fieldtype: "Currency",
+				label: __("Jumlah Biaya"),
+				depends_on: "eval:doc.cost_type=='Kontraktor & Lainnya'",
+				onchange: update_preview,
+			},
+			{ fieldtype: "HTML", fieldname: "total_preview" },
+		];
+
+		dialog = new frappe.ui.Dialog({
+			title: __("Catat Biaya: {0}", [activity_label]),
+			fields,
+			primary_action_label: __("Simpan Biaya"),
+			primary_action() {
+				const cost_type = dialog.get_value("cost_type");
+				if (cost_type === "Tenaga Kerja") {
+					const worker = dialog.get_value("worker");
+					const hours = flt(dialog.get_value("worker_hours"));
+					const rate = flt(dialog.get_value("worker_rate"));
+					if (!worker) return warn(__("Pilih Worker dulu."));
+					if (hours <= 0) return warn(__("Jam kerja harus lebih dari 0."));
+					frm.add_child("workers", {
+						activity_type: row.activity_type,
+						worker,
+						role: "General",
+						hours_worked: hours,
+						wage_rate: rate,
+					});
+					_pr_recalc_budget(frm);
+					frm.refresh_field("workers");
+				} else if (cost_type === "Input") {
+					const input_item = dialog.get_value("input_item");
+					const qty = flt(dialog.get_value("input_qty"));
+					const unit = dialog.get_value("input_unit");
+					const rate = flt(dialog.get_value("input_rate"));
+					if (!input_item) return warn(__("Pilih Input Item dulu."));
+					if (qty <= 0) return warn(__("Jumlah harus lebih dari 0."));
+					if (!unit) return warn(__("Satuan wajib diisi."));
+					frm.add_child("inputs", {
+						activity_type: row.activity_type,
+						input_item,
+						input_type,
+						quantity: qty,
+						unit,
+						rate,
+					});
+					_pr_recalc_budget(frm);
+					frm.refresh_field("inputs");
+				} else if (cost_type === "Alat") {
+					const equipment = dialog.get_value("equipment");
+					const hours = flt(dialog.get_value("equipment_hours"));
+					const rate = flt(dialog.get_value("equipment_rate"));
+					if (!equipment) return warn(__("Pilih Alat dulu."));
+					if (hours <= 0) return warn(__("Jam pakai harus lebih dari 0."));
+					frm.add_child("equipment", {
+						activity_type: row.activity_type,
+						equipment,
+						usage_hours: hours,
+						usage_rate: rate,
+						usage_cost: hours * rate,
+						fuel_cost: flt(dialog.get_value("fuel_cost")),
+					});
+					_pr_recalc_budget(frm);
+					frm.refresh_field("equipment");
+				} else {
+					const amount = flt(dialog.get_value("amount"));
+					const description = (dialog.get_value("description") || "").trim();
+					if (amount <= 0) return warn(__("Jumlah biaya harus lebih dari 0."));
+					if (!description) return warn(__("Keterangan wajib diisi."));
+					frappe.call({
+						method: PR_METHOD + "create_activity_expense",
+						args: {
+							planting_record: frm.doc.name,
+							activity_type: row.activity_type,
+							expense_category: dialog.get_value("expense_category"),
+							expense_date: dialog.get_value("expense_date"),
+							description,
+							amount,
+						},
+						freeze: true,
+						callback(res) {
+							const data = res.message || {};
+							dialog.hide();
+							frappe.show_alert({
+								message: __("Draft Farm Expense dibuat: {0}", [data.name || ""]),
+								indicator: "green",
+							});
+							_pr_load_summary(frm);
+						},
+					});
+					return;
+				}
+				dialog.hide();
+				const save = frm.doc.docstatus === 1 ? frm.save("Update") : frm.save();
+				save.then(() => {
+					frappe.show_alert({
+						message: __("Biaya aktivitas disimpan."),
+						indicator: "green",
+					});
+					_pr_load_summary(frm);
+				});
+			},
+		});
+		dialog.show();
+		update_preview();
+	});
+}
+
+frappe.ui.form.on("Planting Activity", {
+	cost_btn(frm, cdt, cdn) {
+		_pr_open_activity_cost_dialog(frm, cdt, cdn);
+	},
+});
 
 frappe.ui.form.on("Planting Record", {
 	setup(frm) {

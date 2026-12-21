@@ -1,9 +1,10 @@
 # Copyright (c) 2026, Jafar Sidik and contributors
 # For license information, please see license.txt
 
-# import frappe
 from frappe.model.document import Document
+from frappe.utils import flt
 
 
 class FarmExpense(Document):
-	pass
+	def validate(self):
+		self.grand_total = flt(self.amount) + flt(self.tax)
